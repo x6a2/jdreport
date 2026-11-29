@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .core import PeriodData, money, ratio
+from .core import PeriodData, money, rate, ratio
 
 
 def buyer_ids(data: PeriodData) -> set[str]:
@@ -54,17 +54,17 @@ def retention_metrics(previous: PeriodData, current: PeriodData) -> dict[str, An
     new_orders = orders.loc[new_mask].groupby("buyer_hash").size()
 
     return {
-        "cross_period_return_rate": round(ratio(len(returned), len(first)) or 0.0, 6) if first else None,
+        "cross_period_return_rate": rate(ratio(len(returned), len(first)) or 0.0) if first else None,
         "cross_period_return_rate_denominator": "buyers in the previous period",
         "previous_buyers": len(first),
         "current_buyers": len(second),
         "returning_buyers": len(returned),
         "new_buyers": len(new_buyers),
-        "new_buyer_share": round(ratio(len(new_buyers), len(second)) or 0.0, 6),
+        "new_buyer_share": rate(ratio(len(new_buyers), len(second)) or 0.0),
         "new_buyer_share_denominator": "buyers in this period",
         "old_buyer_gmv": money(old_gmv),
         "new_buyer_gmv": money(new_gmv),
-        "old_buyer_gmv_share": round(old_gmv / total_gmv, 6) if total_gmv else None,
+        "old_buyer_gmv_share": rate(old_gmv / total_gmv) if total_gmv else None,
         "old_buyer_gmv_share_denominator": "GMV in this period",
         "old_aov": money(ratio(old_gmv, len(old_orders))),
         "new_aov": money(ratio(new_gmv, len(new_orders))),

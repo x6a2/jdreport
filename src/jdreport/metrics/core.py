@@ -20,6 +20,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 import pandas as pd
@@ -33,18 +34,32 @@ def ratio(numerator: float | int | None, denominator: float | int | None) -> flo
     return float(numerator) / float(denominator)
 
 
+def stable(value: float, digits: int) -> float:
+    """Round half-up at ``digits``, after collapsing floating-point noise.
+
+    ``round()`` rounds the *exact binary* value, so a number that only lands on
+    a boundary because numpy summed forty thousand floats in a different order
+    rounds one way on Windows and the other way on Linux -- CI found a daily AOV
+    of 220.675 coming out as 220.68 and 220.67 on the same data.  Snapping to
+    four extra digits first removes that noise (the error is around 1e-12), and
+    half-up then gives the same cent everywhere.
+    """
+    snapped = Decimal(repr(round(float(value), digits + 4)))
+    return float(snapped.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+
+
 def money(value: float | None) -> float | None:
     if value is None:
         return None
     if value != value:  # NaN
         return None
-    return round(float(value), 2)
+    return stable(value, 2)
 
 
 def rate(value: float | None) -> float | None:
     if value is None or value != value:
         return None
-    return round(float(value), 6)
+    return stable(value, 6)
 
 
 def _mean(values: Sequence[float]) -> float | None:
@@ -132,7 +147,7 @@ def sales_metrics(data: PeriodData, calendar: Calendar) -> dict[str, Any]:
         "gmv_daily": money(gmv / days),
         "gmv_denominator_days": days,
         "orders": orders_n,
-        "orders_daily": round(orders_n / days, 4),
+        "orders_daily": stable(orders_n / days, 4),
         "units": units,
         "aov": money(ratio(gmv, orders_n)),
         "aov_denominator": "orders",
@@ -196,7 +211,7 @@ def cv_of(daily: Sequence[dict[str, Any]]) -> float | None:
     mean = float(series.mean())
     if mean == 0:
         return None
-    return round(float(series.std(ddof=1) / mean), 4)
+    return stable(float(series.std(ddof=1) / mean), 4)
 
 
 def peak_day(daily: Sequence[dict[str, Any]]) -> dict[str, Any] | None:

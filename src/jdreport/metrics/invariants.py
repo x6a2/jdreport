@@ -23,6 +23,8 @@ from typing import Any
 
 import pandas as pd
 
+from .core import stable
+
 TOLERANCE = 0.01
 
 
@@ -74,7 +76,7 @@ def verify(
         gmv = rows["sales"].get("gmv")
         daily = (rows["series"] or {}).get("daily") or []
 
-        daily_sum = round(_sum_field(daily), 2)
+        daily_sum = stable(_sum_field(daily), 2)
         out.append(
             Invariant(
                 id=f"inv.1.daily_gmv.{period_id}",
@@ -88,7 +90,7 @@ def verify(
         covered_days = sum(int(s.get("days") or 0) for s in segments)
         window_days = int(rows["period"].get("days") or 0)
         if segments and covered_days == window_days:
-            segment_sum = round(_sum_field(segments), 2)
+            segment_sum = stable(_sum_field(segments), 2)
             out.append(
                 Invariant(
                     id=f"inv.2.segment_gmv.{period_id}",
@@ -113,7 +115,7 @@ def verify(
             table = rows["dimensions"].get(field) or []
             if not table:
                 continue
-            total = round(_sum_field(table), 2)
+            total = stable(_sum_field(table), 2)
             identifier = 3 if field == "price_band" else 4
             out.append(
                 Invariant(
@@ -151,7 +153,7 @@ def verify(
                 ),
                 impact={
                     "orders": int(len(diff)),
-                    "max_abs_diff": round(float(diff.max()), 4) if len(diff) else 0.0,
+                    "max_abs_diff": stable(float(diff.max()), 4) if len(diff) else 0.0,
                     "examples": [str(x) for x in bad.index[:5]],
                 },
             )

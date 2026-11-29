@@ -26,7 +26,7 @@ import pandas as pd
 
 from ..mapping.profile import Profile
 from ..periods import PriceBands
-from .core import PeriodData, money, ratio
+from .core import PeriodData, money, rate, ratio
 
 
 # ---------------------------------------------------------------------------
@@ -117,7 +117,7 @@ def dimension_table(
                 "key": str(key),
                 "label": str(label),
                 "gmv": money(float(row["gmv"])),
-                "gmv_share": round(float(row["gmv"]) / total, 6) if total else None,
+                "gmv_share": rate(float(row["gmv"]) / total) if total else None,
                 "units": int(row["units"]),
                 "skus": int(row["skus"]),
                 "orders": int(row["orders"]),
@@ -165,8 +165,8 @@ def structure_metrics(data: PeriodData, bands: PriceBands) -> dict[str, Any]:
     return {
         "sku_count": int(lines["sku_id"].nunique()),
         "variant_count": int(lines["variant"].nunique()) if "variant" in lines else 0,
-        "top1pct_gmv": round(concentration(series, 0.01) or 0.0, 6),
-        "top10pct_gmv": round(concentration(series, 0.10) or 0.0, 6),
+        "top1pct_gmv": rate(concentration(series, 0.01) or 0.0),
+        "top10pct_gmv": rate(concentration(series, 0.10) or 0.0),
         "top10_sku_gmv": money(float(series.head(10).sum())),
         "top1pct_sku_count": max(1, int(-(-len(series) * 0.01 // 1))),
         "sku_gmv_concentration": "share of GMV earned by the top 1% of SKUs",
@@ -186,11 +186,11 @@ def cross_period_sku(data: PeriodData, other: PeriodData, other_label: str) -> d
     return {
         "new_skus": [str(sku) for sku in new.index],
         "new_sku_gmv": money(float(new.sum())),
-        "new_sku_gmv_share": round(float(new.sum()) / mine_total, 6) if mine_total else None,
+        "new_sku_gmv_share": rate(float(new.sum()) / mine_total) if mine_total else None,
         "new_sku_reference": other_label,
         "churned_skus": [str(sku) for sku in churned.index],
         "churned_sku_gmv": money(float(churned.sum())),
-        "churned_sku_share": round(float(churned.sum()) / their_total, 6) if their_total else None,
+        "churned_sku_share": rate(float(churned.sum()) / their_total) if their_total else None,
         "churned_sku_reference": other_label,
     }
 
