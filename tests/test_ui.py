@@ -37,7 +37,7 @@ class Client:
         self.session: str | None = None
 
     def _conn(self) -> http.client.HTTPConnection:
-        return http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        return http.client.HTTPConnection("127.0.0.1", self.port, timeout=120)
 
     def request(
         self,
@@ -162,11 +162,15 @@ def prepare(client: Client, *, through: str = "mapping") -> str:
             body={"rule": "privacy.pii_column", "keep": False, "confirmed": True, "at": "2026-01-01T00:00:00"},
         )
         client.json("POST", "/api/run", body={})
-        for _ in range(120):
+        # A CI runner is slower than a laptop: a full run (clean + 15 charts +
+        # two reports) can take a minute there.  Waiting 30 s made this test the
+        # one flake that failed both Python legs together.
+        deadline = time.monotonic() + 240
+        while time.monotonic() < deadline:
             progress = client.json("GET", "/api/progress")
             if progress["status"] in {"done", "error"}:
                 break
-            time.sleep(0.25)
+            time.sleep(0.5)
         assert progress["status"] == "done", progress
     return client.session
 
