@@ -114,6 +114,10 @@ This repository contains **no real store data**. `data/`, `out/`, `profiles/` an
 fictional brands. The encrypted fixture file uses a password that lives only in the
 test code, and the password is never written to disk or to logs.
 
+The only place real brand names appear is the denylist in `tools/make_fixture.py`, which
+exists so the generator refuses to emit them; `privacy.no_real_brand` checks the
+generated rows against it.
+
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE).

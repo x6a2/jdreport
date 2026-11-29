@@ -153,13 +153,13 @@ def serve(
     port: int = typer.Option(8765, "--port", help="监听端口（只绑 127.0.0.1）"),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="启动后打开浏览器"),
 ) -> None:
-    """Start the local UI (127.0.0.1 only, no outbound network)."""
+    """M3: start the local UI (127.0.0.1 only). Not implemented yet."""
     typer.echo(_M3, err=True)
     raise typer.Exit(code=2)
 
 
 @app.command()
 def doctor() -> None:
-    """Check the local environment: deps, fonts, temp dir writability."""
+    """M4: check the local environment (deps, fonts, temp dir). Not implemented yet."""
     typer.echo(_M4, err=True)
     raise typer.Exit(code=2)
