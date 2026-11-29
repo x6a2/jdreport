@@ -224,7 +224,9 @@ def test_full_run_produces_a_bundle_and_a_preview(client: Client) -> None:
             break
         threading.Event().wait(0.25)
     assert progress["done"], progress
-    assert progress["error"] is None
+    # If the run failed, say why: a bare assertion here once hid a PII gate
+    # firing on a digit run inside a hash and took a while to find.
+    assert progress["error"] is None, progress
     assert progress["log"], "the run should narrate its stages"
 
     result = client.json("GET", "/api/result")
@@ -318,3 +320,26 @@ def test_remap_rejects_a_column_that_is_not_there(client: Client) -> None:
     )
     assert status == 400
     assert "没有列" in json.loads(body)["error"]
+
+
+def test_cancel_stops_the_run_and_leaves_no_bundle(client: Client) -> None:
+    """Cancel is cooperative: it lands between phases and cleans up after itself."""
+    prepare(client)
+    client.json("GET", "/api/checks")
+    client.json("POST", "/api/decide", body={"rule": "privacy.pii_column", "confirmed": True})
+    client.json("POST", "/api/run", body={})
+    try:
+        client.json("POST", "/api/cancel", body={})
+    except AssertionError:  # the run finished before the cancel arrived
+        pytest.skip("the run completed before the cancel request landed")
+
+    for _ in range(80):
+        progress = client.json("GET", "/api/progress")
+        if progress["done"]:
+            break
+        threading.Event().wait(0.25)
+    assert progress["status"] == "error"
+    assert progress["error"] == "已取消"
+    assert "已取消" in "".join(progress["log"])
+    assert progress["result"] is None
+    assert not (Path(__file__).resolve().parents[1] / "out" / "ui" / client.session).exists()

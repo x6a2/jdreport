@@ -15,6 +15,7 @@ Only the period colours carry meaning: the earlier period is grey
 from __future__ import annotations
 
 import math
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
@@ -471,10 +472,23 @@ _DRAWERS: dict[str, Callable[[dict[str, Any], plt.Axes, str], None]] = {
 }
 
 
+# pyplot keeps one global figure stack, and the UI renders charts on a worker
+# thread while the process may be doing something else.  Serialise the whole
+# pass rather than discover that pyplot is not thread-safe in production.
+_CHART_LOCK = threading.Lock()
+
+
 def render_charts(
     facts: dict[str, Any], out_dir: Path, *, locale: str = "zh-CN"
 ) -> list[dict[str, Any]]:
     """Write every chart into ``out_dir`` and describe them for the report."""
+    with _CHART_LOCK:
+        return _render_charts(facts, out_dir, locale=locale)
+
+
+def _render_charts(
+    facts: dict[str, Any], out_dir: Path, *, locale: str = "zh-CN"
+) -> list[dict[str, Any]]:
     _configure()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
