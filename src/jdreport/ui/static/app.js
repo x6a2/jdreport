@@ -32,6 +32,51 @@ const el = (tag, props = {}, ...children) => {
   return node;
 };
 
+/* -------------------------------------------------------------------- busy */
+/* Reading a 5,000-row JD workbook takes a few seconds; a silent screen reads as
+ * "it broke", so every slow call shows a timer.  It appears only after 250 ms,
+ * so the fast paths never flash it. */
+let busyCount = 0;
+let busyTimer = null;
+let busyStarted = 0;
+
+function busyStart(label) {
+  busyCount += 1;
+  if (busyCount > 1) return;
+  const node = $("#busy");
+  if (!node) return;
+  $("#busy-text").textContent = label || "处理中…";
+  $("#busy-elapsed").textContent = "0.0 秒";
+  busyStarted = performance.now();
+  window.clearTimeout(busyTimer);
+  busyTimer = window.setTimeout(() => {
+    node.hidden = false;
+    const tick = () => {
+      if (node.hidden) return;
+      $("#busy-elapsed").textContent = `${((performance.now() - busyStarted) / 1000).toFixed(1)} 秒`;
+      window.setTimeout(tick, 100);
+    };
+    tick();
+  }, 250);
+}
+
+function busyStop() {
+  busyCount = Math.max(0, busyCount - 1);
+  if (busyCount > 0) return;
+  window.clearTimeout(busyTimer);
+  const node = $("#busy");
+  if (node) node.hidden = true;
+}
+
+async function slow(label, work) {
+  busyStart(label);
+  try {
+    return await work();
+  } finally {
+    busyStop();
+  }
+}
+
 /* ---------------------------------------------------------------- transport */
 async function api(path, { method = "GET", body = null, form = null } = {}) {
   const headers = {};
@@ -233,7 +278,9 @@ function wireDropZones() {
     const password = $("#password-input").value;
     try {
       clearError();
-      state.inspect = await api("/api/password", { method: "POST", body: { password } });
+      state.inspect = await slow("正在解锁并读取文件…", () =>
+        api("/api/password", { method: "POST", body: { password } }),
+      );
       const opened = ["sales", "aftersales", "traffic"]
         .flatMap((slot) => (state.inspect[slot] || []).filter((file) => file.unlocked && file.encrypted));
       $("#password-hint").className = "hint unlock-ok";
@@ -254,7 +301,7 @@ function wireDropZones() {
       clearError();
       state.periods = state.periods.length ? state.periods : (state.inspect?.inferred_periods || []);
       await api("/api/periods", { method: "POST", body: { periods: state.periods } });
-      state.mapping = await api("/api/mapping");
+      state.mapping = await slow("正在按列名匹配字段…", () => api("/api/mapping"));
       renderMapping();
       showStep("mapping");
     } catch (error) { fail(error); }
@@ -495,7 +542,7 @@ async function startRun() {
   try {
     clearError();
     showStep("run");
-    await api("/api/run", { method: "POST", body: {} });
+    await slow("正在启动分析…", () => api("/api/run", { method: "POST", body: {} }));
     poll();
   } catch (error) { fail(error); showStep("checks"); }
 }
@@ -626,7 +673,7 @@ async function boot() {
   $("#to-checks").addEventListener("click", async () => {
     try {
       clearError();
-      state.checks = await api("/api/checks");
+      state.checks = await slow("正在体检数据（读一遍全部文件）…", () => api("/api/checks"));
       renderChecks();
       showStep("checks");
     } catch (error) { fail(error); }

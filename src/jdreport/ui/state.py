@@ -31,6 +31,7 @@ from ..ingest.naming import filename_window
 from ..ingest.reader import RawTable, TableFormatError, read_table
 from ..ingest.sniff import sniff_path
 from ..mapping.profile import Profile
+from ..metrics.structure import _brand_of, _variant_of
 from ..periods import parse_periods
 from ..pipeline import (
     AnalysisRequest,
@@ -597,29 +598,18 @@ def _load(session: Session, slot: str) -> RawTable:
 
 
 def _variant(profile: Profile, name: Any) -> str | None:
-    config = (profile.section("dimensions", default={}) or {}).get("variant") or {}
-    extract = config.get("extract") or {}
-    if not isinstance(name, str) or not extract.get("pattern"):
-        return None
-    import re
+    """One code path for the preview and the bundle.
 
-    match = re.search(str(extract["pattern"]), name)
-    if not match:
-        return str(config.get("fallback") or "")
-    value = match.group(int(extract.get("group", 1)))
-    value = " ".join(value.split())
-    return str((config.get("aliases") or {}).get(value, value))
+    The preview used to re-implement the regex here, so the mapping screen said
+    "未识别" for titles the report recognised.  Both now ask the same extractor.
+    """
+    config = (profile.section("dimensions", default={}) or {}).get("variant") or {}
+    return _variant_of(name if isinstance(name, str) else None, config)
 
 
 def _brand(profile: Profile, name: Any) -> str | None:
     config = (profile.section("dimensions", default={}) or {}).get("brand") or {}
-    entries = ((config.get("extract") or {}).get("entries") or {})
-    if not isinstance(name, str):
-        return None
-    for brand, tokens in entries.items():
-        if any(str(token).lower() in name.lower() for token in tokens):
-            return str(brand)
-    return str(config.get("fallback") or "")
+    return _brand_of(name if isinstance(name, str) else None, config)
 
 
 _CHECK_TITLES = {

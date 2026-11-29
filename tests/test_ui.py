@@ -412,3 +412,13 @@ def test_preview_pages_set_a_cookie_so_charts_load(client, server):
     # Without the session or the cookie the same file is not served.
     status, _, _ = client.respond("GET", chart, session=False)
     assert status == 404
+
+
+def test_the_page_can_say_it_is_working(client: Client) -> None:
+    """A few seconds of silence looks like a hang; the page must say otherwise."""
+    _, body, _ = client.request("GET", "/")
+    text = body.decode("utf-8")
+    assert 'id="busy"' in text
+    assert "处理中" in text
+    asset = client.request("GET", "/static/app.js")[1].decode("utf-8")
+    assert "busyStart" in asset and "await slow(" in asset

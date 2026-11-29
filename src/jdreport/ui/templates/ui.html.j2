@@ -38,12 +38,18 @@
 </nav>
 
 <main>
+  <div id="busy" class="busy" hidden role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="busy-text">处理中…</span>
+    <span id="busy-elapsed" class="busy-elapsed">0.0 秒</span>
+  </div>
   <p class="error" id="error" hidden></p>
 
   <!-- 1 · files -->
   <section class="screen" data-screen="files" hidden>
     <h2>第一步 · 选择导出的文件</h2>
-    <p class="hint">选文件不上传、不出网：文件只在你机器的这个进程里读。销售至少一个文件；售后与流量可选。</p>
+    <p class="hint">选文件不上传、不出网：文件只在你机器的这个进程里读。销售至少一个文件；售后与流量可选。<br>
+      第一次读文件要解密并解析整张表，通常要等几秒（几千行、几十列）；读完再切页面就是瞬间的。等待时页面顶部会显示「正在…」和已用时间，请不要关掉窗口。</p>
     <div class="slots">
       <div class="slot" data-slot="sales">
         <div class="slot-head"><h3>销售明细</h3><span class="badge req">必需</span></div>

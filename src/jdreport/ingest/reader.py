@@ -148,6 +148,15 @@ def _rows_from_csv(text: str) -> tuple[list[list[Any]]]:
     return ([list(row) for row in reader],)
 
 
+_CACHE: dict[tuple, RawTable] = {}
+_CACHE_LIMIT = 12
+
+
+def _cache_key(path: Path, slot: str | None, header_row: int | None) -> tuple:
+    stat = path.stat()
+    return (str(path.resolve()), stat.st_mtime_ns, stat.st_size, slot, header_row)
+
+
 def read_table(
     path: str | Path,
     *,
@@ -160,6 +169,10 @@ def read_table(
     header_row: int | None = None,
 ) -> RawTable:
     path = Path(path)
+    key = _cache_key(path, slot, header_row)
+    cached = _CACHE.get(key)
+    if cached is not None:
+        return cached
     data = path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     sniffed = sniff_bytes(data, encodings)
@@ -253,7 +266,7 @@ def read_table(
             row[index] = value
         body.append(row)
 
-    return RawTable(
+    table = RawTable(
         slot=slot,
         path=str(path),
         filename=path.name,
@@ -270,6 +283,15 @@ def read_table(
         blank_rows_dropped=blank,
         header_scores=scores,
     )
+    if len(_CACHE) >= _CACHE_LIMIT:
+        _CACHE.clear()
+    _CACHE[key] = table
+    return table
+
+
+def clear_cache() -> None:
+    """Drop parsed tables (tests, and any caller that replaces a file in place)."""
+    _CACHE.clear()
 
 
 __all__ = [
@@ -277,6 +299,7 @@ __all__ = [
     "RawTable",
     "SniffError",
     "TableFormatError",
+    "clear_cache",
     "find_header",
     "read_table",
 ]

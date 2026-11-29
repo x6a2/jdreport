@@ -381,3 +381,20 @@ select.cols {
 .unlock-ok { color: var(--up); }
 .unlock-bad { color: var(--down); }
 .row-input { width: 64px; font: inherit; padding: 1px 4px; border: 1px solid var(--line); border-radius: 5px; }
+
+/* A slow read must look like work, not like a hang. */
+.busy {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  z-index: 60; display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px;
+  background: #1d2433; color: #fff; font-size: 13px;
+  box-shadow: 0 8px 24px rgba(29, 36, 51, .25);
+}
+.busy[hidden] { display: none; }
+.busy-elapsed { opacity: .72; font-variant-numeric: tabular-nums; }
+.spinner {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
