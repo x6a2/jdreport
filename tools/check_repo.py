@@ -65,9 +65,12 @@ def tracked_files() -> list[Path]:
             check=True,
             text=True,
         ).stdout
+        # A file deleted from the working tree but still in the index (a staged
+        # deletion, or one made a moment ago) is not something to check.
         names = [name for name in output.split("\0") if name]
-        if names:
-            return [ROOT / name for name in names]
+        existing = [ROOT / name for name in names if (ROOT / name).exists()]
+        if existing:
+            return existing
     except (OSError, subprocess.CalledProcessError):
         pass
     found: list[Path] = []
