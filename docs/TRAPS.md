@@ -149,6 +149,10 @@ the `facts.json` strings again; a hit deletes the files that run just wrote and 
 (Verified by `tests/test_regression.py::test_bundle_contains_no_pii` on a clean run; the
 failing path is exercised by pointing the scanner at a doctored bundle.)
 
+The digit-run patterns are anchored (`(?<!\d)…(?!\d)`). An unanchored phone pattern
+also matches a fragment of a sha256, which blocked a clean bundle once in 17 runs —
+a false alarm on a gate whose whole value is that it never cries wolf. See D-37.
+
 ---
 
 ## Mutation switches

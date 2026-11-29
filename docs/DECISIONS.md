@@ -227,3 +227,13 @@ not killed — `AnalysisRequest.cancel` is an `Event` that the pipeline checks a
 stage boundary, so a cancel stops at a line that leaves no half-written bundle. A
 cancelled run also removes its own `out/ui/<id>` directory: a directory with three of
 five artefacts is worse than none, because the next run would zip the survivors.
+
+**D-37 · A digit-run PII pattern is anchored on both sides.** `1[3-9]\d{9}` (phone)
+and `\d{17}[\dXx]` (ID card) are compiled as `(?<!\d)(?:…)(?!\d)`. Without the
+anchors the pattern matches *inside* a longer number — and a sha256 is mostly digits,
+so `1` + `[3-9]` + nine digits turns up in `manifest.json` or the report footer often
+enough to block a clean bundle (observed once in 17 runs). That failure mode is
+poisonous: the gate is supposed to mean "personal data reached the output", and a
+false alarm teaches the user to click through the one alarm that matters. The
+regression test pins both directions — a hash fragment must not match, a real number
+must.
