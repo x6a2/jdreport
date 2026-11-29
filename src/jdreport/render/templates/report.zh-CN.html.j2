@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ labels[cur] }} 经营分析 · 事实版</title>
+<style>{% include "report.css.j2" %}</style>
+</head>
+<body>
+<div class="page">
+
+{# 事实句标签在中英文里都只有算术；判断句一律留在 data-judge 段。 #}
+{% set CHECK_LABEL = {
+  "trap.encrypted_file": "加密文件",
+  "trap.header_offset": "表头偏移",
+  "trap.dup_day_across_files": "跨文件重叠日",
+  "trap.numeric_with_text": "数字带文字",
+  "trap.deleted_status_prefix": "删除前缀行",
+  "trap.multi_sku_amount_dup": "多 SKU 同额",
+  "trap.aftersales_right_censor": "售后右截断",
+  "trap.comparability": "可比性",
+  "privacy.pii_column": "隐私列",
+  "aftersales.orphan_services": "孤立售后单",
+  "aftersales.duplicate_services": "重复售后单"
+} %}
+{% set METRIC_LABEL = {
+  "gmv": "GMV（订单金额）",
+  "gmv_daily": "日均 GMV",
+  "orders": "订单数",
+  "orders_daily": "日均订单数",
+  "units": "销量（件）",
+  "aov": "客单价 AOV",
+  "asp": "件单价 ASP",
+  "recv": "商家应收",
+  "valid_orders": "有效订单",
+  "valid_gmv": "有效 GMV",
+  "cancel_rate": "取消率",
+  "discount_rate": "让价率",
+  "buyers": "买家数",
+  "repeat_rate": "复购率",
+  "arpo": "人均消费 ARPO",
+  "sku_count": "SKU 数",
+  "variant_count": "机型数",
+  "top1pct_gmv": "TOP 1% SKU GMV 占比",
+  "top10pct_gmv": "TOP 10% SKU GMV 占比",
+  "top10_sku_gmv": "TOP 10 SKU GMV 合计",
+  "new_sku_gmv_share": "新增 SKU GMV 占比",
+  "churned_sku_share": "流失 SKU GMV 占比",
+  "cross_period_return_rate": "跨期回访率",
+  "previous_buyers": "上期买家",
+  "current_buyers": "本期买家",
+  "returning_buyers": "回访买家",
+  "new_buyers": "新买家",
+  "new_buyer_share": "新买家占比",
+  "old_buyer_gmv": "回访买家 GMV",
+  "old_buyer_gmv_share": "回访买家 GMV 占比",
+  "old_aov": "回访买家客单价",
+  "new_aov": "新买家客单价",
+  "aov_gap": "客单价差",
+  "as_orders": "售后订单数",
+  "as_rate": "售后率",
+  "physical_return_units": "实物退货件数",
+  "physical_return_rate": "实物退货率",
+  "refund_amt": "退款金额",
+  "refund_rate": "退款金额率",
+  "refund_per_order": "单均退款",
+  "as_cancel_rate": "售后取消率",
+  "auto_audit_rate": "自动审核率",
+  "lag_median_days": "滞后中位数",
+  "lag_3d_share": "3 日内占比",
+  "flash_refund_share": "闪退占比"
+} %}
+{% set CARD_LABEL = {"gmv": "GMV", "orders": "订单数", "aov": "客单价", "buyers": "买家数", "as_rate": "售后率"} %}
+{% set dim_cur = metrics[cur].structure %}
+{% set sales_cur = metrics[cur].sales %}
+
+<header class="card">
+  <h1>{{ labels[cur] }} 经营分析</h1>
+  <p class="sub">{{ labels[prev] }}：{{ f.range(periods[0].start, periods[0].end) }}（{{ f.int(periods[0].days) }} 天）· {{ labels[cur] }}：{{ f.range(periods[-1].start, periods[-1].end) }}（{{ f.int(periods[-1].days) }} 天）· 事实版</p>
+  {% if decomposition.available %}
+  <p class="lede">GMV 变化 {{ decomposition.gmv }}，其中订单量贡献 {{ decomposition.volume }}、客单价贡献 {{ decomposition.price }}、两者交互 {{ decomposition.interaction }}。</p>
+  {% else %}
+  <p class="lede">单期报告，无环比。</p>
+  {% endif %}
+  <div class="kpis">
+    {% for card in cards %}
+    <div class="kpi">
+      <div class="label">{{ CARD_LABEL.get(card.key, card.key) }}</div>
+      <div class="value">{{ card.value }}</div>
+      <div class="change {{ card.change.cls }}">{{ card.change.text }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</header>
+
+<section class="card" id="ch01">
+  <h2>01 数据与口径</h2>
+
+  <table>
+    <thead><tr><th>期间</th><th>区间</th><th class="num">天数</th><th class="num">促销天数</th><th class="num">节假日天数</th></tr></thead>
+    <tbody>
+      {% for row in period_rows %}
+      <tr><td>{{ row.label }}</td><td>{{ row.range }}</td><td class="num">{{ row.days }}</td><td class="num">{{ row.promo_days }}</td><td class="num">{{ row.holiday_days }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if periods | length > 1 %}
+  <div class="banner info">
+    两期天数不同（{{ f.int(periods[0].days) }} / {{ f.int(periods[-1].days) }} 天），{{ labels[cur] }} 含 {{ f.int(periods[-1].promo_days) }} 天促销；总量比较请看日均，总量差异同时给出绝对值与百分比。
+  </div>
+  {% endif %}
+
+  {% if estimated %}
+  <div class="banner warn">
+    售后数据在 {{ f.date(censor.get("horizon_end")) }} 截止，早于销售窗口结束；窗口末尾的售后尚未产生，售后指标为<strong>估算值</strong>（右截断）。截止时仍有 {{ f.int(censor.get("incomplete_orders")) }} 单未完成（占 {{ f.pct(censor.get("incomplete_share")) }}），可作为代理指标。
+  </div>
+  {% endif %}
+
+  <h3>数据来源</h3>
+  <table>
+    <thead><tr><th>槽位</th><th>文件</th><th class="num">行数</th><th class="num">表头行</th><th>加密</th><th>sha256 前 12 位</th></tr></thead>
+    <tbody>
+      {% for row in source_rows %}
+      <tr><td>{{ row.slot }}</td><td>{{ row.filename }}</td><td class="num">{{ row.rows }}</td><td class="num">{{ row.header_row }}</td><td>{{ "是" if row.encrypted else "否" }}</td><td><code>{{ row.sha256 }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>数据体检</h3>
+  <p class="note">共 {{ check_rows | length }} 条发现；恒等式 {{ invariants | selectattr("ok") | list | length }}/{{ invariants | length }} 通过。每条发现的影响量见下表，处理方式由管线自动执行。</p>
+  <table>
+    <thead><tr><th>检查</th><th>等级</th><th>处理</th><th>影响</th></tr></thead>
+    <tbody>
+      {% for row in check_rows %}
+      <tr>
+        <td>{{ CHECK_LABEL.get(row.id, row.id) }}<br><code>{{ row.id }}</code></td>
+        <td><span class="pill {{ row.level }}">{{ row.level }}</span></td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.impact }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch02">
+  <h2>02 总量与效率</h2>
+  <table>
+    <thead><tr><th>指标</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th><th class="num">变化</th></tr></thead>
+    <tbody>
+      {% for row in sales_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td><td class="num {{ row.change.cls }}">{{ row.change.text }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">GMV 主口径为订单金额（订单级去重后求和），不使用实付金额；取消率 = 1 − 有效订单 / 全部订单（含已取消）。</p>
+</section>
+
+<section class="card" id="ch03">
+  <h2>03 时间节奏</h2>
+  {% for c in charts.get("ch03", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>图 {{ c.n }} {{ c.title }}——{{ c.caption }}</figcaption></figure>
+  {% endfor %}
+  <h3>分段</h3>
+  <table>
+    <thead><tr><th>分段</th><th>区间</th><th class="num">天数</th><th class="num">GMV</th><th class="num">日均 GMV</th><th class="num">订单</th><th class="num">客单价</th></tr></thead>
+    <tbody>
+      {% for row in segment_rows %}
+      <tr><td>{{ row.label }}</td><td>{{ row.range }}</td><td class="num">{{ row.days }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.gmv_daily }}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.aov }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">{{ labels[cur] }} 日 GMV 变异系数 {{ f.number(series[cur].cv, 3) }}，峰值日 {{ f.date(series[cur].peak_day.date) }}（{{ f.money(series[cur].peak_day.gmv) }}）。</p>
+</section>
+
+<section class="card" id="ch04">
+  <h2>04 商品结构</h2>
+  <table>
+    <thead><tr><th>指标</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <tbody>
+      {% for row in structure_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for c in charts.get("ch04", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>图 {{ c.n }} {{ c.title }}——{{ c.caption }}</figcaption></figure>
+  {% endfor %}
+
+  <div class="two-col">
+    <div>
+      <h3>适配机型</h3>
+      <table>
+        <thead><tr><th>机型</th><th class="num">GMV</th><th class="num">占比</th><th class="num">上期占比</th></tr></thead>
+        <tbody>
+          {% for row in variant_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.prev_share }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>品牌</h3>
+      <table>
+        <thead><tr><th>品牌</th><th class="num">GMV</th><th class="num">占比</th><th class="num">上期占比</th></tr></thead>
+        <tbody>
+          {% for row in brand_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.prev_share }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>SKU 明细</h3>
+  <table>
+    <thead><tr><th>SKU</th><th>名称</th><th>机型</th><th class="num">GMV</th><th class="num">占比</th><th class="num">件数</th><th class="num">订单</th></tr></thead>
+    <tbody>
+      {% for row in sku_rows %}
+      <tr><td><code>{{ row.sku }}</code></td><td>{{ row.name }}</td><td>{{ row.variant }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.orders }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch05">
+  <h2>05 价格结构</h2>
+  {% for c in charts.get("ch05", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>图 {{ c.n }} {{ c.title }}——{{ c.caption }}</figcaption></figure>
+  {% endfor %}
+  <table>
+    <thead><tr><th>价格带</th><th class="num">{{ labels[prev] }} 占比</th><th class="num">{{ labels[cur] }} 占比</th><th class="num">{{ labels[cur] }} GMV</th><th class="num">{{ labels[cur] }} 客单价</th></tr></thead>
+    <tbody>
+      {% for row in band_rows %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.prev_share }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.aov }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">价格带按京东价分箱（下限含、上限不含）；让价率 = 1 − Σ行 GMV / Σ（京东价 × 件数），{{ labels[cur] }} 为 {{ f.pct(sales_cur.discount_rate) }}。</p>
+</section>
+
+<section class="card" id="ch06">
+  <h2>06 用户</h2>
+  {% if retention_rows %}
+  <table>
+    <thead><tr><th>指标</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <tbody>
+      {% for row in retention_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">跨期回访率的分母是上期买家数；买家按账号哈希去重，报告中不出现账号原文。</p>
+  {% else %}
+  <p class="note">单期报告不包含跨期回访指标（需要至少两期）。</p>
+  {% endif %}
+</section>
+
+<section class="card" id="ch07">
+  <h2>07 售后</h2>
+  {% if estimated %}
+  <div class="banner warn">售后窗口在销售窗口结束前截止，以下各率均为<strong>估算值</strong>，会低估。</div>
+  {% endif %}
+  <table>
+    <thead><tr><th>指标</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <tbody>
+      {% for row in aftersales_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for c in charts.get("ch07", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>图 {{ c.n }} {{ c.title }}——{{ c.caption }}</figcaption></figure>
+  {% endfor %}
+
+  <div class="two-col">
+    <div>
+      <h3>申请滞后</h3>
+      <table>
+        <thead><tr><th>区间（天）</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+        <tbody>
+          {% for row in lag_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>申请原因</h3>
+      <table>
+        <thead><tr><th>原因</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+        <tbody>
+          {% for row in reason_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>分机型售后率</h3>
+  <table>
+    <thead><tr><th>机型</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th><th class="num">{{ labels[cur] }} 订单</th><th class="num">{{ labels[cur] }} 售后单</th></tr></thead>
+    <tbody>
+      {% for row in variant_risk_rows %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.as_orders }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">每条比率的分母：售后率 = 售后订单 / 订单；实物退货率 = 实物退货件数 / 销量；退款金额率 = 退款金额 / 商家应收。</p>
+</section>
+
+{# 以下两章是判断句：事实版不渲染结论，只留结构，由增强模式回填。 #}
+<section class="card judge" data-judge="ch08" id="ch08">
+  <h2>08 交叉洞察</h2>
+  <div class="slot" data-slot="ch08.why_growth"></div>
+  <p class="placeholder">本节结论需增强模式生成（点击“生成完整报告”）。</p>
+</section>
+
+<section class="card" id="ch09">
+  <h2>09 风险清单</h2>
+  <p class="note">等级与影响量来自数据体检；后果一列只有可计算的部分。</p>
+  <table>
+    <thead><tr><th>等级</th><th>风险</th><th>处理</th><th>依据 / 影响</th></tr></thead>
+    <tbody>
+      {% for row in check_rows %}
+      <tr>
+        <td><span class="pill {{ row.level }}">{{ row.level }}</span></td>
+        <td>{{ CHECK_LABEL.get(row.id, row.id) }}</td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.impact }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card judge" data-judge="ch10" id="ch10">
+  <h2>10 行动建议</h2>
+  <div class="slot" data-slot="ch10.actions"></div>
+  <p class="placeholder">本节建议需增强模式生成（点击“生成完整报告”）。</p>
+</section>
+
+<section class="card" id="appendix">
+  <h2>附录</h2>
+
+  <h3>恒等式</h3>
+  <table>
+    <thead><tr><th>不变量</th><th>结果</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for item in invariants %}
+      <tr><td><code>{{ item.id }}</code></td><td>{{ "通过" if item.ok else "未通过" }}</td><td>{{ item.detail }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>空值与原因</h3>
+  {% if nulls %}
+  <table>
+    <thead><tr><th>字段</th><th>原因</th></tr></thead>
+    <tbody>
+      {% for item in nulls %}
+      <tr><td><code>{{ item.path }}</code></td><td>{{ item.reason }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">本次没有无法计算的指标。</p>
+  {% endif %}
+
+  <h3>系统做了什么</h3>
+  <ul>
+    <li>按槽位读取 {{ source_rows | length }} 个文件，表头自动定位，加密文件在内存中解密（密码不落盘）。</li>
+    <li>丢弃隐私列：{{ manifest.mapping.dropped_pii_columns | join("、") if manifest.mapping.dropped_pii_columns else "无" }}。</li>
+    <li>跨文件重叠日按“保留日期靠后文件”处理，其余行剔除；删除前缀行不计 GMV；行金额按京东价权重分摊到分。</li>
+    <li>产出后对 bundle 做过一次隐私扫描：结果见 <code>qa_flags.md</code>。</li>
+  </ul>
+  <p class="note">facts_hash <code>{{ manifest.facts_hash or "" }}</code> · bundle_hash <code>{{ manifest.bundle_hash or "" }}</code></p>
+</section>
+
+<footer>
+  {{ labels[prev] }} = {{ f.range(periods[0].start, periods[0].end) }} · {{ labels[cur] }} = {{ f.range(periods[-1].start, periods[-1].end) }} · 生成时间 {{ generated_at or "—" }} · 数据体检{{ "已由使用者确认" if check_rows | selectattr("confirmed") | list | length == check_rows | length else "尚未由使用者确认" }}
+</footer>
+</div>
+</body>
+</html>

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 import pandas as pd
 
@@ -156,6 +156,7 @@ def daily_series(data: PeriodData, calendar: Calendar, locale: str = "zh-CN") ->
                 "date": day.isoformat(),
                 "gmv": 0.0,
                 "orders": 0,
+                "aov": None,
                 "units": 0,
                 "promo": calendar.phase_of(day) is not None,
             }
@@ -172,6 +173,7 @@ def daily_series(data: PeriodData, calendar: Calendar, locale: str = "zh-CN") ->
                 "date": day.isoformat(),
                 "gmv": money(float(row["gmv"])) if row is not None else 0.0,
                 "orders": int(row["orders"]) if row is not None else 0,
+                "aov": money(ratio(float(row["gmv"]), int(row["orders"]))) if row is not None else None,
                 "units": int(units.get(stamp, 0)),
                 "promo": calendar.phase_of(day) is not None,
             }
@@ -266,12 +268,98 @@ def segment_series(data: PeriodData, calendar: Calendar) -> list[dict[str, Any]]
     return out
 
 
+VALUE_BINS: tuple[float, ...] = (0, 50, 100, 150, 200, 250, 300, 400, 600, float("inf"))
+
+
+def _bin_label(low: float, high: float) -> str:
+    if high == float("inf"):
+        return f"{low:.0f}+"
+    if low == 0:
+        return f"<{high:.0f}"
+    return f"{low:.0f}-{high:.0f}"
+
+
+def order_value_hist(
+    orders: pd.DataFrame, edges: Sequence[float] = VALUE_BINS
+) -> list[dict[str, Any]]:
+    """Order-value distribution, in bins, for the AOV chart.
+
+    Bins are fixed and locale-independent: a reader comparing two periods must
+    see the same bucket boundaries, and a chart with locally named buckets
+    cannot be diffed against last month's.
+    """
+    amounts = (
+        pd.to_numeric(orders["order_amount"], errors="coerce").dropna()
+        if not orders.empty
+        else pd.Series(dtype="float64")
+    )
+    total_orders = int(len(amounts))
+    total_gmv = float(amounts.sum()) if total_orders else 0.0
+    rows: list[dict[str, Any]] = []
+    for low, high in zip(edges[:-1], edges[1:]):
+        if high == float("inf"):
+            mask = amounts >= low
+        else:
+            mask = (amounts >= low) & (amounts < high)
+        bucket = amounts[mask]
+        rows.append(
+            {
+                "label": _bin_label(low, high),
+                "low": None if low == 0 else float(low),
+                "high": None if high == float("inf") else float(high),
+                "orders": int(len(bucket)),
+                "gmv": money(float(bucket.sum())),
+                "share": rate(ratio(len(bucket), total_orders)),
+                "gmv_share": rate(ratio(float(bucket.sum()), total_gmv)),
+            }
+        )
+    return rows
+
+
+def decompose_growth(previous: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """Split a GMV change into volume, price and the term they share.
+
+    ``gmv = orders x aov``, so the growth rate splits exactly:
+    ``g1 = o1 + a1 + o1*a1`` in rate space.  The three parts add up to the GMV
+    growth rate, which is the only version of this decomposition a reader can
+    check with a calculator.  (A log decomposition would add up in logs, not in
+    the percentages the sentence prints, and then the sentence's own numbers
+    would not sum.)
+    """
+    gmv_pct = ratio(
+        (current.get("gmv") or 0) - (previous.get("gmv") or 0), previous.get("gmv")
+    )
+    orders_pct = ratio(
+        (current.get("orders") or 0) - (previous.get("orders") or 0), previous.get("orders")
+    )
+    aov_pct = ratio((current.get("aov") or 0) - (previous.get("aov") or 0), previous.get("aov"))
+    if gmv_pct is None or orders_pct is None or aov_pct is None:
+        return {
+            "gmv_pct": None,
+            "volume_pct": None,
+            "price_pct": None,
+            "interaction_pct": None,
+            "method": "gmv = orders x aov",
+        }
+    interaction = orders_pct * aov_pct
+    return {
+        "gmv_pct": rate(gmv_pct),
+        "volume_pct": rate(orders_pct),
+        "price_pct": rate(aov_pct),
+        "interaction_pct": rate(interaction),
+        "method": "gmv = orders x aov",
+    }
+
+
 __all__ = [
     "PeriodData",
+    "VALUE_BINS",
     "cv_of",
     "daily_series",
+    "decompose_growth",
     "hourly_series",
     "money",
+    "order_value_hist",
     "peak_day",
     "prepare_period",
     "rate",

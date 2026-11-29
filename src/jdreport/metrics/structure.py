@@ -194,11 +194,31 @@ def cross_period_sku(data: PeriodData, other: PeriodData, other_label: str) -> d
     }
 
 
+def sku_table(lines: pd.DataFrame) -> list[dict[str, Any]]:
+    """Per-SKU rows, for the appendix and the concentration curve.
+
+    ``variant``/``brand`` are carried along so the appendix can answer "which
+    model does this SKU fit" without a second join -- the report may not join.
+    """
+    rows = dimension_table(lines, "sku_id", "sku_name")
+    if not rows or "variant" not in lines.columns:
+        return rows
+    first = lines.drop_duplicates("sku_id").set_index("sku_id")
+    for row in rows:
+        if row["key"] in first.index:
+            variant = first.at[row["key"], "variant"]
+            brand = first.at[row["key"], "brand"] if "brand" in first.columns else None
+            row["variant"] = None if variant is None else str(variant)
+            row["brand"] = None if brand is None else str(brand)
+    return rows
+
+
 __all__ = [
     "apply_dimensions",
     "concentration",
     "cross_period_sku",
     "dimension_table",
     "sku_gmv",
+    "sku_table",
     "structure_metrics",
 ]

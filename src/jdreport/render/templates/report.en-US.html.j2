@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ labels[cur] }} performance review · facts only</title>
+<style>{% include "report.css.j2" %}</style>
+</head>
+<body>
+<div class="page">
+
+{# Every sentence here is arithmetic or ordering. Anything causal lives in a
+   data-judge section and is left for the enhancement pass. #}
+{% set CHECK_LABEL = {
+  "trap.encrypted_file": "Encrypted file",
+  "trap.header_offset": "Header offset",
+  "trap.dup_day_across_files": "Overlapping day across files",
+  "trap.numeric_with_text": "Numeric cell with text",
+  "trap.deleted_status_prefix": "Deleted-status rows",
+  "trap.multi_sku_amount_dup": "Multi-SKU order amount repeated",
+  "trap.aftersales_right_censor": "After-sales right-censoring",
+  "trap.comparability": "Comparability",
+  "privacy.pii_column": "PII columns",
+  "aftersales.orphan_services": "Orphaned services",
+  "aftersales.duplicate_services": "Duplicate services"
+} %}
+{% set METRIC_LABEL = {
+  "gmv": "GMV (order amount)",
+  "gmv_daily": "GMV per day",
+  "orders": "Orders",
+  "orders_daily": "Orders per day",
+  "units": "Units",
+  "aov": "AOV",
+  "asp": "ASP",
+  "recv": "Merchant receivable",
+  "valid_orders": "Valid orders",
+  "valid_gmv": "Valid GMV",
+  "cancel_rate": "Cancellation rate",
+  "discount_rate": "Discount rate",
+  "buyers": "Buyers",
+  "repeat_rate": "Repeat-buyer rate",
+  "arpo": "ARPO",
+  "sku_count": "SKUs",
+  "variant_count": "Fitted models",
+  "top1pct_gmv": "Top 1% SKU share of GMV",
+  "top10pct_gmv": "Top 10% SKU share of GMV",
+  "top10_sku_gmv": "Top 10 SKU GMV (total)",
+  "new_sku_gmv_share": "New SKU share of GMV",
+  "churned_sku_share": "Churned SKU share of GMV",
+  "cross_period_return_rate": "Return rate across periods",
+  "previous_buyers": "Previous-period buyers",
+  "current_buyers": "Current-period buyers",
+  "returning_buyers": "Returning buyers",
+  "new_buyers": "New buyers",
+  "new_buyer_share": "New-buyer share",
+  "old_buyer_gmv": "Returning-buyer GMV",
+  "old_buyer_gmv_share": "Returning-buyer share of GMV",
+  "old_aov": "Returning-buyer AOV",
+  "new_aov": "New-buyer AOV",
+  "aov_gap": "AOV gap",
+  "as_orders": "Orders with after-sales",
+  "as_rate": "After-sales rate",
+  "physical_return_units": "Physically returned units",
+  "physical_return_rate": "Physical return rate",
+  "refund_amt": "Refund amount",
+  "refund_rate": "Refund rate",
+  "refund_per_order": "Refund per order",
+  "as_cancel_rate": "After-sales cancellation rate",
+  "auto_audit_rate": "Auto-audit rate",
+  "lag_median_days": "Median lag",
+  "lag_3d_share": "Share within 3 days",
+  "flash_refund_share": "Flash-refund share"
+} %}
+{% set CARD_LABEL = {"gmv": "GMV", "orders": "Orders", "aov": "AOV", "buyers": "Buyers", "as_rate": "After-sales rate"} %}
+{% set sales_cur = metrics[cur].sales %}
+
+<header class="card">
+  <h1>{{ labels[cur] }} performance review</h1>
+  <p class="sub">{{ labels[prev] }}: {{ f.range(periods[0].start, periods[0].end) }} ({{ f.int(periods[0].days) }} days) · {{ labels[cur] }}: {{ f.range(periods[-1].start, periods[-1].end) }} ({{ f.int(periods[-1].days) }} days) · facts only</p>
+  {% if decomposition.available %}
+  <p class="lede">GMV changed {{ decomposition.gmv }}: volume contributed {{ decomposition.volume }}, price per order {{ decomposition.price }}, and the term they share {{ decomposition.interaction }}.</p>
+  {% else %}
+  <p class="lede">Single-period report; no period-on-period comparison.</p>
+  {% endif %}
+  <div class="kpis">
+    {% for card in cards %}
+    <div class="kpi">
+      <div class="label">{{ CARD_LABEL.get(card.key, card.key) }}</div>
+      <div class="value">{{ card.value }}</div>
+      <div class="change {{ card.change.cls }}">{{ card.change.text }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</header>
+
+<section class="card" id="ch01">
+  <h2>01 Data and definitions</h2>
+
+  <table>
+    <thead><tr><th>Period</th><th>Window</th><th class="num">Days</th><th class="num">Promo days</th><th class="num">Holidays</th></tr></thead>
+    <tbody>
+      {% for row in period_rows %}
+      <tr><td>{{ row.label }}</td><td>{{ row.range }}</td><td class="num">{{ row.days }}</td><td class="num">{{ row.promo_days }}</td><td class="num">{{ row.holiday_days }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if periods | length > 1 %}
+  <div class="banner info">
+    The two windows differ in length ({{ f.int(periods[0].days) }} vs {{ f.int(periods[-1].days) }} days) and {{ labels[cur] }} contains {{ f.int(periods[-1].promo_days) }} promotional days, so per-day figures are shown next to totals, with both the absolute change and the percentage.
+  </div>
+  {% endif %}
+
+  {% if estimated %}
+  <div class="banner warn">
+    The after-sales export stops on {{ f.date(censor.get("horizon_end")) }}, before the sales window ends, so services for late orders have not been raised yet. After-sales metrics are <strong>estimates</strong> (right-censored). At the cut-off {{ f.int(censor.get("incomplete_orders")) }} orders were still open ({{ f.pct(censor.get("incomplete_share")) }}), which is the available proxy.
+  </div>
+  {% endif %}
+
+  <h3>Inputs</h3>
+  <table>
+    <thead><tr><th>Slot</th><th>File</th><th class="num">Rows</th><th class="num">Header row</th><th>Encrypted</th><th>sha256 (12)</th></tr></thead>
+    <tbody>
+      {% for row in source_rows %}
+      <tr><td>{{ row.slot }}</td><td>{{ row.filename }}</td><td class="num">{{ row.rows }}</td><td class="num">{{ row.header_row }}</td><td>{{ "yes" if row.encrypted else "no" }}</td><td><code>{{ row.sha256 }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Data checks</h3>
+  <p class="note">{{ check_rows | length }} findings; {{ invariants | selectattr("ok") | list | length }} of {{ invariants | length }} identities hold. Each finding carries the measured impact; the repair was applied by the pipeline.</p>
+  <table>
+    <thead><tr><th>Check</th><th>Level</th><th>Action</th><th>Impact</th></tr></thead>
+    <tbody>
+      {% for row in check_rows %}
+      <tr>
+        <td>{{ CHECK_LABEL.get(row.id, row.id) }}<br><code>{{ row.id }}</code></td>
+        <td><span class="pill {{ row.level }}">{{ row.level }}</span></td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.impact }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch02">
+  <h2>02 Volume and efficiency</h2>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th><th class="num">Change</th></tr></thead>
+    <tbody>
+      {% for row in sales_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td><td class="num {{ row.change.cls }}">{{ row.change.text }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">GMV is the order amount, taken once per order after de-duplication, not the paid amount. The cancellation rate is 1 − valid orders / all orders, cancelled ones included.</p>
+</section>
+
+<section class="card" id="ch03">
+  <h2>03 Timing</h2>
+  {% for c in charts.get("ch03", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>Fig. {{ c.n }} {{ c.title }} — {{ c.caption }}</figcaption></figure>
+  {% endfor %}
+  <h3>Segments</h3>
+  <table>
+    <thead><tr><th>Segment</th><th>Window</th><th class="num">Days</th><th class="num">GMV</th><th class="num">GMV / day</th><th class="num">Orders</th><th class="num">AOV</th></tr></thead>
+    <tbody>
+      {% for row in segment_rows %}
+      <tr><td>{{ row.label }}</td><td>{{ row.range }}</td><td class="num">{{ row.days }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.gmv_daily }}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.aov }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Daily GMV in {{ labels[cur] }} has a coefficient of variation of {{ f.number(series[cur].cv, 3) }}; the peak day is {{ f.date(series[cur].peak_day.date) }} at {{ f.money(series[cur].peak_day.gmv) }}.</p>
+</section>
+
+<section class="card" id="ch04">
+  <h2>04 Assortment</h2>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <tbody>
+      {% for row in structure_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for c in charts.get("ch04", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>Fig. {{ c.n }} {{ c.title }} — {{ c.caption }}</figcaption></figure>
+  {% endfor %}
+
+  <div class="two-col">
+    <div>
+      <h3>Fitted model</h3>
+      <table>
+        <thead><tr><th>Model</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Prev. share</th></tr></thead>
+        <tbody>
+          {% for row in variant_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.prev_share }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Brand</h3>
+      <table>
+        <thead><tr><th>Brand</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Prev. share</th></tr></thead>
+        <tbody>
+          {% for row in brand_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.prev_share }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>SKUs</h3>
+  <table>
+    <thead><tr><th>SKU</th><th>Name</th><th>Model</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Units</th><th class="num">Orders</th></tr></thead>
+    <tbody>
+      {% for row in sku_rows %}
+      <tr><td><code>{{ row.sku }}</code></td><td>{{ row.name }}</td><td>{{ row.variant }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.orders }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch05">
+  <h2>05 Price structure</h2>
+  {% for c in charts.get("ch05", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>Fig. {{ c.n }} {{ c.title }} — {{ c.caption }}</figcaption></figure>
+  {% endfor %}
+  <table>
+    <thead><tr><th>Band</th><th class="num">{{ labels[prev] }} share</th><th class="num">{{ labels[cur] }} share</th><th class="num">{{ labels[cur] }} GMV</th><th class="num">{{ labels[cur] }} AOV</th></tr></thead>
+    <tbody>
+      {% for row in band_rows %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.prev_share }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.aov }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Bands are cut on the list price (lower bound inclusive, upper exclusive). The discount rate is 1 − Σ line GMV / Σ (list price × units); in {{ labels[cur] }} it is {{ f.pct(sales_cur.discount_rate) }}.</p>
+</section>
+
+<section class="card" id="ch06">
+  <h2>06 Customers</h2>
+  {% if retention_rows %}
+  <table>
+    <thead><tr><th>Metric</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <tbody>
+      {% for row in retention_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">The return rate is divided by the number of buyers in the previous period. Buyers are de-duplicated on a salted hash of the account, so no account text reaches the report.</p>
+  {% else %}
+  <p class="note">A single-period run has no cross-period metrics.</p>
+  {% endif %}
+</section>
+
+<section class="card" id="ch07">
+  <h2>07 After-sales</h2>
+  {% if estimated %}
+  <div class="banner warn">The after-sales window closes before the sales window ends, so every rate below is an <strong>estimate</strong> and biased downward.</div>
+  {% endif %}
+  <table>
+    <thead><tr><th>Metric</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <tbody>
+      {% for row in aftersales_rows %}
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for c in charts.get("ch07", []) %}
+  <figure class="fig"><img src="{{ c.file }}" alt="{{ c.title }}"><figcaption>Fig. {{ c.n }} {{ c.title }} — {{ c.caption }}</figcaption></figure>
+  {% endfor %}
+
+  <div class="two-col">
+    <div>
+      <h3>Lag before request</h3>
+      <table>
+        <thead><tr><th>Days</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+        <tbody>
+          {% for row in lag_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Reasons</h3>
+      <table>
+        <thead><tr><th>Reason</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+        <tbody>
+          {% for row in reason_rows %}
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>After-sales rate by model</h3>
+  <table>
+    <thead><tr><th>Model</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th><th class="num">{{ labels[cur] }} orders</th><th class="num">{{ labels[cur] }} services</th></tr></thead>
+    <tbody>
+      {% for row in variant_risk_rows %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.as_orders }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Denominators: after-sales rate = orders with a service / orders; physical return rate = returned units / units; refund rate = refund amount / merchant receivable.</p>
+</section>
+
+{# Judgement sections. The facts version keeps the structure and leaves the
+   prose to the enhancement pass; nothing here may assert a cause. #}
+<section class="card judge" data-judge="ch08" id="ch08">
+  <h2>08 Cross-insights</h2>
+  <div class="slot" data-slot="ch08.why_growth"></div>
+  <p class="placeholder">This section needs the enhancement pass (“Generate the full report”).</p>
+</section>
+
+<section class="card" id="ch09">
+  <h2>09 Risk register</h2>
+  <p class="note">Levels and impact come from the data checks; only the quantitative part of any consequence is stated.</p>
+  <table>
+    <thead><tr><th>Level</th><th>Risk</th><th>Action</th><th>Basis / impact</th></tr></thead>
+    <tbody>
+      {% for row in check_rows %}
+      <tr>
+        <td><span class="pill {{ row.level }}">{{ row.level }}</span></td>
+        <td>{{ CHECK_LABEL.get(row.id, row.id) }}</td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.impact }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card judge" data-judge="ch10" id="ch10">
+  <h2>10 Recommendations</h2>
+  <div class="slot" data-slot="ch10.actions"></div>
+  <p class="placeholder">This section needs the enhancement pass (“Generate the full report”).</p>
+</section>
+
+<section class="card" id="appendix">
+  <h2>Appendix</h2>
+
+  <h3>Identities</h3>
+  <table>
+    <thead><tr><th>Invariant</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for item in invariants %}
+      <tr><td><code>{{ item.id }}</code></td><td>{{ "holds" if item.ok else "fails" }}</td><td>{{ item.detail }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Missing values and why</h3>
+  {% if nulls %}
+  <table>
+    <thead><tr><th>Field</th><th>Reason</th></tr></thead>
+    <tbody>
+      {% for item in nulls %}
+      <tr><td><code>{{ item.path }}</code></td><td>{{ item.reason }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">Every metric in this run could be computed.</p>
+  {% endif %}
+
+  <h3>What the pipeline did</h3>
+  <ul>
+    <li>Read {{ source_rows | length }} files by slot, located each header automatically, and decrypted the encrypted one in memory (the password is never written to disk).</li>
+    <li>Dropped PII columns: {{ manifest.mapping.dropped_pii_columns | join(", ") if manifest.mapping.dropped_pii_columns else "none" }}.</li>
+    <li>For a day exported by two files, kept the file whose window starts later and dropped the duplicate rows; excluded deleted rows from GMV; allocated every order amount across its lines to the cent.</li>
+    <li>Scanned the finished bundle once more for personal data; the result is in <code>qa_flags.md</code>.</li>
+  </ul>
+  <p class="note">facts_hash <code>{{ manifest.facts_hash or "" }}</code> · bundle_hash <code>{{ manifest.bundle_hash or "" }}</code></p>
+</section>
+
+<footer>
+  {{ labels[prev] }} = {{ f.range(periods[0].start, periods[0].end) }} · {{ labels[cur] }} = {{ f.range(periods[-1].start, periods[-1].end) }} · generated {{ generated_at or "—" }} · data checks {{ "confirmed by the user" if check_rows | selectattr("confirmed") | list | length == check_rows | length else "not yet confirmed by the user" }}
+</footer>
+</div>
+</body>
+</html>

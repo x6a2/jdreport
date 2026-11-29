@@ -20,11 +20,15 @@ gives you a reproducible **facts bundle** (`bundle/`) plus a fact-only HTML repo
 | Skeleton, platform profile, fixture generator | done |
 | ingest → mapping → clean → checks → metrics (CLI, `facts.json`) | done (M1) |
 | bundle writer (`facts.json`, `manifest.json`, `qa_flags.md`, `run.log`) | done (M1) |
-| charts, HTML report | not started (M2) |
+| charts, bilingual HTML report, brief, appendix, zip | done (M2) |
 | Local UI (127.0.0.1 only) | not started (M3) |
 
 M1 is a headless milestone: the CLI produces a facts bundle and the seven invariants
-hold on the fixture. The UI is intentionally absent.
+hold on the fixture. M2 adds the reader-facing artifacts — 15 charts, one HTML report per
+language, a markdown brief, an Excel appendix and the zip that carries them — all
+rendered from `facts.json` alone, so the report cannot disagree with the numbers. The
+report states facts only: chapters 08 and 10 are `data-judge` slots left empty on
+purpose (D-26). The UI is intentionally absent until M3.
 
 ## Quickstart on the fixture
 
@@ -39,12 +43,28 @@ export JDREPORT_PASSWORD=fixture-pass-2026      # Windows: set JDREPORT_PASSWORD
   --aftersales tests/fixtures/aftersales_2026-10-24_2026-11-13.xlsx \
   --traffic tests/fixtures/traffic_2026-10-24_2026-11-23.csv \
   --period "P1=2026-09-24:2026-10-23" --period "P2=2026-10-24:2026-11-23" \
+  --locale all \
   --out out/m1
 ```
 
-Output: one line per period, the QA tally, the invariant tally, then `out/m1/` with
-`facts.json` (numbers only), `manifest.json` (sources, checks, hashes), `qa_flags.md`
-(the traps that fired, with impact counts) and `run.log`.
+Output: one line per period, the QA tally, the invariant tally, `charts 15`, the report
+names, then `out/m1/` with
+
+| file | what it is |
+| --- | --- |
+| `facts.json` | numbers only, every metric with its denominator |
+| `manifest.json` | sources, header rows, hashes, mapping, checks, invariants |
+| `qa_flags.md` | the traps that fired, with impact counts |
+| `brief.md` | one-page markdown summary of the same numbers |
+| `appendix.xlsx` | every table in the report as sheets, deterministic |
+| `report.zh-CN.html` / `report.en-US.html` | the report, self-contained but for `charts/` |
+| `charts/*.png` | 15 charts, P1 grey / P2 blue |
+| `run.log` | what ran, in what order, how long |
+
+and `out/m1.zip` holding all of it. Open the HTML in a browser; it needs no server.
+`--locale zh-CN` (default) or `--locale en-US` writes one report, `--locale all` both;
+`--no-report` skips charts, reports, brief, appendix and zip when only the facts are
+wanted.
 
 Exit codes: `0` ok · `1` a failed invariant or a `reject`-level finding · `2` unusable
 input. `--disable <check-id>` switches one check off (the mutation tests use this);

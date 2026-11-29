@@ -1,9 +1,9 @@
 # --- user data / run artefacts (HANDOFF §12.1: repo must never contain real data) ---
-data/
-out/
-profiles/
-bundle/
-bundle.zip
+/data/
+/out/
+/profiles/
+/bundle/
+/bundle.zip
 preview/
 run.log
 *.pkl
@@ -39,3 +39,7 @@ Thumbs.db
 
 # debug scratch
 .pipdbg.log
+
+# The package directory is called bundle/ too; the rules above are root-anchored
+# so this explicit negation is only a safety net.
+!/src/jdreport/bundle/

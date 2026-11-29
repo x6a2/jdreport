@@ -676,6 +676,13 @@
    "pct": -0.065937,
    "value": -10.66
   },
+  "decomposition": {
+   "gmv_pct": 0.674902,
+   "interaction_pct": -0.051971,
+   "method": "gmv = orders x aov",
+   "price_pct": -0.065583,
+   "volume_pct": 0.792453
+  },
   "gmv": {
    "pct": 0.674902,
    "value": 85434.26
@@ -777,6 +784,116 @@
      "orders": 53,
      "skus": 1,
      "units": 74
+    }
+   ],
+   "sku": [
+    {
+     "aov": 350.92,
+     "brand": "Lumen",
+     "gmv": 23862.73,
+     "gmv_share": 0.188508,
+     "key": "SKU-LM-X9-STD",
+     "label": "Lumen 净水器滤芯 适配 X9 型 标准版",
+     "orders": 68,
+     "skus": 1,
+     "units": 88,
+     "variant": "X9"
+    },
+    {
+     "aov": 194.55,
+     "brand": "Lumen",
+     "gmv": 21789.36,
+     "gmv_share": 0.172129,
+     "key": "SKU-LM-A2P-STD",
+     "label": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+     "orders": 112,
+     "skus": 1,
+     "units": 149,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 120.06,
+     "brand": "Lumen",
+     "gmv": 18128.88,
+     "gmv_share": 0.143212,
+     "key": "SKU-LM-A1-STD",
+     "label": "Lumen 净水器滤芯 适配 A1 型 标准版",
+     "orders": 151,
+     "skus": 1,
+     "units": 197,
+     "variant": "A1"
+    },
+    {
+     "aov": 266.76,
+     "brand": "Lumen",
+     "gmv": 15205.17,
+     "gmv_share": 0.120116,
+     "key": "SKU-LM-A2P-PRO",
+     "label": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+     "orders": 57,
+     "skus": 1,
+     "units": 75,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 429.38,
+     "brand": "Lumen",
+     "gmv": 13310.86,
+     "gmv_share": 0.105151,
+     "key": "SKU-LM-X9-PRO",
+     "label": "Lumen 净水器滤芯 适配 X9 型 增强版",
+     "orders": 31,
+     "skus": 1,
+     "units": 42,
+     "variant": "X9"
+    },
+    {
+     "aov": 327.41,
+     "brand": "Lumen",
+     "gmv": 11131.82,
+     "gmv_share": 0.087938,
+     "key": "SKU-LM-X9-CLASSIC",
+     "label": "Lumen 净水器滤芯 适配 X9 型 经典版",
+     "orders": 34,
+     "skus": 1,
+     "units": 46,
+     "variant": "X9"
+    },
+    {
+     "aov": 280.21,
+     "brand": "Halcyon",
+     "gmv": 9246.91,
+     "gmv_share": 0.073048,
+     "key": "SKU-HL-X9-GEN",
+     "label": "Halcyon 净水器滤芯 适配 X9 型 通用版",
+     "orders": 33,
+     "skus": 1,
+     "units": 42,
+     "variant": "X9"
+    },
+    {
+     "aov": 167.55,
+     "brand": "Halcyon",
+     "gmv": 8880.36,
+     "gmv_share": 0.070152,
+     "key": "SKU-HL-A2P-GEN",
+     "label": "Halcyon 净水器滤芯 适配 A2 Pro 型 通用版",
+     "orders": 53,
+     "skus": 1,
+     "units": 74,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 96.76,
+     "brand": "Halcyon",
+     "gmv": 5031.51,
+     "gmv_share": 0.039747,
+     "key": "SKU-HL-A1-GEN",
+     "label": "Halcyon 净水器滤芯 适配 A1 型 通用版",
+     "orders": 52,
+     "skus": 1,
+     "units": 70,
+     "variant": "A1"
     }
    ],
    "variant": [
@@ -895,6 +1012,116 @@
      "orders": 160,
      "skus": 3,
      "units": 205
+    }
+   ],
+   "sku": [
+    {
+     "aov": 251.53,
+     "brand": "Lumen",
+     "gmv": 48293.88,
+     "gmv_share": 0.227778,
+     "key": "SKU-LM-A2P-PRO",
+     "label": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+     "orders": 192,
+     "skus": 1,
+     "units": 260,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 183.66,
+     "brand": "Lumen",
+     "gmv": 41691.39,
+     "gmv_share": 0.196637,
+     "key": "SKU-LM-A2P-STD",
+     "label": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+     "orders": 227,
+     "skus": 1,
+     "units": 309,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 318.4,
+     "brand": "Lumen",
+     "gmv": 34706.01,
+     "gmv_share": 0.163691,
+     "key": "SKU-LM-X9-STD",
+     "label": "Lumen 净水器滤芯 适配 X9 型 标准版",
+     "orders": 109,
+     "skus": 1,
+     "units": 141,
+     "variant": "X9"
+    },
+    {
+     "aov": 388.17,
+     "brand": "Lumen",
+     "gmv": 26007.49,
+     "gmv_share": 0.122664,
+     "key": "SKU-LM-X9-PRO",
+     "label": "Lumen 净水器滤芯 适配 X9 型 增强版",
+     "orders": 67,
+     "skus": 1,
+     "units": 87,
+     "variant": "X9"
+    },
+    {
+     "aov": 109.71,
+     "brand": "Lumen",
+     "gmv": 22599.72,
+     "gmv_share": 0.106591,
+     "key": "SKU-LM-A1-STD",
+     "label": "Lumen 净水器滤芯 适配 A1 型 标准版",
+     "orders": 206,
+     "skus": 1,
+     "units": 268,
+     "variant": "A1"
+    },
+    {
+     "aov": 144.6,
+     "brand": "Lumen",
+     "gmv": 14315.13,
+     "gmv_share": 0.067517,
+     "key": "SKU-LM-A2P-MINI",
+     "label": "Lumen 净水器滤芯 适配 A2 Pro 型 迷你版",
+     "orders": 99,
+     "skus": 1,
+     "units": 128,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 273.28,
+     "brand": "Halcyon",
+     "gmv": 10384.55,
+     "gmv_share": 0.048979,
+     "key": "SKU-HL-X9-GEN",
+     "label": "Halcyon 净水器滤芯 适配 X9 型 通用版",
+     "orders": 38,
+     "skus": 1,
+     "units": 50,
+     "variant": "X9"
+    },
+    {
+     "aov": 138.95,
+     "brand": "Halcyon",
+     "gmv": 8337.27,
+     "gmv_share": 0.039323,
+     "key": "SKU-HL-A2P-GEN",
+     "label": "Halcyon 净水器滤芯 适配 A2 Pro 型 通用版",
+     "orders": 60,
+     "skus": 1,
+     "units": 75,
+     "variant": "A2 Pro"
+    },
+    {
+     "aov": 94.77,
+     "brand": "Halcyon",
+     "gmv": 5686.42,
+     "gmv_share": 0.02682,
+     "key": "SKU-HL-A1-GEN",
+     "label": "Halcyon 净水器滤芯 适配 A1 型 通用版",
+     "orders": 60,
+     "skus": 1,
+     "units": 86,
+     "variant": "A1"
     }
    ],
    "variant": [
@@ -1277,6 +1504,7 @@
    "cv": 0.3372,
    "daily": [
     {
+     "aov": 240.1,
      "date": "2026-09-24",
      "gmv": 3601.57,
      "orders": 15,
@@ -1284,6 +1512,7 @@
      "units": 21
     },
     {
+     "aov": 188.12,
      "date": "2026-09-25",
      "gmv": 3574.19,
      "orders": 19,
@@ -1291,6 +1520,7 @@
      "units": 23
     },
     {
+     "aov": 224.67,
      "date": "2026-09-26",
      "gmv": 8088.14,
      "orders": 36,
@@ -1298,6 +1528,7 @@
      "units": 47
     },
     {
+     "aov": 207.16,
      "date": "2026-09-27",
      "gmv": 3936.09,
      "orders": 19,
@@ -1305,6 +1536,7 @@
      "units": 27
     },
     {
+     "aov": 191.49,
      "date": "2026-09-28",
      "gmv": 2680.87,
      "orders": 14,
@@ -1312,6 +1544,7 @@
      "units": 17
     },
     {
+     "aov": 256.63,
      "date": "2026-09-29",
      "gmv": 7185.72,
      "orders": 28,
@@ -1319,6 +1552,7 @@
      "units": 38
     },
     {
+     "aov": 268.14,
      "date": "2026-09-30",
      "gmv": 5362.87,
      "orders": 20,
@@ -1326,6 +1560,7 @@
      "units": 30
     },
     {
+     "aov": 262.14,
      "date": "2026-10-01",
      "gmv": 3407.8,
      "orders": 13,
@@ -1333,6 +1568,7 @@
      "units": 21
     },
     {
+     "aov": 231.13,
      "date": "2026-10-02",
      "gmv": 4622.6,
      "orders": 20,
@@ -1340,6 +1576,7 @@
      "units": 24
     },
     {
+     "aov": 185.27,
      "date": "2026-10-03",
      "gmv": 2964.27,
      "orders": 16,
@@ -1347,6 +1584,7 @@
      "units": 20
     },
     {
+     "aov": 194.64,
      "date": "2026-10-04",
      "gmv": 2724.92,
      "orders": 14,
@@ -1354,6 +1592,7 @@
      "units": 17
     },
     {
+     "aov": 306.77,
      "date": "2026-10-05",
      "gmv": 4601.6,
      "orders": 15,
@@ -1361,6 +1600,7 @@
      "units": 26
     },
     {
+     "aov": 196.5,
      "date": "2026-10-06",
      "gmv": 3537.06,
      "orders": 18,
@@ -1368,6 +1608,7 @@
      "units": 24
     },
     {
+     "aov": 282.63,
      "date": "2026-10-07",
      "gmv": 3674.24,
      "orders": 13,
@@ -1375,6 +1616,7 @@
      "units": 20
     },
     {
+     "aov": 212.79,
      "date": "2026-10-08",
      "gmv": 5106.94,
      "orders": 24,
@@ -1382,6 +1624,7 @@
      "units": 31
     },
     {
+     "aov": 162.7,
      "date": "2026-10-09",
      "gmv": 2603.2,
      "orders": 16,
@@ -1389,6 +1632,7 @@
      "units": 23
     },
     {
+     "aov": 188.79,
      "date": "2026-10-10",
      "gmv": 5097.23,
      "orders": 27,
@@ -1396,6 +1640,7 @@
      "units": 34
     },
     {
+     "aov": 218.15,
      "date": "2026-10-11",
      "gmv": 6108.29,
      "orders": 28,
@@ -1403,6 +1648,7 @@
      "units": 36
     },
     {
+     "aov": 309.83,
      "date": "2026-10-12",
      "gmv": 4647.41,
      "orders": 15,
@@ -1410,6 +1656,7 @@
      "units": 24
     },
     {
+     "aov": 158.19,
      "date": "2026-10-13",
      "gmv": 3480.18,
      "orders": 22,
@@ -1417,6 +1664,7 @@
      "units": 28
     },
     {
+     "aov": 225.09,
      "date": "2026-10-14",
      "gmv": 4051.66,
      "orders": 18,
@@ -1424,6 +1672,7 @@
      "units": 28
     },
     {
+     "aov": 213.59,
      "date": "2026-10-15",
      "gmv": 3417.47,
      "orders": 16,
@@ -1431,6 +1680,7 @@
      "units": 21
     },
     {
+     "aov": 189.84,
      "date": "2026-10-16",
      "gmv": 3606.97,
      "orders": 19,
@@ -1438,6 +1688,7 @@
      "units": 24
     },
     {
+     "aov": 182.02,
      "date": "2026-10-17",
      "gmv": 6006.56,
      "orders": 33,
@@ -1445,6 +1696,7 @@
      "units": 41
     },
     {
+     "aov": 265.93,
      "date": "2026-10-18",
      "gmv": 5318.53,
      "orders": 20,
@@ -1452,6 +1704,7 @@
      "units": 31
     },
     {
+     "aov": 133.82,
      "date": "2026-10-19",
      "gmv": 1739.6,
      "orders": 13,
@@ -1459,6 +1712,7 @@
      "units": 14
     },
     {
+     "aov": 233.23,
      "date": "2026-10-20",
      "gmv": 3265.27,
      "orders": 14,
@@ -1466,6 +1720,7 @@
      "units": 20
     },
     {
+     "aov": 199.09,
      "date": "2026-10-21",
      "gmv": 2986.29,
      "orders": 15,
@@ -1473,6 +1728,7 @@
      "units": 19
     },
     {
+     "aov": 234.03,
      "date": "2026-10-22",
      "gmv": 5616.81,
      "orders": 24,
@@ -1480,6 +1736,7 @@
      "units": 34
     },
     {
+     "aov": 188.07,
      "date": "2026-10-23",
      "gmv": 3573.25,
      "orders": 19,
@@ -1609,6 +1866,89 @@
      "orders": 26
     }
    ],
+   "order_value_hist": [
+    {
+     "gmv": 0.0,
+     "gmv_share": 0.0,
+     "high": 50.0,
+     "label": "<50",
+     "low": null,
+     "orders": 0,
+     "share": 0.0
+    },
+    {
+     "gmv": 12545.24,
+     "gmv_share": 0.099103,
+     "high": 100.0,
+     "label": "50-100",
+     "low": 50.0,
+     "orders": 144,
+     "share": 0.246998
+    },
+    {
+     "gmv": 11603.1,
+     "gmv_share": 0.091661,
+     "high": 150.0,
+     "label": "100-150",
+     "low": 100.0,
+     "orders": 89,
+     "share": 0.152659
+    },
+    {
+     "gmv": 15349.84,
+     "gmv_share": 0.121259,
+     "high": 200.0,
+     "label": "150-200",
+     "low": 150.0,
+     "orders": 89,
+     "share": 0.152659
+    },
+    {
+     "gmv": 18686.54,
+     "gmv_share": 0.147617,
+     "high": 250.0,
+     "label": "200-250",
+     "low": 200.0,
+     "orders": 83,
+     "share": 0.142367
+    },
+    {
+     "gmv": 20073.18,
+     "gmv_share": 0.158571,
+     "high": 300.0,
+     "label": "250-300",
+     "low": 250.0,
+     "orders": 73,
+     "share": 0.125214
+    },
+    {
+     "gmv": 15185.04,
+     "gmv_share": 0.119957,
+     "high": 400.0,
+     "label": "300-400",
+     "low": 300.0,
+     "orders": 45,
+     "share": 0.077187
+    },
+    {
+     "gmv": 23731.61,
+     "gmv_share": 0.187472,
+     "high": 600.0,
+     "label": "400-600",
+     "low": 400.0,
+     "orders": 48,
+     "share": 0.082333
+    },
+    {
+     "gmv": 9413.05,
+     "gmv_share": 0.07436,
+     "high": null,
+     "label": "600+",
+     "low": 600.0,
+     "orders": 12,
+     "share": 0.020583
+    }
+   ],
    "peak_day": {
     "date": "2026-09-26",
     "gmv": 8088.14,
@@ -1670,6 +2010,7 @@
    "cv": 0.3546,
    "daily": [
     {
+     "aov": 184.72,
      "date": "2026-10-24",
      "gmv": 6095.75,
      "orders": 33,
@@ -1677,6 +2018,7 @@
      "units": 44
     },
     {
+     "aov": 209.02,
      "date": "2026-10-25",
      "gmv": 7106.75,
      "orders": 34,
@@ -1684,6 +2026,7 @@
      "units": 53
     },
     {
+     "aov": 177.45,
      "date": "2026-10-26",
      "gmv": 6210.7,
      "orders": 35,
@@ -1691,6 +2034,7 @@
      "units": 42
     },
     {
+     "aov": 172.86,
      "date": "2026-10-27",
      "gmv": 5013.0,
      "orders": 29,
@@ -1698,6 +2042,7 @@
      "units": 35
     },
     {
+     "aov": 181.7,
      "date": "2026-10-28",
      "gmv": 5996.0,
      "orders": 33,
@@ -1705,6 +2050,7 @@
      "units": 40
     },
     {
+     "aov": 252.47,
      "date": "2026-10-29",
      "gmv": 5806.75,
      "orders": 23,
@@ -1712,6 +2058,7 @@
      "units": 34
     },
     {
+     "aov": 205.52,
      "date": "2026-10-30",
      "gmv": 5960.2,
      "orders": 29,
@@ -1719,6 +2066,7 @@
      "units": 37
     },
     {
+     "aov": 189.38,
      "date": "2026-10-31",
      "gmv": 8711.65,
      "orders": 46,
@@ -1726,6 +2074,7 @@
      "units": 56
     },
     {
+     "aov": 199.44,
      "date": "2026-11-01",
      "gmv": 8775.55,
      "orders": 44,
@@ -1733,6 +2082,7 @@
      "units": 59
     },
     {
+     "aov": 196.32,
      "date": "2026-11-02",
      "gmv": 9619.45,
      "orders": 49,
@@ -1740,6 +2090,7 @@
      "units": 64
     },
     {
+     "aov": 206.76,
      "date": "2026-11-03",
      "gmv": 8270.3,
      "orders": 40,
@@ -1747,6 +2098,7 @@
      "units": 52
     },
     {
+     "aov": 220.67,
      "date": "2026-11-04",
      "gmv": 6178.9,
      "orders": 28,
@@ -1754,6 +2106,7 @@
      "units": 43
     },
     {
+     "aov": 185.68,
      "date": "2026-11-05",
      "gmv": 7241.65,
      "orders": 39,
@@ -1761,6 +2114,7 @@
      "units": 49
     },
     {
+     "aov": 230.17,
      "date": "2026-11-06",
      "gmv": 10127.4,
      "orders": 44,
@@ -1768,6 +2122,7 @@
      "units": 57
     },
     {
+     "aov": 199.11,
      "date": "2026-11-07",
      "gmv": 13539.7,
      "orders": 68,
@@ -1775,6 +2130,7 @@
      "units": 92
     },
     {
+     "aov": 207.83,
      "date": "2026-11-08",
      "gmv": 7689.55,
      "orders": 37,
@@ -1782,6 +2138,7 @@
      "units": 51
     },
     {
+     "aov": 176.75,
      "date": "2026-11-09",
      "gmv": 9190.9,
      "orders": 52,
@@ -1789,6 +2146,7 @@
      "units": 64
     },
     {
+     "aov": 199.51,
      "date": "2026-11-10",
      "gmv": 8179.75,
      "orders": 41,
@@ -1796,6 +2154,7 @@
      "units": 57
     },
     {
+     "aov": 185.77,
      "date": "2026-11-11",
      "gmv": 12446.65,
      "orders": 67,
@@ -1803,6 +2162,7 @@
      "units": 96
     },
     {
+     "aov": 154.84,
      "date": "2026-11-12",
      "gmv": 5264.6,
      "orders": 34,
@@ -1810,6 +2170,7 @@
      "units": 42
     },
     {
+     "aov": 215.28,
      "date": "2026-11-13",
      "gmv": 4951.55,
      "orders": 23,
@@ -1817,6 +2178,7 @@
      "units": 37
     },
     {
+     "aov": 229.65,
      "date": "2026-11-14",
      "gmv": 5970.96,
      "orders": 26,
@@ -1824,6 +2186,7 @@
      "units": 37
     },
     {
+     "aov": 257.56,
      "date": "2026-11-15",
      "gmv": 4636.08,
      "orders": 18,
@@ -1831,6 +2194,7 @@
      "units": 29
     },
     {
+     "aov": 237.96,
      "date": "2026-11-16",
      "gmv": 5473.01,
      "orders": 23,
@@ -1838,6 +2202,7 @@
      "units": 32
     },
     {
+     "aov": 208.23,
      "date": "2026-11-17",
      "gmv": 3123.41,
      "orders": 15,
@@ -1845,6 +2210,7 @@
      "units": 19
     },
     {
+     "aov": 301.16,
      "date": "2026-11-18",
      "gmv": 7528.91,
      "orders": 25,
@@ -1852,6 +2218,7 @@
      "units": 38
     },
     {
+     "aov": 218.32,
      "date": "2026-11-19",
      "gmv": 4802.98,
      "orders": 22,
@@ -1859,6 +2226,7 @@
      "units": 27
     },
     {
+     "aov": 203.15,
      "date": "2026-11-20",
      "gmv": 5484.96,
      "orders": 27,
@@ -1866,6 +2234,7 @@
      "units": 37
     },
     {
+     "aov": 197.23,
      "date": "2026-11-21",
      "gmv": 4733.63,
      "orders": 24,
@@ -1873,6 +2242,7 @@
      "units": 31
     },
     {
+     "aov": 232.92,
      "date": "2026-11-22",
      "gmv": 4891.26,
      "orders": 21,
@@ -1880,6 +2250,7 @@
      "units": 31
     },
     {
+     "aov": 187.49,
      "date": "2026-11-23",
      "gmv": 2999.91,
      "orders": 16,
@@ -2007,6 +2378,89 @@
      "gmv": 6418.94,
      "hour": 23,
      "orders": 37
+    }
+   ],
+   "order_value_hist": [
+    {
+     "gmv": 0.0,
+     "gmv_share": 0.0,
+     "high": 50.0,
+     "label": "<50",
+     "low": null,
+     "orders": 0,
+     "share": 0.0
+    },
+    {
+     "gmv": 16732.92,
+     "gmv_share": 0.078921,
+     "high": 100.0,
+     "label": "50-100",
+     "low": 50.0,
+     "orders": 203,
+     "share": 0.194258
+    },
+    {
+     "gmv": 32397.44,
+     "gmv_share": 0.152802,
+     "high": 150.0,
+     "label": "100-150",
+     "low": 100.0,
+     "orders": 260,
+     "share": 0.248804
+    },
+    {
+     "gmv": 31897.99,
+     "gmv_share": 0.150447,
+     "high": 200.0,
+     "label": "150-200",
+     "low": 150.0,
+     "orders": 183,
+     "share": 0.17512
+    },
+    {
+     "gmv": 29953.88,
+     "gmv_share": 0.141277,
+     "high": 250.0,
+     "label": "200-250",
+     "low": 200.0,
+     "orders": 134,
+     "share": 0.12823
+    },
+    {
+     "gmv": 26275.27,
+     "gmv_share": 0.123927,
+     "high": 300.0,
+     "label": "250-300",
+     "low": 250.0,
+     "orders": 97,
+     "share": 0.092823
+    },
+    {
+     "gmv": 26522.31,
+     "gmv_share": 0.125092,
+     "high": 400.0,
+     "label": "300-400",
+     "low": 300.0,
+     "orders": 77,
+     "share": 0.073684
+    },
+    {
+     "gmv": 37695.35,
+     "gmv_share": 0.17779,
+     "high": 600.0,
+     "label": "400-600",
+     "low": 400.0,
+     "orders": 77,
+     "share": 0.073684
+    },
+    {
+     "gmv": 10546.7,
+     "gmv_share": 0.049743,
+     "high": null,
+     "label": "600+",
+     "low": 600.0,
+     "orders": 14,
+     "share": 0.013397
     }
    ],
    "peak_day": {

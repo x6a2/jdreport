@@ -142,3 +142,48 @@ a `reject` action (`CheckResult.blocks`) or the post-write `scan_bundle` gate
 (`PrivacyViolation`), i.e. the case where data actually escaped. Level says how bad it
 would be if ignored; action says what happens now. A future M4 `doctor` command can
 choose to treat `block`/`drop` as fatal for unattended runs.
+
+## M2 · The report
+
+**D-26 · The report states facts; judgement lives in empty slots.** §7 splits sentences
+into 事实句 (arithmetic on `facts.json`: sums, shares, rankings, deltas) and 判断句
+(cause, trade-off, what to do). Only the first kind is generated. Chapters 08 and 10 are
+emitted as `<section data-judge="ch08">` / `data-slot="ch08.why_growth"` placeholders —
+a later model pass fills the slots and keeps the same CSS. Consequence: no sentence in
+the HTML asserts a cause, and `tests/test_report.py` pins exactly two `data-judge`
+sections with their slot ids so a template edit cannot quietly start editorialising.
+
+**D-27 · Both languages are templates, not translations.** `report.zh-CN.html.j2` and
+`report.en-US.html.j2` share `report.css.j2` and the same section order but own their
+prose; the number formatter (`render/formatting.py:Fmt`) is the only place that knows
+`1.5 万` vs `15K` and `2026-11-24` vs `Nov 24, 2026`. A test asserts the two renders
+carry the same figures (`126,587.60`, `1,045`) with different text, which catches a
+template that silently loses a row.
+
+**D-28 · Categories are unioned, and a missing category stays empty.** Grouped bars first
+took their category order from whichever period had the most rows, so P1's band order
+drove a caption that quoted P2, and a band present in one period disappeared from the
+other. `charts.py:_union_order` now keeps the current period's order and appends the
+rest; where a period genuinely lacks a segment (P1 has no promo phases) the bar is
+`NaN` — blank — rather than `0`, because "no promotion ran" is not "a promotion sold
+nothing". The caption says which period supplied the segmentation.
+
+**D-29 · The appendix pins both OOXML timestamps.** `docProps/core.xml` carries
+`dcterms:created` *and* `dcterms:modified`; pinning only `modified` left the workbook
+different on every run. `bundle/appendix.py:_normalise_zip` rewrites both to
+`FIXED_STAMP` and every zip entry to 1980-01-01, so two runs produce byte-identical
+spreadsheets, HTML, brief and charts.
+
+**D-30 · The archive is reproducible except for its run log.** `bundle.zip` contains
+`run.log`, which records `seconds=…`; the archive can therefore never be byte-stable
+without lying about the run. `test_report_is_deterministic` compares every entry except
+`run.log`, and the docs say so instead of pretending the zip is a hashable artifact.
+
+**D-31 · Root-anchor every output path in `.gitignore`.** The M1 rules were bare
+`bundle/`, `out/`, `data/`, `profiles/`. Bare `bundle/` matched *any* directory with that
+name, so `src/jdreport/bundle/` — the writer, brief and appendix modules — was silently
+untracked: M1's `git add .` skipped them and `git ls-files src/jdreport/bundle` came back
+empty while the CLI worked, because the files existed on disk. Rules are now `/bundle/`,
+`/out/`, `/data/`, `/profiles/`, `/bundle.zip`, and `check_repo.py` counts the tracked
+tree (72 files after M2) so a future package named like an output directory fails loudly
+rather than vanishing from the commit.

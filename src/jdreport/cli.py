@@ -61,7 +61,14 @@ def analyze(
     ),
     profile: Path | None = typer.Option(None, "--profile", help="平台格式 profile（缺省用内置 jd.yaml）"),
     out: Path = typer.Option(Path("bundle"), "--out", help="bundle 输出目录"),
-    locale: str = typer.Option("zh-CN", "--locale", help="报告语言：zh-CN | en-US"),
+    locale: list[str] = typer.Option(
+        ["zh-CN"],
+        "--locale",
+        help="报告语言，可重复：zh-CN | en-US | all（每种语言各出一份 HTML）",
+    ),
+    report: bool = typer.Option(
+        True, "--report/--no-report", help="生成图表、HTML 报告、brief.md、appendix.xlsx 与 zip"
+    ),
     disable: list[str] = typer.Option(
         [], "--disable", help="禁用一个检查规则（仅测试/排障用），如 trap.numeric_with_text"
     ),
@@ -83,6 +90,15 @@ def analyze(
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(code=2) from exc
 
+    from .render.report import LOCALES
+
+    requested = [value for value in locale if value and value != "all"]
+    locales: tuple[str, ...] = LOCALES if (not requested or "all" in locale) else tuple(dict.fromkeys(requested))
+    unknown = [value for value in locales if value not in LOCALES]
+    if unknown:
+        typer.echo(f"error: unknown locale {', '.join(unknown)}; expected one of {', '.join(LOCALES)}", err=True)
+        raise typer.Exit(code=2)
+
     request = AnalysisRequest(
         sales=sales,
         aftersales=aftersales,
@@ -90,10 +106,12 @@ def analyze(
         periods=windows,
         profile_path=profile,
         out=out,
-        locale=locale,
+        locale=locales[0],
+        locales=locales,
         disable=tuple(disable),
         password=os.environ.get(password_env) or None,
         dry_run=dry_run,
+        report=report,
     )
 
     try:
@@ -119,9 +137,16 @@ def analyze(
         counts = summary["checks"]
         typer.echo(f"checks   {counts.get('block', 0)} block / {counts.get('warn', 0)} warn / {counts.get('info', 0)} info")
         typer.echo(f"invariants {summary['invariants'] - len(summary['invariants_failed'])}/{summary['invariants']} ok")
+        if result.charts:
+            typer.echo(f"charts   {len(result.charts)}")
+        if result.reports:
+            typer.echo(f"reports  {', '.join(path.name for path in result.reports)}")
         if result.out:
             typer.echo(f"bundle   {result.out}")
+        if result.archive:
+            typer.echo(f"archive  {result.archive}")
     else:
+        counts = summary["checks"]
         typer.echo(
             f"{counts_line(summary)} invariants={summary['invariants'] - len(summary['invariants_failed'])}/{summary['invariants']}"
         )

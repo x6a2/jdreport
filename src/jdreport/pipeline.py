@@ -30,6 +30,8 @@ from typing import Any, Sequence
 
 import pandas as pd
 
+from .bundle.appendix import write_appendix
+from .bundle.brief import write_brief
 from .bundle.writer import (
     BundleInput,
     build_facts,
@@ -38,6 +40,7 @@ from .bundle.writer import (
     render_qa,
     sha256_of,
     write_json,
+    zip_bundle,
 )
 from .checks.engine import CheckContext, CheckResult, blocking, run_checks, summarize
 from .checks.rules import RULES
@@ -54,6 +57,8 @@ from .clean.normalize import (
 from .ingest.reader import RawTable, read_table
 from .mapping.extract import coverage_report, extract_slot, stack
 from .mapping.profile import Profile
+from .render.charts import render_charts
+from .render.report import render_report
 from .metrics.core import PeriodData, prepare_period
 from .metrics.invariants import Invariant, failed, verify
 from .periods import Calendar, Period, PriceBands, parse_periods
@@ -83,6 +88,8 @@ class AnalysisRequest:
     disable: tuple[str, ...] = ()
     password: str | None = None
     dry_run: bool = False
+    report: bool = True
+    locales: tuple[str, ...] = ("zh-CN",)
 
 
 @dataclass
@@ -94,6 +101,10 @@ class AnalysisResult:
     coverage: list[dict[str, Any]] = field(default_factory=list)
     out: Path | None = None
     seconds: float = 0.0
+    charts: list[dict[str, Any]] = field(default_factory=list)
+    reports: list[Path] = field(default_factory=list)
+    archive: Path | None = None
+    written: list[Path] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -299,23 +310,44 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
     write_json(out / "manifest.json", manifest)
 
     (out / "qa_flags.md").write_text(render_qa(payload), encoding="utf-8")
+    written = [out / "facts.json", out / "manifest.json", out / "qa_flags.md"]
+
+    if request.report:
+        charts = render_charts(facts, out / "charts", locale=request.locale)
+        result.charts = charts
+        written.extend(sorted((out / "charts").glob("*.png")))
+        for locale in dict.fromkeys(request.locales or (request.locale,)):
+            target = out / f"report.{locale}.html"
+            render_report(facts, manifest, charts, target, locale=locale)
+            result.reports.append(target)
+            written.append(target)
+        written.append(write_brief(facts, manifest, out / "brief.md", locale=request.locale))
+        written.append(write_appendix(facts, manifest, out / "appendix.xlsx"))
 
     # The log records the run, so it is written after everything it describes.
     result.seconds = round(time.perf_counter() - started, 3)
     log_lines = _log_lines(request, result, profile, facts_hash, bundle_hash)
-    (out / "run.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+    log_path = out / "run.log"
+    log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+    written.append(log_path)
+
+    if request.report:
+        result.archive = zip_bundle(out, out.parent / f"{out.name}.zip")
+        written.append(result.archive)
 
     from .checks.rules.privacy import scan_bundle
 
     hits = scan_bundle(out, profile)
     if hits:
         # The red line is "no PII in a bundle".  A bundle that failed the scan is
-        # not a bundle, so remove the files this run wrote before raising: leaving
-        # them behind would mean the only artifact on disk is the unsafe one.
-        for name in ("facts.json", "manifest.json", "qa_flags.md", "run.log"):
-            (out / name).unlink(missing_ok=True)
+        # not a bundle, so remove everything this run wrote before raising: leaving
+        # it behind would mean the only artifact on disk is the unsafe one.
+        for path in written:
+            Path(path).unlink(missing_ok=True)
         sample = ", ".join(sorted({hit["file"] for hit in hits})[:5])
         raise PrivacyViolation(f"bundle contains PII after writing ({len(hits)} hit(s) in {sample})")
+
+    result.written = [Path(path) for path in written]
 
     result.manifest = manifest
     result.out = out
@@ -337,6 +369,8 @@ def _log_lines(
         f"invariants: {len(result.invariants) - len(failed(result.invariants))}/{len(result.invariants)} ok",
         f"facts_hash={facts_hash}",
         f"bundle_hash={bundle_hash}",
+        f"charts={len(result.charts)}",
+        f"reports={', '.join(path.name for path in result.reports) or 'none'}",
         f"seconds={result.seconds}",
     ]
     for item in failed(result.invariants):

@@ -35,10 +35,10 @@ Top level, in emission order:
 | `schema_version` | str | `"1.0"` |
 | `meta` | obj | `tool`, `tool_version`, `profile_id`, `locale`, `dimension_order[]`, `row_counts{sales, orders, aftersales}` |
 | `periods` | list | `{id, label, start, end, days, promo_days, holiday_days}` per period |
-| `deltas` | obj | `{gmv, gmv_daily, orders, aov, units, asp, as_rate}` → `{value, pct}` |
+| `deltas` | obj | `{gmv, gmv_daily, orders, aov, units, asp, as_rate}` → `{value, pct}`, plus `decomposition` |
 | `metrics` | obj | keyed by period id → `{sales, structure}` |
-| `dimensions` | obj | keyed by period id → `{variant, brand, price_band}` |
-| `series` | obj | keyed by period id → `{daily, hourly, weekday, cv, peak_day}` |
+| `dimensions` | obj | keyed by period id → `{variant, brand, price_band, sku}` |
+| `series` | obj | keyed by period id → `{daily, hourly, weekday, order_value_hist, cv, peak_day}` |
 | `segments` | obj | keyed by period id → promo-phase rows (plus `baseline`) |
 | `retention` | obj | one object for the whole run (needs two periods) |
 | `aftersales` | obj | keyed by period id |
@@ -73,13 +73,32 @@ period GMV whenever the store has ten SKUs or fewer.
 ### `dimensions.<period>.<dimension>[]`
 
 `{key, label, gmv, gmv_share, units, skus, orders, aov}`, sorted by `gmv` descending.
+`dimensions.<period>.sku[]` additionally carries `variant` and `brand`.
 `gmv_share` is over the dimension total and sums to 1 (invariants 2–4). `label` is
 locale-dependent (`price_band` uses `"250–300 元"`); `key` never is.
 
+### `deltas.decomposition`
+
+`{gmv_pct, volume_pct, price_pct, interaction_pct, method}` — GMV growth split into
+order-count and AOV effects with the interaction term kept separate, so the three parts
+add up to `gmv_pct` exactly (`gmv = orders × aov`, `method` names that identity). Rendered
+in the report's cover sentence; the numbers are identical in both languages.
+
+### `dimensions.<period>.sku[]`
+
+Same shape as the other dimensions, plus `sku_id`-level extras carried from the first
+line of each SKU: `variant`, `brand`. Sorted by `gmv` descending; the report's SKU table
+prints the first 20. `label` is `商品名称`, so it is data, not a locale string.
+
 ### `series.<period>`
 
-- `daily[]`: `{date, gmv, orders, units, promo}` — one row per calendar day of the
-  window, zero-GMV days included (a missing day is a gap, not a zero).
+- `daily[]`: `{date, gmv, orders, units, aov, promo}` — one row per calendar day of the
+  window, zero-GMV days included (a missing day is a gap, not a zero). `aov` is `null`
+  on days without orders, never `0`.
+- `order_value_hist[]`: `{label, low, high, orders, gmv, share, gmv_share}` — the order
+  count by order-value bucket (`<50`, `50-100`, …, `600+`, edges from
+  `metrics/core.py:VALUE_BINS`). `share` is over orders, `gmv_share` over GMV; both are
+  shares of the same period, so `sum(share) == 1`.
 - `hourly[]`: `{hour, gmv, orders}` — 24 rows, keyed on `下单时间`.
 - `weekday[]`: `{weekday, label, gmv, orders, days}` — `days` is how many of that weekday
   the window contains, so per-weekday averages are honest.

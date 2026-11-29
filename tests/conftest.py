@@ -52,7 +52,14 @@ def fixture_inputs() -> Inputs:
     return Inputs(sales=sales, aftersales=aftersales, traffic=traffic)
 
 
-def run_pipeline(out: Path, *, disable: tuple[str, ...] = (), dry_run: bool = False):
+def run_pipeline(
+    out: Path,
+    *,
+    disable: tuple[str, ...] = (),
+    dry_run: bool = False,
+    report: bool = True,
+    locales: tuple[str, ...] = ("zh-CN", "en-US"),
+):
     from jdreport.periods import parse_periods
     from jdreport.pipeline import AnalysisRequest, analyze
 
@@ -67,6 +74,8 @@ def run_pipeline(out: Path, *, disable: tuple[str, ...] = (), dry_run: bool = Fa
             password=FIXTURE_PASSWORD,
             disable=disable,
             dry_run=dry_run,
+            report=report,
+            locales=locales,
         )
     )
 
