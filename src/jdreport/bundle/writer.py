@@ -20,7 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -83,6 +83,7 @@ class BundleInput:
     locale: str = "zh-CN"
     row_counts: Mapping[str, int] | None = None
     dropped_pii: Sequence[str] = ()
+    column_overrides: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
 
 
 def _delta(new: float | None, old: float | None) -> dict[str, Any]:
@@ -320,6 +321,11 @@ def build_manifest(
             "profile_id": payload.profile.profile_id,
             "profile_path": Path(payload.profile.path).name,
             "dropped_pii_columns": [str(name) for name in payload.dropped_pii],
+            # manual field -> column choices made on the UI's mapping screen
+            "overrides": {
+                str(filename): {str(field): str(column) for field, column in fields.items()}
+                for filename, fields in (payload.column_overrides or {}).items()
+            } if payload.column_overrides else {},
         },
         "checks": [check.as_dict() for check in payload.checks],
         "check_summary": summarize(payload.checks),

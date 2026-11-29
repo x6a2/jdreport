@@ -205,3 +205,25 @@ were still open" — a wrong number dressed as a caveat. It now matches the cano
 test frames. The banner also states the gap it is talking about: export cut-off
 (2026-11-13), window end (2026-11-23), horizon (11-28) and the 57/1,175 orders still open
 at the cut-off (4.9%).
+
+**D-34 · The UI is `http.server` + Jinja2, not NiceGUI.** HANDOFF §9.1 lists NiceGUI
+first, and for a faster prototype it would be the right call. It would also pull
+FastAPI, uvicorn, socket.io and a Vue bundle into the dependency tree — four more
+things that must freeze correctly for the portable zip, and none of which this UI
+needs: five screens, one run at a time, no realtime channel beyond a 600 ms poll.
+`http.server` + the Jinja2 already used by the report keeps the promise that the
+install is "Python plus a few wheels", and the whole server is one file you can read
+before running it — which matters for a tool whose first sentence is "data never
+leaves this machine".
+
+**D-35 · The password lives in the session object and nowhere else.** `Session.unlock`
+keeps it in memory so the later read can decrypt; it is never written to the profile,
+the bundle, the log or `manifest.json` (which records only `password_persisted:
+false`). Sessions are also memory-only: the page keeps its id in `sessionStorage` and
+`?session=`, so a server restart means a fresh flow rather than a stale half-state.
+
+**D-36 · Cancellation happens between phases, never mid-write.** The run thread is
+not killed — `AnalysisRequest.cancel` is an `Event` that the pipeline checks at each
+stage boundary, so a cancel stops at a line that leaves no half-written bundle. A
+cancelled run also removes its own `out/ui/<id>` directory: a directory with three of
+five artefacts is worse than none, because the next run would zip the survivors.

@@ -9,14 +9,15 @@ of its contract, because CI and the golden test depend on them:
 * ``2`` -- the input could not be processed (missing file, unreadable sheet,
   unknown period syntax)
 
-`serve` (M3) and `doctor` (M4) are declared so `--help` documents the surface
-they will fill in; their bodies exit with code 2 until then.
+`serve` starts the local UI (see ``jdreport.ui.server``); `doctor` (M4) is
+declared so `--help` documents the surface it will fill in.
 """
 
 from __future__ import annotations
 
 import os
 import platform
+import sys
 from pathlib import Path
 
 import typer
@@ -29,8 +30,24 @@ app = typer.Typer(
     help="Local JD store analytics: exports in, reproducible facts bundle out.",
 )
 
-_M3 = "not implemented yet — planned for M3 (local UI on 127.0.0.1)"
 _M4 = "not implemented yet — planned for M4 (doctor / portability checks)"
+
+
+def _utf8_streams() -> None:
+    """Make Chinese help and messages survive a cp936 console.
+
+    Python on Windows defaults to the ANSI code page, so a UTF-8 terminal shows
+    the option table as mojibake.  Reconfiguring is safe on every Python 3.7+
+    stream and a no-op where it is not supported.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+        except (AttributeError, OSError, ValueError):
+            pass
+
+
+_utf8_streams()
 
 
 @app.command()
@@ -178,9 +195,14 @@ def serve(
     port: int = typer.Option(8765, "--port", help="监听端口（只绑 127.0.0.1）"),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="启动后打开浏览器"),
 ) -> None:
-    """M3: start the local UI (127.0.0.1 only). Not implemented yet."""
-    typer.echo(_M3, err=True)
-    raise typer.Exit(code=2)
+    """Start the local UI. It binds 127.0.0.1 only and never uploads anything."""
+    from .ui.server import serve as serve_ui
+
+    try:
+        serve_ui(port=port, open_browser=open_browser)
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
 
 
 @app.command()

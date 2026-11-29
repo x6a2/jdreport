@@ -405,11 +405,15 @@
    },
    "id": "trap.dup_day_across_files",
    "impact": {
+    "gmv_if_untreated": 0.0,
+    "orders": 35,
     "orders_after": 1832,
     "overlap_days": 1,
     "row_share": 0.0185,
+    "rows": 35,
     "rows_dropped": 35,
-    "rows_remaining": 1856
+    "rows_remaining": 1856,
+    "units_if_untreated": 46
    },
    "level": "warn",
    "message": "1 calendar day(s) appear in more than one file; 35 identical row(s) were dropped from the earlier export"
@@ -453,6 +457,8 @@
    },
    "id": "trap.deleted_status_prefix",
    "impact": {
+    "gmv_if_untreated": 21034.51,
+    "orders": 204,
     "orders_remaining": 1628,
     "row_share": 0.111,
     "rows": 206,

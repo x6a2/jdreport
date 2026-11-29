@@ -150,7 +150,7 @@ share}`), `lag_median_days`, `lag_3d_share(+_denominator)`, `lag_3d_threshold_da
 | `locale` | str | `zh-CN` / `en-US` |
 | `periods` | list | `{id, label, start, end, days}` |
 | `sources` | list | one per input file (see below) |
-| `mapping` | obj | `profile_id`, `profile_path`, `dropped_pii_columns[]` |
+| `mapping` | obj | `profile_id`, `profile_path`, `dropped_pii_columns[]`, `overrides{file: {field: column}}` (manual fixes made on screen 2; empty for CLI runs) |
 | `checks` | list | `{id, level, action, message, impact, details?, confirmed_by_user, confirmed_at}` |
 | `check_summary` | obj | `{info, warn, block}` counts |
 | `invariants` | list | `{id, ok, detail, impact}` |

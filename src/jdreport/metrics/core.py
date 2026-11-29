@@ -75,10 +75,16 @@ class PeriodData:
         return (status != "cancelled") & (self.orders["order_amount"].fillna(0) > 0)
 
 
-def prepare_period(sales: pd.DataFrame, period: Period) -> PeriodData:
-    """Slice one period and collapse lines to orders."""
+def prepare_period(sales: pd.DataFrame, period: Period, *, drop_deleted_rows: bool = True) -> PeriodData:
+    """Slice one period and collapse lines to orders.
+
+    ``drop_deleted_rows`` exists for the UI, which lets a user keep the rows a
+    ``(删除)`` status flagged so they can see what the repair was worth.  The
+    CLI always takes the default: deleted rows never reach the metrics.
+    """
     window = sales[(sales["date"] >= pd.Timestamp(period.start)) & (sales["date"] <= pd.Timestamp(period.end))]
-    window = window[~window["is_deleted"].astype(bool)]
+    if drop_deleted_rows:
+        window = window[~window["is_deleted"].astype(bool)]
     if window.empty:
         empty_orders = pd.DataFrame(
             columns=["order_id", "order_amount", "status", "buyer_hash", "date", "placed_at", "merchant_recv", "payable"]

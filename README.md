@@ -21,14 +21,41 @@ gives you a reproducible **facts bundle** (`bundle/`) plus a fact-only HTML repo
 | ingest → mapping → clean → checks → metrics (CLI, `facts.json`) | done (M1) |
 | bundle writer (`facts.json`, `manifest.json`, `qa_flags.md`, `run.log`) | done (M1) |
 | charts, bilingual HTML report, brief, appendix, zip | done (M2) |
-| Local UI (127.0.0.1 only) | not started (M3) |
+| Local UI (127.0.0.1 only) | done (M3) |
 
 M1 is a headless milestone: the CLI produces a facts bundle and the seven invariants
 hold on the fixture. M2 adds the reader-facing artifacts — 15 charts, one HTML report per
 language, a markdown brief, an Excel appendix and the zip that carries them — all
 rendered from `facts.json` alone, so the report cannot disagree with the numbers. The
 report states facts only: chapters 08 and 10 are `data-judge` slots left empty on
-purpose (D-26). The UI is intentionally absent until M3.
+purpose (D-26). M3 adds the local UI: five screens over the same pipeline, no network, no build step.
+
+## The local UI
+
+```bash
+.venv/Scripts/jdreport serve --port 8765
+```
+
+It prints `数据不会离开这台电脑 · data never leaves this machine` and binds
+`127.0.0.1` only — a non-loopback host is refused even if you ask for one, and every
+request must carry a loopback `Host` header (DNS rebinding is not a hole here). The
+five screens walk the same pipeline the CLI runs:
+
+1. **选择文件** — drop the exports into their slots, see what the server thinks each
+   file is (format, encoding, encrypted or not), the inferred period windows and the
+   day that two files have in common. Password prompts are per session and in memory.
+2. **字段映射** — every field with the column it matched, how confident the match is,
+   and the header row used; PII columns are marked red and dropped; a 20-row preview
+   shows the derived 机型 / 品牌 before you trust the mapping.
+3. **数据体检** — the nine findings with their level and the *measured* impact
+   ("不处理会多算 GMV 21,034.51 元"). Two repairs are yours to keep or reject, and a
+   `block` finding (PII) must be confirmed before the run button unlocks.
+4. **运行** — the pipeline narrates its phases; cancel stops at the next phase boundary.
+5. **结果** — the report in a same-origin frame with a table of contents, the download
+   bar, and a privacy note that says what was dropped.
+
+The UI is `http.server` + Jinja2, not NiceGUI (D-34): four fewer libraries to freeze for
+the portable build, and a server small enough to read before running it.
 
 ## Quickstart on the fixture
 

@@ -18,7 +18,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
 import yaml
 
@@ -82,6 +82,36 @@ class Resolution:
     def names(self) -> dict[str, str]:
         """field -> the alias (i.e. the export's own column name) that matched."""
         return dict(self.via_alias)
+
+    def with_overrides(self, columns: Sequence[str], overrides: Mapping[str, str]) -> "Resolution":
+        """A copy where ``overrides`` (field -> column name) wins over the aliases.
+
+        The person at the UI can see a column the alias table does not know, so a
+        field can be pointed at any column of *this file*.  Unknown names and
+        fields that do not exist on this slot are ignored rather than raised: the
+        mapping screen shows the result either way, and refusing here would make
+        a stale profile patch un-editable.
+        """
+        index_of = {str(name).strip(): position for position, name in enumerate(columns)}
+        mapping = dict(self.mapping)
+        via_alias = dict(self.via_alias)
+        for field, column in overrides.items():
+            if field not in self.fields:
+                continue
+            position = index_of.get(str(column).strip())
+            if position is None:
+                continue
+            mapping[field] = position
+            via_alias[field] = str(column)
+        missing = tuple(name for name in self.missing_required if name not in mapping)
+        return Resolution(
+            fields=self.fields,
+            mapping=mapping,
+            via_alias=via_alias,
+            unmapped_columns=self.unmapped_columns,
+            missing_required=missing,
+            duplicates=self.duplicates,
+        )
 
 
 def _deep_merge(base: dict[str, Any], patch: Mapping[str, Any]) -> dict[str, Any]:

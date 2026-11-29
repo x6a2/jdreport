@@ -13,7 +13,7 @@ visible, reportable step (see ``clean/normalize.py``).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Sequence
+from typing import Mapping, Sequence
 
 import pandas as pd
 
@@ -59,11 +59,19 @@ def extract_table(table: RawTable, resolution: Resolution) -> ExtractedTable:
 
 
 def extract_slot(
-    tables: Sequence[RawTable], profile: Profile, slot: str
+    tables: Sequence[RawTable],
+    profile: Profile,
+    slot: str,
+    column_overrides: "Mapping[str, Mapping[str, str]] | None" = None,
 ) -> list[ExtractedTable]:
+    """Resolve every file, letting a per-file override win over the alias table."""
+    overrides = column_overrides or {}
     out: list[ExtractedTable] = []
     for table in tables:
         resolution = profile.resolve_table(slot, table)
+        patch = overrides.get(table.filename)
+        if patch:
+            resolution = resolution.with_overrides(table.columns, patch)
         out.append(extract_table(table, resolution))
     return out
 

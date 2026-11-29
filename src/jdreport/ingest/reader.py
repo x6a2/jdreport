@@ -147,6 +147,7 @@ def read_table(
     probe_rows: int = 5,
     sheet_index: int = 0,
     password: str | None = None,
+    header_row: int | None = None,
 ) -> RawTable:
     path = Path(path)
     data = path.read_bytes()
@@ -175,7 +176,15 @@ def read_table(
     if not rows:
         raise TableFormatError("file contains no rows")
 
-    header_index, score, columns, scores = find_header(rows, alias_set, probe_rows)
+    if header_row:
+        # A user picked the row on screen 2; trust it, but still dedupe the names.
+        header_index = int(header_row) - 1
+        if not 0 <= header_index < len(rows):
+            raise TableFormatError(f"header row {header_row} is outside the sheet")
+        columns = _dedupe_columns([str(cell).strip() if cell is not None else "" for cell in rows[header_index]])
+        score, scores = len(columns), []
+    else:
+        header_index, score, columns, scores = find_header(rows, alias_set, probe_rows)
     if score <= 0:
         raise TableFormatError(
             "no row in the first "

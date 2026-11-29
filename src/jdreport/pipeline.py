@@ -23,10 +23,11 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import pandas as pd
 
@@ -72,6 +73,10 @@ class PipelineError(Exception):
     """Something the user can fix: a missing file, an unreadable sheet, no periods."""
 
 
+class Cancelled(PipelineError):
+    """The user stopped the run at a phase boundary; nothing is published."""
+
+
 class PrivacyViolation(PipelineError):
     """The bundle still contains something that looks personal."""
 
@@ -90,6 +95,22 @@ class AnalysisRequest:
     dry_run: bool = False
     report: bool = True
     locales: tuple[str, ...] = ("zh-CN",)
+    #: Finding id -> ``"keep"`` when the user chose *not* to apply the repair.
+    #: Only the three repairs that touch rows honour it (duplicate day, deleted
+    #: status, PII columns); the rest are notes and changing them changes nothing.
+    overrides: Mapping[str, str] = field(default_factory=dict)
+    #: Finding id -> ISO timestamp of the moment the user accepted it.  Written
+    #: to ``manifest.checks[].confirmed_by_user/at``; the CLI leaves it empty.
+    confirmations: Mapping[str, str] = field(default_factory=dict)
+    #: Stage reporter for the UI (``callable(str)``).  Called between phases so
+    #: a person watching a run sees names, not a spinner; never used for numbers.
+    progress: Callable[[str], None] | None = None
+    #: Cooperative cancellation for the UI.  Checked between phases, so a run
+    #: stops at the next boundary instead of being killed mid-write.
+    cancel: "threading.Event | None" = None
+    #: filename -> {field: column}.  A manual mapping made on screen 2; it beats
+    #: the profile's aliases for that one file and is recorded in the manifest.
+    column_overrides: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
 
 
 @dataclass
@@ -176,8 +197,69 @@ def periods_from_filenames(paths: Sequence[Path]) -> list[Period]:
     return found
 
 
+
+def _repair_impact(
+    sales: pd.DataFrame, dedup: DedupResult, *, keep_duplicates: bool
+) -> dict[str, dict[str, float]]:
+    """What each repair is worth, in money.
+
+    The UI has to answer "if I ignore this, what changes?".  Answering it after
+    the fact is impossible -- the rows are gone -- so the amount is measured
+    here, before anything is dropped, and attached to the finding.
+    """
+    impact: dict[str, dict[str, float]] = {}
+
+    deleted_orders = sales[sales["is_deleted"].astype(bool)]
+    if not deleted_orders.empty:
+        amount = float(deleted_orders.drop_duplicates("order_id")["order_amount"].sum())
+        impact["trap.deleted_status_prefix"] = {
+            "gmv_if_untreated": round(amount, 2),
+            "orders": int(deleted_orders["order_id"].nunique()),
+        }
+
+    dropped = sales.drop(index=dedup.frame.index)
+    if not dropped.empty:
+        # Duplicates never move GMV: the metrics collapse lines to orders by
+        # order_id first.  What they do move is pieces and therefore ASP, which
+        # is why this "most dangerous" trap has to be measured in units.
+        impact["trap.dup_day_across_files"] = {
+            "units_if_untreated": int(dropped["qty"].fillna(0).sum()),
+            "gmv_if_untreated": 0.0,
+            "rows": int(len(dropped)),
+            "orders": int(dropped["order_id"].nunique()),
+        }
+    elif keep_duplicates:
+        impact["trap.dup_day_across_files"] = {"units_if_untreated": 0, "gmv_if_untreated": 0.0, "rows": 0, "orders": 0}
+    return impact
+
+
+def _annotate_checks(
+    checks: list[CheckResult],
+    repair_impact: dict[str, dict[str, float]],
+    request: "AnalysisRequest",
+) -> None:
+    """Attach the money at stake, the user's choice and their confirmation."""
+    for check in checks:
+        extra = repair_impact.get(check.id)
+        if extra:
+            check.impact = {**check.impact, **extra}
+        chosen = request.overrides.get(check.id)
+        if chosen:
+            check.impact = {**check.impact, "user_choice": chosen}
+        stamp = request.confirmations.get(check.id)
+        if stamp:
+            check.confirmed_by_user = True
+            check.confirmed_at = stamp
+
+
 def analyze(request: AnalysisRequest) -> AnalysisResult:
     started = time.perf_counter()
+
+    def stage(message: str) -> None:
+        if request.cancel is not None and request.cancel.is_set():
+            raise Cancelled("已取消")
+        if request.progress is not None:
+            request.progress(message)
     profile = Profile.load(request.profile_path)
     calendar = Calendar(profile)
     bands = PriceBands(profile)
@@ -197,6 +279,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
         "aftersales": list(request.aftersales),
         "traffic": list(request.traffic),
     }
+    stage("读取导出文件")
     tables: dict[str, list[RawTable]] = {}
     for slot, paths in slots.items():
         if not paths:
@@ -216,18 +299,32 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
             for path in paths
         ]
 
-    extracted = {slot: extract_slot(items, profile, slot) for slot, items in tables.items()}
+    stage("按 profile 映射字段")
+    extracted = {
+        slot: extract_slot(items, profile, slot, request.column_overrides)
+        for slot, items in tables.items()
+    }
     coverage: list[dict[str, Any]] = []
     for slot in ("sales", "aftersales", "traffic"):
         coverage.extend(coverage_report(extracted[slot]))
     raw = {slot: stack(extracted[slot]) for slot in ("sales", "aftersales", "traffic")}
-    raw, dropped_pii = _drop_pii_columns(raw, profile)
+    keep_pii = request.overrides.get("privacy.pii_column") == "keep"
+    if keep_pii:
+        # The user asked to keep the columns; the bundle gate will stop the run
+        # after writing, which is the honest outcome and what the UI warns about.
+        dropped_pii = {}
+    else:
+        raw, dropped_pii = _drop_pii_columns(raw, profile)
     if raw["sales"].empty:
         raise PipelineError("the sales file(s) contain no data rows")
 
     sales_frame, sales_stats = clean_sales(raw["sales"], profile)
+    keep_duplicates = request.overrides.get("trap.dup_day_across_files") == "keep"
+    before_dedup = sales_frame if keep_duplicates else None
+    stage("清洗、去重")
     dedup = resolve_duplicate_days(sales_frame)
-    sales_frame = allocate_lines(dedup.frame, sales_stats)
+    repair_impact = _repair_impact(sales_frame, dedup, keep_duplicates=keep_duplicates)
+    sales_frame = allocate_lines(dedup.frame if not keep_duplicates else before_dedup, sales_stats)
     sales_frame = sales_frame.sort_values(["date", "order_id", "sku_id"], kind="stable").reset_index(
         drop=True
     )
@@ -254,10 +351,14 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
         stats=stats,
         disabled=frozenset(request.disable),
     )
+    stage("运行数据体检")
     checks = run_checks(RULES, context, disable=request.disable)
+    _annotate_checks(checks, repair_impact, request)
 
+    keep_deleted = request.overrides.get("trap.deleted_status_prefix") == "keep"
     data: dict[str, PeriodData] = {
-        period.id: prepare_period(sales_frame, period) for period in periods
+        period.id: prepare_period(sales_frame, period, drop_deleted_rows=not keep_deleted)
+        for period in periods
     }
     row_counts = {
         "sales": int(len(sales_frame)),
@@ -279,10 +380,13 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
         locale=request.locale,
         row_counts=row_counts,
         dropped_pii=dropped_pii,
+        column_overrides=request.column_overrides,
     )
 
+    stage("计算指标")
     facts = build_facts(payload)
-    invariants = verify(facts, sales_lines=drop_deleted(sales_frame))
+    lines_for_invariants = sales_frame if keep_deleted else drop_deleted(sales_frame)
+    invariants = verify(facts, sales_lines=lines_for_invariants)
     facts["invariants"] = [item.as_dict() for item in invariants]
     payload.invariants = invariants
 
@@ -298,6 +402,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
         result.seconds = round(time.perf_counter() - started, 3)
         return result
 
+    stage("写入 facts 与 manifest")
     out = Path(request.out)
     out.mkdir(parents=True, exist_ok=True)
     facts_bytes = write_json(out / "facts.json", facts)
@@ -313,6 +418,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
     written = [out / "facts.json", out / "manifest.json", out / "qa_flags.md"]
 
     if request.report:
+        stage("生成图表")
         charts = render_charts(facts, out / "charts", locale=request.locale)
         result.charts = charts
         written.extend(sorted((out / "charts").glob("*.png")))
