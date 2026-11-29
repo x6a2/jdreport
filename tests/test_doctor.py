@@ -103,3 +103,17 @@ def test_doctor_port_check_can_fail(monkeypatch: pytest.MonkeyPatch) -> None:
         check = doctor_mod.check_port(port)
     assert check.status == doctor_mod.WARN
     assert str(port) in check.detail
+
+
+def test_dependency_versions_come_from_distribution_metadata():
+    """`msoffcrypto` has no `__version__`; its distribution (`msoffcrypto-tool`) does.
+
+    A doctor that prints "msoffcrypto ?" cannot tell a user which version to
+    report in an issue, which is the only thing the line is for.
+    """
+    from jdreport import doctor
+
+    for name in ("msoffcrypto", "yaml"):
+        version = doctor._module_version(name)
+        assert version and version != "?", (name, version)
+        assert version[0].isdigit(), (name, version)

@@ -22,6 +22,7 @@ import sys
 import tempfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
@@ -89,12 +90,36 @@ class Report:
         }
 
 
+def _distribution_name(module: str) -> str | None:
+    """The installed distribution behind an import name.
+
+    ``msoffcrypto`` comes from ``msoffcrypto-tool`` and ``yaml`` from
+    ``PyYAML``; asking metadata for the module name finds neither.
+    """
+    try:
+        mapping = metadata.packages_distributions()
+    except Exception:  # pragma: no cover - metadata is always there in practice
+        return None
+    names = mapping.get(module) or []
+    return names[0] if names else None
+
+
 def _module_version(name: str) -> str | None:
     try:
         module = __import__(name)
     except Exception:
         return None
-    return str(getattr(module, "__version__", "") or "?")
+    version = str(getattr(module, "__version__", "") or "")
+    if version:
+        return version
+    # Some libraries keep the version only in their metadata (msoffcrypto does).
+    distribution = _distribution_name(name)
+    if distribution:
+        try:
+            return metadata.version(distribution)
+        except Exception:  # pragma: no cover
+            return None
+    return None
 
 
 def check_python() -> Check:
