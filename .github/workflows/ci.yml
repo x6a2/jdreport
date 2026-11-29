@@ -32,6 +32,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +48,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
       - name: Unit, regression, invariant and UI tests
-        run: python -m pytest -q
+        run: |
+          set -o pipefail
+          python -m pytest -q --tb=short 2>&1 | tee pytest.log
+      - name: Publish the failure log (temporary debugging aid)
+        if: failure()
+        run: |
+          git config user.name ci-bot
+          git config user.email ci-bot@users.noreply.github.com
+          git checkout -b ci-debug || git checkout ci-debug
+          git add -f pytest.log
+          git commit -m "ci: failing test log" || true
+          git push -f origin ci-debug
       - name: The committed golden still matches this build
         run: python tools/make_golden.py --check
       - name: The committed fixture still verifies
