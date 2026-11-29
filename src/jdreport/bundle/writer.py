@@ -381,6 +381,9 @@ def _impact_cell(impact: dict[str, object]) -> str:
             if 0 < abs(value) < 1:
                 return f"{key}={value:.4g}"
             return f"{key}={value:,.2f}"
+        if key == "sub_checks" and isinstance(value, list):
+            broken = [str(sub.get("sub_check")) for sub in value if not sub.get("comparable", True)]
+            return f"sub_checks={len(value)}" + (f" (differ: {', '.join(broken)})" if broken else "")
         if isinstance(value, (list, tuple)):
             return f"{key}={len(value)}"
         if isinstance(value, dict):

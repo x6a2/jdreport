@@ -262,6 +262,13 @@ def _check_rows(facts: Mapping[str, Any], fmt: Fmt) -> list[dict[str, Any]]:
         impact = check.get("impact") or {}
         parts = []
         for key, value in impact.items():
+            if key == "sub_checks":
+                # Comparability reports four sub-checks; naming the ones that
+                # actually differ is the whole point of the finding.
+                broken = [str(sub.get("sub_check")) for sub in value if not sub.get("comparable", True)]
+                if broken:
+                    parts.append(", ".join(broken))
+                continue
             if key.endswith("_detail") or isinstance(value, (dict, list)):
                 continue
             if isinstance(value, bool):
