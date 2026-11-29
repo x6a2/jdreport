@@ -46,7 +46,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,render]"
       - name: Unit, regression, invariant and UI tests
-        run: python -m pytest -q
+        run: python -m pytest -q --tb=short 2>&1 | tee pytest.log
+      - name: Say which test failed
+        # Job logs need a login; a check annotation is readable from the API, which
+        # is how a failure on a runner nobody can log into gets diagnosed.
+        if: failure()
+        run: |
+          msg=$(grep -E "^(FAILED|E  )" pytest.log | head -n 8 | tr '\n' ';' | tr -d '%' | cut -c1-900)
+          echo "::error title=pytest ${{ matrix.python-version }}::$msg"
+
       - name: The committed golden still matches this build
         run: python tools/make_golden.py --check
       - name: The committed fixture still verifies
