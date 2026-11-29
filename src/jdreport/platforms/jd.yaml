@@ -1,0 +1,256 @@
+# =============================================================================
+# jd.yaml — 京东商家后台导出格式 profile（内置默认）
+# =============================================================================
+# 这个文件只描述"数据长什么样"，不描述"怎么算指标"。指标口径在 metrics/ 里。
+#
+# 三条硬规则：
+#   1. 一个 slot 内，同一个列名只能出现在一个字段的 aliases 里（歧义比缺失更危险）。
+#   2. 别名按"原样 → 规范化（去空白、全角转半角、去结尾（元））"两轮匹配，
+#      不要在这里堆正则；正则只用于"从名称里抽维度"（dimensions.*）。
+#   3. 用户覆盖写在 profiles/*.yaml，只覆盖字段，不复制本文件。
+#
+# 版本变化：列名增删改 → 加别名 + 提升 profile 版本（jd_default@2），不要改语义。
+# =============================================================================
+
+profile_id: jd_default@1
+schema_version: "1.0"
+platform: jd
+display_name:
+  zh-CN: 京东
+  en-US: JD.com
+
+# -----------------------------------------------------------------------------
+# 读文件之前的约定
+# -----------------------------------------------------------------------------
+ingest:
+  currency: CNY
+  amount_unit: yuan            # 元；不做分/元自动猜测，猜错就是 100 倍错误
+  date_formats:
+    - "%Y-%m-%d %H:%M:%S"
+    - "%Y-%m-%d %H:%M"
+    - "%Y/%m/%d %H:%M:%S"
+    - "%Y-%m-%d"
+    - "%Y/%m/%d"
+  encodings: [utf-8-sig, utf-8, gbk, gb18030]
+  encrypted_magic: "d0cf11e0"  # OLE 容器；还需 EncryptedPackage 才判定为加密
+  header_probe_rows: 5         # trap 5：前 5 行找表头
+  empty_tokens: ["", "-", "—", "/", "N/A", "n/a", "null", "None", "暂无"]
+
+# -----------------------------------------------------------------------------
+# 值清洗
+# -----------------------------------------------------------------------------
+cleaning:
+  # trap 3：金额里夹中文注释，"412.00（系统计算中，该值仅供参考）"
+  numeric_noise_patterns:
+    - '[（(][^）)]*[）)]'
+  thousand_separators: [","]
+  round_money_to: 2
+  unknown_status_label: 未知
+  # 订单级金额取一次（trap 2），行级金额再分摊
+  order_level_amount_fields: [order_amount, freight, merchant_recv, payable]
+
+# -----------------------------------------------------------------------------
+# 槽位：用户按槽位选文件，槽位决定用哪套字段表
+# -----------------------------------------------------------------------------
+slots:
+  sales:
+    label: {zh-CN: 销售 / 订单明细, en-US: Order detail}
+    required: true
+    multi_file: true           # 两期 = 两个文件；trap 1 就藏在这里
+    sheet: 0
+    header_row: auto
+    window_from: [placed_at]
+  aftersales:
+    label: {zh-CN: 售后明细, en-US: After-sales}
+    required: false
+    multi_file: true
+    sheet: 0
+    header_row: auto           # trap 5：第 2 行才是表头
+    window_from: [applied_at]
+    cutoff_from: [applied_at]  # trap 6：用导出内最大申请时间判断右截断
+  traffic:
+    label: {zh-CN: 流量日报, en-US: Traffic}
+    required: false
+    multi_file: true
+    sheet: 0
+    header_row: auto
+    window_from: [date]
+
+# -----------------------------------------------------------------------------
+# 字段表：语义字段 → 实际列名别名
+# dtype: text | datetime | money | int | category
+# -----------------------------------------------------------------------------
+fields:
+  sales:
+    order_id:       {aliases: [订单号, 订单编号, 订单ID], dtype: text, required: true}
+    placed_at:      {aliases: [下单时间, 下单日期, 订单创建时间], dtype: datetime, required: true}
+    paid_at:        {aliases: [付款确认时间, 付款时间, 支付时间], dtype: datetime}
+    finished_at:    {aliases: [订单完成时间, 完成时间, 妥投时间], dtype: datetime}
+    status:         {aliases: [订单状态, 状态], dtype: category, required: true}
+    source:         {aliases: [订单来源, 来源渠道], dtype: category}
+    invoice_type:   {aliases: [发票类型], dtype: category}
+    sku_id:         {aliases: [商品ID, 商品编号, SKU编号], dtype: text, required: true}
+    sku_name:       {aliases: [商品名称, 商品标题, 商品名], dtype: text, required: true}
+    list_price:     {aliases: [京东价, 商品单价, 京东单价], dtype: money}
+    qty:            {aliases: [订购数量, 商品数量, 数量], dtype: int, required: true}
+    order_amount:   {aliases: [订单金额, 订单总额], dtype: money, required: true}
+    freight:        {aliases: [运费金额, 运费], dtype: money}
+    merchant_recv:  {aliases: [商家应收, 商家应收金额, 应收金额], dtype: money}
+    payable:        {aliases: [应付金额, 实付金额, 客户实付], dtype: money}
+    buyer_account:  {aliases: [下单帐号, 下单账号, 买家账号, 客户账号], dtype: text}
+
+  aftersales:
+    service_id:         {aliases: [服务单号, 售后单号, 服务编号], dtype: text, required: true}
+    order_id:           {aliases: [订单号, 订单编号], dtype: text, required: true}
+    applied_at:         {aliases: [售后申请时间, 申请时间, 服务单创建时间], dtype: datetime, required: true}
+    audited_at:         {aliases: [审核时间, 审核通过时间], dtype: datetime}
+    merchant_received_at: {aliases: [商家收货时间, 收货时间, 商家签收时间], dtype: datetime}
+    picked_at:          {aliases: [取件时间, 上门取件时间], dtype: datetime}
+    as_status:          {aliases: [售后状态, 服务单状态, 状态], dtype: category, required: true}
+    expectation:        {aliases: [客户期望, 客户诉求, 期望处理方式], dtype: category}
+    reason_l1:          {aliases: [一级申请原因, 一级原因, 申请原因], dtype: category}
+    reason_l2:          {aliases: [二级申请原因, 二级原因], dtype: category}
+    return_method:      {aliases: [返回方式, 寄回方式], dtype: category}
+    audit_result:       {aliases: [审核结果], dtype: category}
+    process_result:     {aliases: [处理结果, 处理方式], dtype: category}
+    auto_audit_type:    {aliases: [自动审核类型, 审核类型], dtype: category}
+    flash_refund:       {aliases: [是否闪退订单, 是否闪退], dtype: category}
+    outbound_status:    {aliases: [出库状态], dtype: category}
+    sku_id:             {aliases: [商品编号, 商品ID, SKU编号], dtype: text}
+    sku_name:           {aliases: [商品名称], dtype: text}
+    qty:                {aliases: [商品数量, 数量], dtype: int}
+    goods_amount:       {aliases: [商品金额, 商品金额合计], dtype: money}
+    refund_amount:      {aliases: [退款金额, 退款金额合计], dtype: money}
+    province:           {aliases: [省], dtype: text}
+    city:               {aliases: [市], dtype: text}
+
+  traffic:
+    date:           {aliases: [日期, 统计日期], dtype: datetime, required: true}
+    visitors:       {aliases: [访客数, UV, 访客人数], dtype: int}
+    page_views:     {aliases: [浏览量, PV], dtype: int}
+    cart_adds:      {aliases: [加购件数, 加购数], dtype: int}
+    paying_buyers:  {aliases: [支付买家数, 支付人数], dtype: int}
+
+# -----------------------------------------------------------------------------
+# 状态词表（值 → 语义）
+# -----------------------------------------------------------------------------
+status_vocab:
+  # trap 4：前缀本身是状态的一部分，先剥前缀再查表
+  deleted_prefixes: ["(删除)", "（删除）"]
+  cancelled: [已取消, 交易关闭, 已关闭, 取消]
+  completed: [完成, 已完成, 已收货]
+  in_flight: [等待出库, 待出库, 已出库, 待收货, 配送中, 已发货]
+  # 订单进入 in_flight 的状态占比用作售后右截断的旁证（trap 6 第二信号）
+  not_yet_received: [等待出库, 待出库, 已出库, 待收货, 配送中, 已发货]
+
+aftersales_vocab:
+  physical_expectations: [退货, 换货, 维修, 补发]   # "实物返回"口径
+  cancel_token: 取消                                # 售后状态含此词即算取消
+  flash_refund_yes: [是, Y, y, 1, 1.0]
+  lag_bins_days: [1, 2, 3, 5, 7, 15, 30]            # <1,1-2,2-3,3-5,5-7,7-15,15-30,>30
+  lag_3d_threshold: 3
+  censor_horizon_days: 15                           # 截止日+15 > 窗口结束 → estimated
+
+# -----------------------------------------------------------------------------
+# 维度：可插拔；enabled: false 的维度不出现在 facts/dimensions 里
+# -----------------------------------------------------------------------------
+dimensions:
+  variant:
+    enabled: true
+    label: {zh-CN: 适配机型, en-US: Variant}
+    source: sku_name
+    extract:
+      kind: regex
+      pattern: '适配\s*([A-Za-z0-9 ]+?)\s*型'
+      group: 1
+    normalize: [strip, collapse_ws]
+    aliases: {A2PRO: A2 Pro, A2PRO型: A2 Pro}
+    fallback: 未识别
+  brand:
+    enabled: true
+    label: {zh-CN: 品牌, en-US: Brand}
+    source: sku_name
+    extract:
+      kind: dictionary
+      entries:
+        Lumen: [Lumen]
+        Halcyon: [Halcyon]
+      token: 0                   # 兜底：取标题第一个词
+    fallback: 其他
+  channel:
+    enabled: false               # 本期数据只有 3 种来源，样本太薄；M2 后按需开启
+    label: {zh-CN: 渠道, en-US: Channel}
+    source: source
+    extract: {kind: category}
+  region:
+    enabled: false               # 只有省/市，且 PII 风险高；默认不出
+    label: {zh-CN: 地区, en-US: Region}
+    source: province
+    extract: {kind: category}
+
+# -----------------------------------------------------------------------------
+# 价格带（按品类可配置；min 含、max 不含）
+# -----------------------------------------------------------------------------
+price_bands:
+  basis: list_price              # 京东价；缺失时用 line_gmv / qty 反推单件价（D-16）
+  bins:
+    - {id: lt100,   max: 100, label: {zh-CN: 100 元以下, en-US: Under ¥100}}
+    - {id: b100_150, min: 100, max: 150, label: {zh-CN: 100–150 元, en-US: ¥100–150}}
+    - {id: b150_200, min: 150, max: 200, label: {zh-CN: 150–200 元, en-US: ¥150–200}}
+    - {id: b200_250, min: 200, max: 250, label: {zh-CN: 200–250 元, en-US: ¥200–250}}
+    - {id: b250_300, min: 250, max: 300, label: {zh-CN: 250–300 元, en-US: ¥250–300}}
+    - {id: ge300,   min: 300, label: {zh-CN: 300 元以上, en-US: ¥300 and up}}
+
+# -----------------------------------------------------------------------------
+# 大促日历（促销日 = 窗口内落在任一 phase 里的自然日）
+# -----------------------------------------------------------------------------
+promo_calendar:
+  timezone: Asia/Shanghai
+  events:
+    - id: double11_2026
+      label: {zh-CN: 双十一, en-US: Double 11}
+      phases:
+        - {id: warmup, label: {zh-CN: 预热期, en-US: Warm-up}, start: 2026-10-24, end: 2026-10-31}
+        - {id: peak,   label: {zh-CN: 大促期, en-US: Peak},    start: 2026-11-01, end: 2026-11-10}
+        - {id: bigday, label: {zh-CN: 峰值日, en-US: Big day}, start: 2026-11-11, end: 2026-11-11}
+        - {id: encore, label: {zh-CN: 返场期, en-US: Encore},  start: 2026-11-12, end: 2026-11-13}
+
+# 节假日：只用于 comparability（两个窗口的节假日天数不同 → 不可比）
+holidays:
+  - {id: national_day_2026, label: {zh-CN: 国庆节, en-US: National Day}, start: 2026-10-01, end: 2026-10-07}
+
+# 分段：大促各阶段 + 剩下的日常
+segments:
+  strategy: promo_phases_plus_baseline
+  baseline:
+    id: baseline
+    label: {zh-CN: 日常, en-US: Baseline}
+
+# -----------------------------------------------------------------------------
+# 两期可比性：逐条给结论，不要一句"基本可比"糊过去
+# -----------------------------------------------------------------------------
+comparability:
+  sub_checks: [promo_days, holiday_days, window_days, weekday_mix]
+  weekday_mix_tolerance: 0.10    # 任一周几占比差 > 10 个百分点 → 判"不可比"
+
+# -----------------------------------------------------------------------------
+# 隐私：先按列名丢，再按内容扫（D-04）
+# -----------------------------------------------------------------------------
+privacy:
+  drop_columns:
+    sales: [客户姓名, 客户地址, 联系电话, 虚拟号过期时间]
+  patterns:
+    # 单字「号」会误伤「型号」「虚拟号过期时间」这类正常文本，所以地址只认结构化片段：
+    # 省…市 / 市…区县 / 路街巷 + 门牌号。
+    phone: '1[3-9]\d{9}'
+    id_card: '\d{17}[\dXx]'
+    address: '(省[^\s，,。;；]{2,}市|市[^\s，,。;；]{2,}(区|县)|[^\s，,。;；]{2,}(路|街|巷)[^\s，,。;；]{0,6}\d+号)'
+  scan_targets: ["*.json", "*.md", "*.csv", "*.html"]
+
+# -----------------------------------------------------------------------------
+# 输出约定
+# -----------------------------------------------------------------------------
+facts:
+  schema_version: "1.0"
+  dimension_order: [variant, brand, price_band]
+  null_reason_required: true

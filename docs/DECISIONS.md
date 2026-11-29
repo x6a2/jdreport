@@ -1,0 +1,144 @@
+# DECISIONS
+
+Design decisions for jdreport. Inherited constraints come from `../HANDOFF.md`
+(the frozen design); entries below record what that document leaves open, plus
+anything a reader of the code would otherwise have to guess.
+
+Format: `D-nn` · status (`active` / `open question` / `superseded`). Numbers in
+`tests/fixtures/expected.json` are *generated*; if a decision changes a number, the
+golden file is regenerated, never hand-edited.
+
+---
+
+## Inherited (do not re-litigate)
+
+**D-00 · 口径** — Money in yuan, 2 decimals. Ratios stored 0–1, displayed as 1
+decimal percent. Missing data is `null` plus a `nulls[]` reason — never `0`. Order-level
+metrics dedupe by `order_id`. GMV main basis is 订单金额 (order amount), not 应付金额
+(payable). When two periods have different lengths, always report absolute value *and*
+per-day average.
+
+**D-01 · Five invariants over the business facts** — daily / segment / price-band /
+variant sums must reconcile to GMV; per-order line GMV must reconcile to order amount
+(±0.01); `valid_orders ≤ orders`; no NaN/Inf anywhere in `facts.json`.
+
+**D-02 · Module boundaries** — `ingest → mapping → clean → checks → metrics → bundle → render`,
+one-way. `metrics` emits numbers only, no prose. `render` must not compute.
+
+**D-03 · Traps are first-class** — every trap in `docs/TRAPS.md` is detected, reported
+as a QA check with level + action + impact, and can be individually disabled for
+mutation tests.
+
+**D-04 · PII never leaves the machine** — known PII columns are dropped at read time;
+after the bundle is written it is scanned again and the run aborts on a hit.
+
+**D-05 · schema_version is part of the contract** — it is written into both
+`facts.json` and `manifest.json`; a reader that does not know the version must refuse
+to render rather than guess.
+
+---
+
+## Local decisions (this repository)
+
+**D-10 · Fixture encryption requires `msoffcrypto-tool >= 6.1`.** `ECMA376Agile.encrypt`
+is the only supported path to an *encrypted* fixture; 6.0 and older can only decrypt.
+Recorded as a hard lower bound in `pyproject.toml`.
+
+**D-11 · Fixture encryption must be byte-deterministic.** Real ECMA-376 agile
+encryption mixes random salts and the current time into the OLE container, so two runs
+produce different bytes and the committed artifact would churn. `tools/make_fixture.py`
+therefore patches, *for the duration of the encrypt call only*:
+
+- `msoffcrypto.method.ecma376_agile.secrets.token_bytes` → seeded `random.Random`
+  based generator (salt + verifier salts),
+- `msoffcrypto.method.container.ecma376_encrypted.datetime2filetime` → constant
+  FILETIME (the CFB directory "last modified"), because the writer calls
+  `datetime2filetime(datetime.now())` at `ecma376_encrypted.py:386`.
+
+Both patches are restored in a `finally` block. This is a *test-fixture* concern; the
+pipeline never patches anything. If a future msoffcrypto release makes the call sites
+unpatchable, the generator degrades to non-deterministic bytes and the manifest test
+reports it instead of failing the build silently.
+
+**D-12 · Fixture password lives in test code only.** `tools/make_fixture.py` and the
+tests share one constant. It is never written into a fixture, a manifest, `run.log` or
+an error message; `--verify-only` re-decrypts in memory only.
+
+**D-13 · Two periods: P1 = 2026-09-24…10-23 (30 days), P2 = 2026-10-24…11-23 (31 days).**
+Different lengths are deliberate (they exercise the "absolute + per-day" rule, D-00).
+P1 contains 国庆 2026-10-01…10-07 (7 holiday days) and no promo; P2 contains a 21-day
+Double-11 promo. Comparable-but-not-identical, which is exactly what the
+comparability check must say out loud.
+
+**D-14 · Promo calendar for P2 = 2026-10-24…11-13, exactly 21 days**: 预热 10-24…10-31
+(8), 大促 11-01…11-10 (10), 峰值 11-11 (1), 返场 11-12…11-13 (2). P2's remaining 10
+days (11-14…11-23) are baseline.
+
+**D-15 · Aftersales export cutoffs are earlier than the sales window.** P1: sales end
+10-23, aftersales export cut at **10-24 15:50**. P2: sales end 11-23, aftersales export
+cut at **11-13 15:50** (10-day gap). Both periods therefore hit trap 4.6
+(`aftersales_right_censor`) and every after-sales metric is `estimated = true` with the
+standard disclaimer. The fixture also keeps recent orders in 等待出库/待收货 so the
+"sales-side proxy" sub-signal has something to measure.
+
+**D-16 · Price bands (filter category, configurable per category)** —
+`<100`, `100–150`, `150–200`, `200–250`, `250–300`, `300+`; min inclusive, max
+exclusive, evaluated on 京东价 (list price). A unit with a missing list price is
+banded by its implied unit price (`line_gmv / qty`) and the banded-GMV invariant then
+covers it too.
+
+**D-17 · Variant is extracted from 商品名称, not from 商品ID.** `jd.yaml` holds the
+regex `适配\s*([A-Za-z0-9 ]+?)\s*型` plus an alias map, so a title change cannot
+silently fork a new variant. Brand is a dictionary lookup (`Lumen`, `Halcyon`) with a
+first-token fallback.
+
+**D-18 · Fixture IDs are text.** 17-digit order numbers exceed float precision; the
+generator writes them as strings with an explicit `@` number format. Reading code must
+therefore never let pandas infer them as numbers.
+
+**D-19 · Extra edge cases beyond the eight traps** (cheap to keep, easy to forget):
+GBK-encoded `traffic_P2.csv` (no BOM), 4 orders with a blank 京东价 in P2 (3 single-line,
+1 two-line), and one after-sales file whose row 1 is a merged banner. These are *not*
+counted as traps; they exist so cleaning code is forced to handle them.
+
+**D-20 · `cancel_rate` denominator — RESOLVED.** `1 - valid_orders / orders` is only
+meaningful if `orders` counts *all* orders, including cancelled ones. Final rule:
+`orders` = every order in the window that survived the deleted-row drop (a deleted row
+is not an order we ever sold); `valid_orders` = orders that are not cancelled **and**
+carry a positive amount; `cancel_rate = 1 - valid_orders / orders`. Implemented in
+`metrics/core.py:sales_metrics`, with `cancel_rate_denominator` and
+`valid_order_rate` next to it so a report can state the base. Fixture check: P1
+0.051458 (553/583), P2 0.044976 (998/1045) — a real ratio, not a rounding artefact.
+
+**D-21 · Missing 京东价 on a multi-line order** (only one line blank). Chosen rule:
+impute the implied unit price `order_amount / total_qty` for the blank line, then apply
+the normal 牌价 weight formula. This keeps §3.3's assertion (`Σ line_gmv = order_amount`)
+true without special-casing the order.
+
+**D-22 · Line allocation is exact to the cent, not merely within tolerance.** §3.3 only
+requires `Σ line_gmv = order_amount` within 0.01. The implementation rounds each line to
+cents and then pushes the *whole* residual into the order's largest line
+(`clean/normalize.py:_allocate_exact`). Reason: six price bands of 2-decimal numbers
+otherwise drift a cent or two away from the period GMV, and an invariant that is
+"almost" true teaches readers to ignore invariants. `assert_line_allocation` therefore
+asserts exact equality and the pipeline aborts if it ever fails.
+
+**D-23 · Deduplicate before allocating.** The overlap day (trap 1) appears in both sales
+files. If allocation ran first, the duplicated rows would split the day's GMV between
+two copies of the same order and every downstream SKU share would be wrong by half a
+day. Order is fixed in `pipeline.analyze`: dedup → allocate → sort. Documented in the
+module docstring because it is invisible in the numbers when it is right.
+
+**D-24 · Checks report, the pipeline repairs.** Every finding names an `action`
+(`note` / `drop` / `review` / `reject`) and the pipeline performs the `drop` *before*
+the checks run, so a check is a statement about data that already changed. Consequence:
+`--disable <id>` removes the finding but must not move a single number — enforced by
+`tests/test_mutations.py::test_findings_do_not_change_the_numbers`.
+
+**D-25 · A `block` finding does not stop the run in M1.** `privacy.pii_column` is
+`block`/`drop`: the columns are removed and the bundle is written, because the drop made
+the output safe — the fixture run exits 0 with that finding present. What fails a run is
+a `reject` action (`CheckResult.blocks`) or the post-write `scan_bundle` gate
+(`PrivacyViolation`), i.e. the case where data actually escaped. Level says how bad it
+would be if ignored; action says what happens now. A future M4 `doctor` command can
+choose to treat `block`/`drop` as fatal for unattended runs.

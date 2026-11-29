@@ -1,0 +1,16 @@
+{
+  "_meta": { "schema_version": "1.0", "locale": "en-US", "fallback": null },
+  "report.title": "JD Store Performance Review",
+  "report.subtitle": "{start} to {end}, versus {other}",
+  "report.section.overview": "Overview",
+  "report.section.sales": "Sales & Revenue",
+  "report.section.structure": "Product Mix",
+  "report.section.trend": "Trends",
+  "report.section.retention": "Customer Retention",
+  "report.section.aftersales": "After-sales",
+  "report.section.qa": "Data Health",
+  "report.label.fact": "Fact",
+  "report.label.judgement": "Judgement",
+  "report.note.estimated": "After-sales metrics are lower bounds: the export is cut off before the window ends",
+  "cli.error.not_implemented": "Not implemented yet"
+}

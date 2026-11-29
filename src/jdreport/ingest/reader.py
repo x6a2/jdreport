@@ -1,0 +1,224 @@
+"""Read one file into raw rows, with a header that may not be on row 1.
+
+Exports are messy in a specific way: a title or a merged banner sits above the
+real column names, or the header row is missing a few cells.  So the header row
+is *found* rather than assumed -- every one of the first
+``ingest.header_probe_rows`` rows is scored by how many of its cells name a
+known field, and the best row wins.  Ties go to the earliest row, because a
+later signal row should not outrank a genuine header with the same score.
+
+Nothing here interprets values.  ``list_price="412.00（系统计算中...）"`` stays a
+string until ``clean/normalize.py`` gets to it; this module's only job is to
+hand back rows plus an honest description of where they came from.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .crypto import decrypt_bytes, obtain_password
+from .sniff import SniffError, sniff_bytes
+
+HEADER_FALLBACK_PREFIX = "unnamed"
+
+
+class TableFormatError(Exception):
+    """The file opened but does not contain a usable table."""
+
+
+@dataclass
+class RawTable:
+    slot: str | None
+    path: str
+    filename: str
+    fmt: str
+    encoding: str | None
+    encrypted: bool
+    sha256: str
+    bytes: int
+    sheet: str | None
+    sheets: list[str]
+    header_row: int
+    columns: list[str]
+    rows: list[list[Any]]
+    blank_rows_dropped: int = 0
+    header_scores: list[tuple[int, int]] = field(default_factory=list)
+    password_required: bool = False
+
+    @property
+    def n_rows(self) -> int:
+        return len(self.rows)
+
+
+def _norm_header(value: Any) -> str:
+    if value is None:
+        return ""
+    text = str(value)
+    # Full-width spaces and every other kind of whitespace are noise in headers.
+    return "".join(text.split()).casefold()
+
+
+def _dedupe_columns(names: list[str]) -> list[str]:
+    """Blank headers get a stable placeholder; repeats get a numeric suffix."""
+    out: list[str] = []
+    seen: dict[str, int] = {}
+    for index, name in enumerate(names):
+        clean = name.strip()
+        if not clean:
+            clean = f"{HEADER_FALLBACK_PREFIX}_{index + 1}"
+        if clean in seen:
+            seen[clean] += 1
+            clean = f"{clean}__{seen[clean]}"
+        else:
+            seen[clean] = 0
+        out.append(clean)
+    return out
+
+
+def find_header(
+    rows: list[list[Any]], aliases: set[str], probe_rows: int
+) -> tuple[int, int, list[str], list[tuple[int, int]]]:
+    """Return ``(row_index, score, column_names, all_scores)``."""
+    scores: list[tuple[int, int]] = []
+    best_index, best_score = 0, -1
+    for index, row in enumerate(rows[:probe_rows]):
+        names = [str(cell).strip() if cell is not None else "" for cell in row]
+        score = sum(1 for name in names if name and _norm_header(name) in aliases)
+        scores.append((index, score))
+        if score > best_score:
+            best_index, best_score = index, score
+    names = [str(cell).strip() if cell is not None else "" for cell in rows[best_index]]
+    return best_index, best_score, _dedupe_columns(names), scores
+
+
+def _trim_trailing_empty(row: list[Any]) -> list[Any]:
+    end = len(row)
+    while end and (row[end - 1] is None or row[end - 1] == ""):
+        end -= 1
+    return row[:end]
+
+
+def _rows_from_xlsx(
+    data: bytes, sheet_index: int, max_columns: int
+) -> tuple[str, list[str], list[list[Any]]]:
+    from openpyxl import load_workbook
+
+    workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    sheets = list(workbook.sheetnames)
+    if not sheets:
+        raise TableFormatError("workbook has no sheets")
+    if sheet_index >= len(sheets):
+        raise TableFormatError(
+            f"sheet index {sheet_index} out of range; workbook has {len(sheets)} sheet(s)"
+        )
+    sheet = workbook[sheets[sheet_index]]
+    rows: list[list[Any]] = []
+    for raw in sheet.iter_rows(values_only=True):
+        rows.append(list(raw[:max_columns]) if max_columns else list(raw))
+    workbook.close()
+    return sheet.title, sheets, rows
+
+
+def _rows_from_csv(text: str) -> tuple[list[list[Any]]]:
+    # Sniff the delimiter on the first non-empty line: JD exports use commas,
+    # but a "copy as text" round trip sometimes leaves tabs behind.
+    sample = "\n".join(line for line in text.splitlines()[:5] if line.strip())
+    delimiter = ","
+    if sample:
+        try:
+            delimiter = csv.Sniffer().sniff(sample, delimiters=",\t;|").delimiter
+        except csv.Error:
+            delimiter = ","
+    reader = csv.reader(io.StringIO(text), delimiter=delimiter)
+    return ([list(row) for row in reader],)
+
+
+def read_table(
+    path: str | Path,
+    *,
+    slot: str | None,
+    aliases: list[str] | set[str],
+    encodings: list[str],
+    probe_rows: int = 5,
+    sheet_index: int = 0,
+    password: str | None = None,
+) -> RawTable:
+    path = Path(path)
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    sniffed = sniff_bytes(data, encodings)
+
+    plain = data
+    encrypted = sniffed.encrypted
+    if encrypted:
+        plain = decrypt_bytes(data, password or obtain_password(path))
+
+    alias_set = {_norm_header(alias) for alias in aliases}
+
+    if sniffed.fmt in ("xlsx", "xls"):
+        if sniffed.fmt == "xls":
+            raise TableFormatError(
+                "legacy .xls is not supported yet; re-export as .xlsx (xlrd is in the "
+                "dependency list, the reader is not)"
+            )
+        sheet, sheets, rows = _rows_from_xlsx(plain, sheet_index, max_columns=0)
+    else:
+        assert sniffed.encoding is not None
+        rows = _rows_from_csv(plain.decode(sniffed.encoding))[0]
+        sheet, sheets = None, []
+
+    if not rows:
+        raise TableFormatError("file contains no rows")
+
+    header_index, score, columns, scores = find_header(rows, alias_set, probe_rows)
+    if score <= 0:
+        raise TableFormatError(
+            "no row in the first "
+            f"{probe_rows} looks like a header for this slot: none of its cells match a "
+            "known column name"
+        )
+
+    body: list[list[Any]] = []
+    blank = 0
+    for raw in rows[header_index + 1 :]:
+        trimmed = _trim_trailing_empty(list(raw))
+        if not trimmed:
+            blank += 1
+            continue
+        row = [None] * len(columns)
+        for index, value in enumerate(trimmed[: len(columns)]):
+            row[index] = value
+        body.append(row)
+
+    return RawTable(
+        slot=slot,
+        path=str(path),
+        filename=path.name,
+        fmt=sniffed.fmt,
+        encoding=sniffed.encoding,
+        encrypted=encrypted,
+        sha256=digest,
+        bytes=len(data),
+        sheet=sheet,
+        sheets=sheets,
+        header_row=header_index + 1,
+        columns=columns,
+        rows=body,
+        blank_rows_dropped=blank,
+        header_scores=scores,
+    )
+
+
+__all__ = [
+    "HEADER_FALLBACK_PREFIX",
+    "RawTable",
+    "SniffError",
+    "TableFormatError",
+    "find_header",
+    "read_table",
+]

@@ -1,0 +1,139 @@
+"""Repository red lines (HANDOFF §12), enforced locally because there is no CI yet.
+
+Three rules, all cheap:
+
+1. **No data files.** A repository full of CSVs is a repository that gets mistaken
+   for a dataset. Real exports live in ``data/`` (gitignored); the only committed
+   tabular files are the synthetic fixtures, and they are binary or tiny.
+2. **No large blobs.** Nothing over 2 MiB — the fixture universe must stay small
+   enough to clone without thinking.
+3. **No PII.** Phone numbers and ID-card numbers must not appear anywhere in the
+   tree. This is the same shape of check as the bundle scan, applied to the repo.
+
+Run directly (``python tools/check_repo.py``) or through ``pytest``.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_SUFFIXES = {".csv", ".tsv", ".json", ".parquet", ".xlsx", ".xls", ".db", ".sqlite"}
+TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".json", ".csv", ".tsv", ".txt", ".toml", ".cfg", ".html", ".j2"}
+SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "out", "data", "bundle", "build", "dist", ".pipdl", ".pytest_cache", ".ruff_cache"}
+FIXTURE_DIR = ROOT / "tests" / "fixtures"
+
+MAX_BYTES = 2 * 1024 * 1024
+MAX_DATA_LINES = 50
+# tests/fixtures/expected_facts.json is the golden: a generated snapshot that §10.1
+# explicitly asks us to commit, and tests/fixtures/fixture_manifest.json is the
+# fixture's own inventory (paths, sizes, hashes).  Both are test oracles, not datasets.
+ALLOWED_LARGE_JSON = {
+    FIXTURE_DIR / "expected_facts.json",
+    FIXTURE_DIR / "fixture_manifest.json",
+}
+PII_PATTERNS = {
+    "phone": re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)"),
+    "id_card": re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)"),
+}
+
+
+def _skipped(relative: Path) -> bool:
+    for part in relative.parts:
+        if part in SKIP_DIRS or part.startswith("pytest-of-"):
+            return True
+    return False
+
+
+def tracked_files() -> list[Path]:
+    """Files git would commit; falls back to a walk before ``git init``."""
+    try:
+        output = subprocess.run(
+            ["git", "ls-files", "-z"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+        ).stdout
+        names = [name for name in output.split("\0") if name]
+        if names:
+            return [ROOT / name for name in names]
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    found: list[Path] = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        if _skipped(path.relative_to(ROOT)):
+            continue
+        found.append(path)
+    return found
+
+
+def _is_exempt(path: Path) -> bool:
+    return path in ALLOWED_LARGE_JSON
+
+
+def check_data_files(files: list[Path]) -> list[str]:
+    problems: list[str] = []
+    for path in files:
+        if path.suffix.lower() not in DATA_SUFFIXES or _is_exempt(path):
+            continue
+        if path.suffix.lower() in {".xlsx", ".xls", ".parquet", ".db", ".sqlite"}:
+            continue  # binary: counted by the size rule, not by lines
+        if path.stat().st_size > MAX_BYTES:
+            continue  # the size rule reports this one
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").count("\n")
+        except OSError:
+            continue
+        if lines > MAX_DATA_LINES:
+            problems.append(f"{path.relative_to(ROOT)}: {lines} lines of data in the repo")
+    return problems
+
+
+def check_sizes(files: list[Path]) -> list[str]:
+    problems: list[str] = []
+    for path in files:
+        size = path.stat().st_size
+        if size > MAX_BYTES:
+            problems.append(f"{path.relative_to(ROOT)}: {size} bytes (> {MAX_BYTES})")
+    return problems
+
+
+def check_pii(files: list[Path]) -> list[str]:
+    problems: list[str] = []
+    for path in files:
+        if path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for name, pattern in PII_PATTERNS.items():
+            match = pattern.search(text)
+            if match:
+                problems.append(f"{path.relative_to(ROOT)}: {name} pattern {match.group(0)!r}")
+    return problems
+
+
+def run() -> list[str]:
+    files = tracked_files()
+    return check_data_files(files) + check_sizes(files) + check_pii(files)
+
+
+def main() -> int:
+    problems = run()
+    for problem in problems:
+        print(f"[fail] {problem}")
+    if problems:
+        return 1
+    print(f"repo checks passed ({len(tracked_files())} files)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

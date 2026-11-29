@@ -1,0 +1,165 @@
+"""Command line entry point.
+
+`analyze` runs the whole pipeline and writes a bundle.  Its exit codes are part
+of its contract, because CI and the golden test depend on them:
+
+* ``0`` -- bundle written, every invariant holds, nothing blocking fired
+* ``1`` -- the run completed but the output is not trustworthy (failed
+  invariant, blocking check, or a PII hit in the bundle)
+* ``2`` -- the input could not be processed (missing file, unreadable sheet,
+  unknown period syntax)
+
+`serve` (M3) and `doctor` (M4) are declared so `--help` documents the surface
+they will fill in; their bodies exit with code 2 until then.
+"""
+
+from __future__ import annotations
+
+import os
+import platform
+from pathlib import Path
+
+import typer
+
+from . import SCHEMA_VERSION, __version__
+
+app = typer.Typer(
+    add_completion=False,
+    no_args_is_help=True,
+    help="Local JD store analytics: exports in, reproducible facts bundle out.",
+)
+
+_M3 = "not implemented yet — planned for M3 (local UI on 127.0.0.1)"
+_M4 = "not implemented yet — planned for M4 (doctor / portability checks)"
+
+
+@app.command()
+def version() -> None:
+    """Print tool, schema and interpreter versions (one `key=value` per line)."""
+    typer.echo(f"jdreport={__version__}")
+    typer.echo(f"schema_version={SCHEMA_VERSION}")
+    typer.echo(f"python={platform.python_version()}")
+
+
+@app.command()
+def analyze(
+    sales: list[Path] = typer.Option(
+        ...,
+        "--sales",
+        help="销售/订单明细文件；两个期间就重复两次（可加密）",
+        exists=True,
+        dir_okay=False,
+    ),
+    aftersales: list[Path] = typer.Option(
+        [], "--aftersales", help="售后明细文件；缺省则售后章节输出 null + reason"
+    ),
+    traffic: list[Path] = typer.Option([], "--traffic", help="流量日报（可选，CSV/XLSX）"),
+    period: list[str] = typer.Option(
+        [],
+        "--period",
+        help='窗口定义，形如 "P1=2026-09-24:2026-10-23"，按给定顺序排列；缺省取自文件名',
+    ),
+    profile: Path | None = typer.Option(None, "--profile", help="平台格式 profile（缺省用内置 jd.yaml）"),
+    out: Path = typer.Option(Path("bundle"), "--out", help="bundle 输出目录"),
+    locale: str = typer.Option("zh-CN", "--locale", help="报告语言：zh-CN | en-US"),
+    disable: list[str] = typer.Option(
+        [], "--disable", help="禁用一个检查规则（仅测试/排障用），如 trap.numeric_with_text"
+    ),
+    password_env: str = typer.Option(
+        "JDREPORT_PASSWORD",
+        "--password-env",
+        help="加密文件密码所在的环境变量名（密码本身从不落盘）",
+    ),
+    dry_run: bool = typer.Option(False, "--dry-run", help="只跑到 metrics + invariants，不写 bundle"),
+    quiet: bool = typer.Option(False, "--quiet", "-q", help="只打印摘要与错误"),
+) -> None:
+    """Run the pipeline and write `bundle/` (facts.json, qa_flags.md, manifest.json)."""
+    from .pipeline import AnalysisRequest, PipelineError, PrivacyViolation, analyze as run_analysis
+    from .periods import parse_periods
+
+    try:
+        windows = parse_periods(period)
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    request = AnalysisRequest(
+        sales=sales,
+        aftersales=aftersales,
+        traffic=traffic,
+        periods=windows,
+        profile_path=profile,
+        out=out,
+        locale=locale,
+        disable=tuple(disable),
+        password=os.environ.get(password_env) or None,
+        dry_run=dry_run,
+    )
+
+    try:
+        result = run_analysis(request)
+    except PrivacyViolation as exc:
+        typer.echo(f"blocked: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    except PipelineError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    summary = result.summary
+    if not quiet:
+        typer.echo(f"periods  {', '.join(p['id'] for p in result.facts['periods'])}")
+        for period_id, bundle in result.facts["metrics"].items():
+            sales_block = bundle.get("sales") or {}
+            typer.echo(
+                f"{period_id}       gmv={_num(sales_block.get('gmv'))} "
+                f"orders={sales_block.get('orders')} "
+                f"aov={_num(sales_block.get('aov'))} "
+                f"buyers={sales_block.get('buyers')}"
+            )
+        counts = summary["checks"]
+        typer.echo(f"checks   {counts.get('block', 0)} block / {counts.get('warn', 0)} warn / {counts.get('info', 0)} info")
+        typer.echo(f"invariants {summary['invariants'] - len(summary['invariants_failed'])}/{summary['invariants']} ok")
+        if result.out:
+            typer.echo(f"bundle   {result.out}")
+    else:
+        typer.echo(
+            f"{counts_line(summary)} invariants={summary['invariants'] - len(summary['invariants_failed'])}/{summary['invariants']}"
+        )
+
+    for item in result.invariants:
+        if not item.ok:
+            typer.echo(f"FAILED {item.id}: {item.detail}", err=True)
+    for check in result.checks:
+        if check.blocks:
+            typer.echo(f"BLOCKED {check.id}: {check.message}", err=True)
+
+    if summary["invariants_failed"] or summary["blocked"]:
+        raise typer.Exit(code=1)
+
+
+def counts_line(summary: dict) -> str:
+    counts = summary["checks"]
+    return f"checks block={counts.get('block', 0)} warn={counts.get('warn', 0)} info={counts.get('info', 0)}"
+
+
+def _num(value: object) -> str:
+    if isinstance(value, (int, float)):
+        return f"{value:,.2f}"
+    return "null"
+
+
+@app.command()
+def serve(
+    port: int = typer.Option(8765, "--port", help="监听端口（只绑 127.0.0.1）"),
+    open_browser: bool = typer.Option(True, "--open/--no-open", help="启动后打开浏览器"),
+) -> None:
+    """Start the local UI (127.0.0.1 only, no outbound network)."""
+    typer.echo(_M3, err=True)
+    raise typer.Exit(code=2)
+
+
+@app.command()
+def doctor() -> None:
+    """Check the local environment: deps, fonts, temp dir writability."""
+    typer.echo(_M4, err=True)
+    raise typer.Exit(code=2)

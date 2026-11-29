@@ -1,0 +1,41 @@
+# --- user data / run artefacts (HANDOFF §12.1: repo must never contain real data) ---
+data/
+out/
+profiles/
+bundle/
+bundle.zip
+preview/
+run.log
+*.pkl
+*.pickle
+
+# --- environments / caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.egg
+pytest-of-*/
+pip-ephem-wheel-cache-*/
+.pipdl/
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+~$*
+
+# NOTE: tests/fixtures/** is deliberately NOT ignored — the synthetic fixture
+# universe is committed so tests are hermetic (HANDOFF §10.1, < 2 MB).
+
+# debug scratch
+.pipdbg.log

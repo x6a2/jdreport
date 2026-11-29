@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jdreport"
+version = "0.1.0"
+description = "Local, offline-first JD store analytics: reproducible facts bundle + fact-only report"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [{ name = "jdreport contributors" }]
+keywords = ["ecommerce", "analytics", "jd", "report", "offline", "privacy"]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: OS Independent",
+  "Topic :: Office/Business",
+]
+
+# Runtime dependencies for the CLI core (ingest -> clean -> checks -> metrics).
+# Render/UI extras are intentionally optional: M1 must run headless.
+dependencies = [
+  "pandas>=2.2",
+  "openpyxl>=3.1",
+  "xlrd>=2.0",
+  "chardet>=5.2",
+  # >=6.1 is required: the fixture generator uses msoffcrypto's ECMA-376 agile
+  # *encryption* support (older releases can only decrypt).
+  "msoffcrypto-tool>=6.1",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+render = ["matplotlib>=3.8", "Jinja2>=3.1"]
+ui = ["nicegui>=1.4"]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
+
+[project.scripts]
+jdreport = "jdreport.cli:app"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+jdreport = [
+  "platforms/*.yaml",
+  "i18n/*.json",
+  "assets/fonts/*",
+  "render/templates/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+tmp_path_retention_policy = "none"
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tools", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+warn_unused_ignores = true
+disallow_untyped_defs = false

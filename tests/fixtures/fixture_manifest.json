@@ -1,0 +1,316 @@
+{
+  "encryption": {
+    "file": "sales_2026-09-24_2026-10-24.xlsx",
+    "password_source": "tools/make_fixture.py::PASSWORD",
+    "scheme": "ECMA-376 agile (msoffcrypto)"
+  },
+  "files": [
+    {
+      "bytes": 98304,
+      "columns": [
+        "订单号",
+        "下单时间",
+        "付款确认时间",
+        "订单完成时间",
+        "订单状态",
+        "订单来源",
+        "发票类型",
+        "商品ID",
+        "商品名称",
+        "京东价",
+        "订购数量",
+        "订单金额",
+        "运费金额",
+        "商家应收",
+        "应付金额",
+        "下单帐号",
+        "客户姓名",
+        "客户地址",
+        "联系电话",
+        "虚拟号过期时间"
+      ],
+      "encoding": "utf-8",
+      "encrypted": true,
+      "header_row": 1,
+      "name": "sales_2026-09-24_2026-10-24.xlsx",
+      "period": "P1",
+      "rows": 701,
+      "sha256": "d259a60c1f33d796398f6c83ecab90847bf8a899ccc4c54e2f056379e35af328",
+      "slot": "sales"
+    },
+    {
+      "bytes": 152319,
+      "columns": [
+        "订单号",
+        "下单时间",
+        "付款确认时间",
+        "订单完成时间",
+        "订单状态",
+        "订单来源",
+        "发票类型",
+        "商品ID",
+        "商品名称",
+        "京东价",
+        "订购数量",
+        "订单金额",
+        "运费金额",
+        "商家应收",
+        "应付金额",
+        "下单帐号",
+        "客户姓名",
+        "客户地址",
+        "联系电话",
+        "虚拟号过期时间"
+      ],
+      "encoding": "utf-8",
+      "encrypted": false,
+      "header_row": 1,
+      "name": "sales_2026-10-24_2026-11-23.xlsx",
+      "period": "P2",
+      "rows": 1190,
+      "sha256": "5b9e2d10aa4d46849bc92207e91e63d253188e54a53198fca8beb397471b001e",
+      "slot": "sales"
+    },
+    {
+      "bytes": 15297,
+      "columns": [
+        "服务单号",
+        "订单号",
+        "售后申请时间",
+        "审核时间",
+        "商家收货时间",
+        "取件时间",
+        "售后状态",
+        "客户期望",
+        "一级申请原因",
+        "二级申请原因",
+        "返回方式",
+        "审核结果",
+        "处理结果",
+        "自动审核类型",
+        "是否闪退订单",
+        "出库状态",
+        "商品编号",
+        "商品名称",
+        "商品数量",
+        "商品金额",
+        "退款金额",
+        "省",
+        "市"
+      ],
+      "encoding": "utf-8",
+      "encrypted": false,
+      "header_row": 2,
+      "name": "aftersales_2026-09-24_2026-10-24.xlsx",
+      "period": "P1",
+      "rows": 67,
+      "sha256": "df9e1e4f39a8577f24a3c1e2b16e0beea849a87feae830cff23fb4b385623650",
+      "slot": "aftersales"
+    },
+    {
+      "bytes": 17098,
+      "columns": [
+        "服务单号",
+        "订单号",
+        "售后申请时间",
+        "审核时间",
+        "商家收货时间",
+        "取件时间",
+        "售后状态",
+        "客户期望",
+        "一级申请原因",
+        "二级申请原因",
+        "返回方式",
+        "审核结果",
+        "处理结果",
+        "自动审核类型",
+        "是否闪退订单",
+        "出库状态",
+        "商品编号",
+        "商品名称",
+        "商品数量",
+        "商品金额",
+        "退款金额",
+        "省",
+        "市"
+      ],
+      "encoding": "utf-8",
+      "encrypted": false,
+      "header_row": 2,
+      "name": "aftersales_2026-10-24_2026-11-13.xlsx",
+      "period": "P2",
+      "rows": 81,
+      "sha256": "b8dea0ee0101f2de6cd5d9526276ffc70768b3c5eb039c19ae8314a9b00de242",
+      "slot": "aftersales"
+    },
+    {
+      "bytes": 878,
+      "columns": [
+        "日期",
+        "访客数",
+        "浏览量",
+        "加购件数",
+        "支付买家数"
+      ],
+      "encoding": "gbk",
+      "encrypted": false,
+      "header_row": 1,
+      "name": "traffic_2026-10-24_2026-11-23.csv",
+      "period": "P2",
+      "rows": 31,
+      "sha256": "f64ab1951486a3ef73f4567f48296733253191a3c54b120602a7bbb592a25bff",
+      "slot": "traffic"
+    }
+  ],
+  "fixture_version": 1,
+  "generator": "tools/make_fixture.py",
+  "overlap_day": "2026-10-24",
+  "periods": [
+    {
+      "aftersales_cutoff": "2026-10-24T15:50:00",
+      "days": 30,
+      "end": "2026-10-23",
+      "holiday_days": 7,
+      "id": "P1",
+      "promo_days": 0,
+      "start": "2026-09-24"
+    },
+    {
+      "aftersales_cutoff": "2026-11-13T15:50:00",
+      "days": 31,
+      "end": "2026-11-23",
+      "holiday_days": 0,
+      "id": "P2",
+      "promo_days": 21,
+      "start": "2026-10-24"
+    }
+  ],
+  "profile": {
+    "profile_id": "jd_default@1",
+    "variants": [
+      "A1",
+      "A2 Pro",
+      "X9"
+    ]
+  },
+  "seed": 20261129,
+  "stats": {
+    "P1": {
+      "buyers": 544,
+      "gmv": 126587.6,
+      "holiday_days": 7,
+      "orders": 657,
+      "promo_days": 0,
+      "rows": 666,
+      "services": 67,
+      "skus": 9,
+      "window_days": 30
+    },
+    "P2": {
+      "buyers": 782,
+      "gmv": 212021.86,
+      "holiday_days": 0,
+      "orders": 1175,
+      "promo_days": 21,
+      "rows": 1190,
+      "services": 81,
+      "skus": 9,
+      "window_days": 31
+    }
+  },
+  "traps": {
+    "edge.blank_list_price": {
+      "details": [
+        "4 P2 rows with a blank 京东价 (D-19)",
+        "P1 rows outside the overlap day (666) have no blank list prices"
+      ],
+      "ok": true
+    },
+    "header.sales.row1": {
+      "details": [
+        "both sales files have the full header on row 1"
+      ],
+      "ok": true
+    },
+    "header.traffic": {
+      "details": [
+        "traffic CSV header matches the profile"
+      ],
+      "ok": true
+    },
+    "privacy.no_real_brand": {
+      "details": [
+        "denylist hits: []"
+      ],
+      "ok": true
+    },
+    "privacy.pii_column": {
+      "details": [
+        "PII columns present with obviously fake values (so dropping them is observable)"
+      ],
+      "ok": true
+    },
+    "trap.aftersales_right_censor": {
+      "details": [
+        "P1 export cut at 2026-10-24 08:33:15 (cutoff 2026-10-24 15:50:00), sales end 2026-10-23",
+        "P2 export cut at 2026-11-13 14:57:16 (cutoff 2026-11-13 15:50:00), sales end 2026-11-23, gap 10d",
+        "cutoff+15d = 2026-11-28 > window end 2026-11-23, so aftersales must be estimated",
+        "4.87% of P2 rows are not yet received (sales-side proxy)"
+      ],
+      "ok": true
+    },
+    "trap.comparability": {
+      "details": [
+        "P1 30d vs P2 31d",
+        "promo days: P1 0, P2 21",
+        "holiday days: P1 7, P2 0"
+      ],
+      "ok": true
+    },
+    "trap.deleted_status_prefix": {
+      "details": [
+        "76/701 rows deleted (10.84%), 50% of them zeroed",
+        "132/1190 rows deleted (11.09%), 52% of them zeroed"
+      ],
+      "ok": true
+    },
+    "trap.dup_day_across_files": {
+      "details": [
+        "2026-10-24: 35 rows in P1 file, 35 in P2 file, identical=True",
+        "dropping the duplicate day removes 35 of 701 P1 rows"
+      ],
+      "ok": true
+    },
+    "trap.encrypted_file": {
+      "details": [
+        "magic=d0cf11e0",
+        "msoffcrypto reports is_encrypted()=True",
+        "decrypted 92343 bytes",
+        "decrypted payload is a zip (xlsx)",
+        "wrong password rejected"
+      ],
+      "ok": true
+    },
+    "trap.header_offset": {
+      "details": [
+        "after-sales row 1 has 1 populated cell(s) (merged banner)",
+        "after-sales header is row 2 in both files"
+      ],
+      "ok": true
+    },
+    "trap.multi_sku_amount_dup": {
+      "details": [
+        "8 multi-line orders (1.16% of 692), all sharing one amount, max 3 lines",
+        "14 multi-line orders (1.19% of 1175), all sharing one amount, max 3 lines"
+      ],
+      "ok": true
+    },
+    "trap.numeric_with_text": {
+      "details": [
+        "7 orders with text-annotated amount (1.01%), 7 rows, all parseable after stripping",
+        "12 orders with text-annotated amount (1.02%), 12 rows, all parseable after stripping"
+      ],
+      "ok": true
+    }
+  }
+}

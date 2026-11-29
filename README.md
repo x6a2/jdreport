@@ -1,0 +1,119 @@
+# jdreport
+
+Local, offline-first analytics for JD.com (京东) store exports. Point it at the
+files you already downloaded from 商家后台 — 订单明细, 售后明细, 流量日报 — and it
+gives you a reproducible **facts bundle** (`bundle/`) plus a fact-only HTML report.
+
+- **No network, no cloud, no upload.** Everything runs on your machine.
+- **No PII in the output.** Customer name / address / phone columns are dropped on
+  read; the bundle is scanned again before it is written.
+- **Facts are separated from opinions.** `facts.json` holds numbers only; the report
+  renders those numbers and marks every judgement sentence so you can see what is
+  measured and what is inferred.
+- **Reproducible.** Same inputs + same profile ⇒ same `facts_hash`. The test fixture
+  ships in this repo and regenerates byte-for-byte.
+
+## Status
+
+| Stage | State |
+| --- | --- |
+| Skeleton, platform profile, fixture generator | done |
+| ingest → mapping → clean → checks → metrics (CLI, `facts.json`) | done (M1) |
+| bundle writer (`facts.json`, `manifest.json`, `qa_flags.md`, `run.log`) | done (M1) |
+| charts, HTML report | not started (M2) |
+| Local UI (127.0.0.1 only) | not started (M3) |
+
+M1 is a headless milestone: the CLI produces a facts bundle and the seven invariants
+hold on the fixture. The UI is intentionally absent.
+
+## Quickstart on the fixture
+
+The fixture needs a password (it is test data; the password lives only in the tests):
+
+```bash
+export JDREPORT_PASSWORD=fixture-pass-2026      # Windows: set JDREPORT_PASSWORD=...
+.venv/Scripts/jdreport analyze \
+  --sales tests/fixtures/sales_2026-09-24_2026-10-24.xlsx \
+  --sales tests/fixtures/sales_2026-10-24_2026-11-23.xlsx \
+  --aftersales tests/fixtures/aftersales_2026-09-24_2026-10-24.xlsx \
+  --aftersales tests/fixtures/aftersales_2026-10-24_2026-11-13.xlsx \
+  --traffic tests/fixtures/traffic_2026-10-24_2026-11-23.csv \
+  --period "P1=2026-09-24:2026-10-23" --period "P2=2026-10-24:2026-11-23" \
+  --out out/m1
+```
+
+Output: one line per period, the QA tally, the invariant tally, then `out/m1/` with
+`facts.json` (numbers only), `manifest.json` (sources, checks, hashes), `qa_flags.md`
+(the traps that fired, with impact counts) and `run.log`.
+
+Exit codes: `0` ok · `1` a failed invariant or a `reject`-level finding · `2` unusable
+input. `--disable <check-id>` switches one check off (the mutation tests use this);
+`--dry-run` computes the facts without writing a bundle.
+
+## Tests
+
+```bash
+.venv/Scripts/python -m pytest -q
+python tools/make_golden.py          # rewrite tests/fixtures/expected_facts.json
+python tools/make_golden.py --check  # fail if the committed golden is stale
+```
+
+The golden file is generated, never hand-edited. Regression compares every number to
+1e-6 relative; invariants re-derive the sums from the published facts; mutation tests
+switch each check off in turn and assert the numbers do not move.
+
+## Pipeline
+
+```
+raw exports ──ingest──> tables ──mapping──> canonical columns ──clean──> normalised
+   ──checks──> qa flags ──metrics──> facts.json ──bundle/render──> brief + report
+```
+
+Module boundaries are one-way (HANDOFF §5.1). `metrics` produces data only; nothing
+downstream of it is allowed to compute a metric.
+
+## Install & run
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"     # Windows; use bin/python on POSIX
+.venv/Scripts/python -m jdreport version
+.venv/Scripts/python -m jdreport analyze --help
+```
+
+## Test fixture
+
+`tests/fixtures/` contains a synthetic universe (two fictional brands, `Lumen` and
+`Halcyon`; ~1.7k orders; all names, addresses and phone numbers are obviously fake)
+that deliberately contains the eight data traps documented in
+[docs/TRAPS.md](docs/TRAPS.md).
+
+```bash
+python tools/make_fixture.py            # regenerate (deterministic, --seed fixed)
+python tools/make_fixture.py --verify-only
+```
+
+Regeneration is deterministic: same seed ⇒ same bytes ⇒ same sha256 in
+`tests/fixtures/fixture_manifest.json`. If a dependency changes the bytes, the
+manifest test fails on purpose so the change is reviewed, not silently absorbed.
+
+## Layout
+
+```
+src/jdreport/       pipeline packages (ingest, mapping, clean, checks, metrics, bundle, render, ui)
+src/jdreport/platforms/jd.yaml   JD export profile: column aliases, status vocab, promo calendar
+tools/              fixture + golden generators
+docs/               DECISIONS / TRAPS / SCHEMA
+tests/              fixture universe + regression, mutation and invariant tests
+```
+
+## Privacy
+
+This repository contains **no real store data**. `data/`, `out/`, `profiles/` and
+`bundle/` are gitignored; the fixture is generated from a fixed seed and uses
+fictional brands. The encrypted fixture file uses a password that lives only in the
+test code, and the password is never written to disk or to logs.
+
+## License
+
+Apache-2.0 — see [LICENSE](LICENSE).

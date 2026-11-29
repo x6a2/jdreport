@@ -1,0 +1,16 @@
+{
+  "_meta": { "schema_version": "1.0", "locale": "zh-CN", "fallback": "en-US" },
+  "report.title": "京东店铺经营分析",
+  "report.subtitle": "{start} 至 {end}，对比 {other}",
+  "report.section.overview": "总览",
+  "report.section.sales": "销量与金额",
+  "report.section.structure": "商品结构",
+  "report.section.trend": "时间趋势",
+  "report.section.retention": "客户留存",
+  "report.section.aftersales": "售后表现",
+  "report.section.qa": "数据体检",
+  "report.label.fact": "事实",
+  "report.label.judgement": "判断",
+  "report.note.estimated": "本组指标受售后导出截止日限制，为下限值",
+  "cli.error.not_implemented": "该命令尚未实现"
+}
