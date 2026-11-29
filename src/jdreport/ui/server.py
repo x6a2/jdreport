@@ -44,6 +44,7 @@ STATIC_DIR = UI_DIR / "static"
 
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 BANNER = "数据不会离开这台电脑 · data never leaves this machine"
+PREVIEW_COOKIE = "jdreport_preview"
 
 Route = Callable[["UiHandler", dict[str, Any]], Any]
 
@@ -205,8 +206,15 @@ class UiHandler(BaseHTTPRequestHandler):
 
     def _send_preview(self, rest: str) -> None:
         # An <iframe> cannot carry the X-Session header, so the id rides in the URL.
+        # The report's own <img src="charts/..."> requests carry neither the header nor
+        # the query string, so the first (HTML) response also plants a scoped cookie that
+        # the browser replays for the images.
         query = urlparse(self.path).query
-        session_id = parse_qs(query).get("session", [None])[0] or self.headers.get("X-Session")
+        session_id = (
+            parse_qs(query).get("session", [None])[0]
+            or self.headers.get("X-Session")
+            or _cookie(self.headers.get("Cookie"), PREVIEW_COOKIE)
+        )
         session = self.app.session(session_id)
         if not session.result:
             self._send_json({"error": "还没有结果"}, HTTPStatus.NOT_FOUND)
@@ -227,6 +235,11 @@ class UiHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Frame-Options", "SAMEORIGIN")
+        if mime.startswith("text/html"):
+            self.send_header(
+                "Set-Cookie",
+                f"{PREVIEW_COOKIE}={session.id}; Path=/preview; SameSite=Strict; HttpOnly",
+            )
         self.end_headers()
         self.wfile.write(body)
 
@@ -237,6 +250,15 @@ class UiHandler(BaseHTTPRequestHandler):
             banner=BANNER,
             version=_version(),
         )
+
+
+def _cookie(header: str | None, name: str) -> str | None:
+    """One cookie out of a Cookie header, without pulling in a framework."""
+    for part in (header or "").split(";"):
+        key, _, value = part.strip().partition("=")
+        if key == name and value:
+            return value
+    return None
 
 
 def _version() -> str:

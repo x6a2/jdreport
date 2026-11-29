@@ -138,3 +138,63 @@ def test_a_declared_dimension_of_a1_does_not_hide_the_rows(tmp_path: Path) -> No
     assert table.header_row == 1
     assert table.n_rows == 1
     assert table.columns[0] == "订单号"
+
+
+# --- dimensions from titles that were not written for us -------------------------
+
+_YD_TITLES = [
+    "Yswen适用Nebulanova16SE手机壳【石墨黑】细圈磁吸*自带镜头膜 Nebula nova 16 SE",
+    "Yswen适用Nebula16手机壳镜头全包防摔*自带镜头膜 Nebula 16 Pro",
+    "简约纯色适用Aster X80ProMax手机壳*自带镜头膜 Aster X80ProMax",
+    "高级感男女ins简约设计 NebulaAir 星空白 无边框*镜头全包",
+]
+
+
+def test_variant_comes_from_the_repeated_tail_of_the_title():
+    from jdreport.metrics.structure import _self_repeat
+
+    assert _self_repeat(_YD_TITLES[0]) == "Nebula nova 16 SE"
+    assert _self_repeat("Aster X80ProMax 手机壳 Aster X80ProMax") == "Aster X80ProMax"
+
+
+def test_variant_falls_back_to_the_title_tail_without_a_repeat():
+    from jdreport.metrics.structure import _tail_model
+
+    assert _tail_model("…磨砂*自带镜头膜 Aurora X500 Pro") == "Aurora X500 Pro"
+    # 没有一个数字的尾巴不是机型
+    assert _tail_model(_YD_TITLES[3]) is None
+
+
+def test_a_trim_level_is_not_a_model():
+    from jdreport.metrics.structure import _self_repeat, _tail_model
+
+    assert _self_repeat("… Pro Max 手机壳* Nebula Pro Max") is None
+    assert _tail_model("…* Nebula Pro Max") is None
+
+
+def test_brand_is_the_leading_latin_word():
+    from jdreport.metrics.structure import _brand_of
+
+    config = {
+        "extract": {"kind": "dictionary", "entries": {"Lumen": ["Lumen"]}, "token": 0},
+        "fallback_extract": {"kind": "first_token"},
+        "fallback": "其他",
+    }
+    assert _brand_of(_YD_TITLES[0], config) == "Yswen"
+    assert _brand_of("Lumen 净水器滤芯", config) == "Lumen"
+    assert _brand_of("纯中文标题没有品牌", config) == "其他"
+
+
+def test_no_after_sales_export_is_null_not_zero():
+    from jdreport.bundle.writer import _aftersales_for
+    from jdreport.metrics.core import PeriodData
+
+    class _Bundle:
+        aftersales = None
+
+    import pandas as pd
+
+    period = PeriodData(period=None, lines=pd.DataFrame(), orders=pd.DataFrame())
+    block = _aftersales_for(_Bundle(), period, estimated=False)
+    assert block["_reason"].startswith("no after-sales export")
+    assert "as_rate" not in block

@@ -222,7 +222,12 @@ def build_facts(payload: BundleInput) -> dict[str, Any]:
 def _aftersales_for(payload: BundleInput, data: PeriodData, *, estimated: bool) -> dict[str, Any]:
     from ..metrics.aftersales import aftersales_metrics
 
-    return aftersales_metrics(data, payload.aftersales, payload.profile, estimated=estimated)
+    after = payload.aftersales
+    if after is None or getattr(after, "empty", True) or len(after) == 0:
+        # No after-sales export in this run is not the same as "no after-sales":
+        # every rate here would be 0/0.  Null with a reason beats a fake zero.
+        return {"_reason": "no after-sales export in this run; after-sales metrics were not computed"}
+    return aftersales_metrics(data, after, payload.profile, estimated=estimated)
 
 
 def _is_estimated(checks: Sequence[CheckResult]) -> bool:

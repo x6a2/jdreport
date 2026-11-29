@@ -10,6 +10,7 @@ from __future__ import annotations
 import http.client
 import json
 import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -70,6 +71,21 @@ class Client:
         conn.close()
         return response.status, data, ctype
 
+    def respond(self, method: str, path: str, **kwargs: Any):
+        """(status, headers, body) — the preview test needs the Set-Cookie."""
+        conn = self._conn()
+        headers: dict[str, str] = {}
+        if self.session and kwargs.pop("session", True):
+            headers["X-Session"] = self.session
+        extra = kwargs.pop("headers", None) or {}
+        headers.update(extra)
+        conn.request(method, path, headers=headers)
+        response = conn.getresponse()
+        data = response.read()
+        result = (response.status, dict(response.getheaders()), data)
+        conn.close()
+        return result
+
     def json(self, method: str, path: str, **kwargs: Any) -> Any:
         status, data, _ = self.request(method, path, **kwargs)
         assert status < 400, f"{method} {path} -> {status}: {data[:400]!r}"
@@ -124,16 +140,35 @@ def client(server) -> Client:
     return Client(port)
 
 
-def prepare(client: Client, *, through: str = "mapping") -> None:
-    """Walk the fixture files in, optionally to the mapping screen."""
+def prepare(client: Client, *, through: str = "mapping") -> str:
+    """Walk the fixture files in; returns the session id.
+
+    ``through`` stops at ``files``, ``mapping`` (default), or ``run`` (a finished
+    bundle, with the block finding confirmed).
+    """
     client.open()
     for slot, names in FILES.items():
         for name in names:
             client.upload(slot, name)
     if through == "files":
-        return
+        return client.session
     client.json("POST", "/api/password", body={"password": PASSWORD})
     client.json("GET", "/api/mapping")
+    if through == "run":
+        client.json("GET", "/api/checks")
+        client.json(
+            "POST",
+            "/api/decide",
+            body={"rule": "privacy.pii_column", "keep": False, "confirmed": True, "at": "2026-01-01T00:00:00"},
+        )
+        client.json("POST", "/api/run", body={})
+        for _ in range(120):
+            progress = client.json("GET", "/api/progress")
+            if progress["status"] in {"done", "error"}:
+                break
+            time.sleep(0.25)
+        assert progress["status"] == "done", progress
+    return client.session
 
 
 def test_index_prints_the_local_banner(client: Client) -> None:
@@ -360,3 +395,20 @@ def test_cancel_stops_the_run_and_leaves_no_bundle(client: Client) -> None:
     assert "已取消" in "".join(progress["log"])
     assert progress["result"] is None
     assert not (Path(__file__).resolve().parents[1] / "out" / "ui" / client.session).exists()
+
+
+def test_preview_pages_set_a_cookie_so_charts_load(client, server):
+    """`<img src="charts/…">` inside the report carries no session header."""
+    session_id = prepare(client, through="run")
+    status, headers, _ = client.respond("GET", f"/preview/report.zh-CN.html?session={session_id}")
+    assert status == 200
+    cookie = headers.get("Set-Cookie") or headers.get("set-cookie") or ""
+    assert cookie.startswith("jdreport_preview=")
+    assert "Path=/preview" in cookie
+    value = cookie.split(";")[0]
+    chart = "/preview/charts/01_daily_gmv.png"
+    status, _, image = client.respond("GET", chart, headers={"Cookie": value})
+    assert status == 200 and image.startswith(b"\x89PNG")
+    # Without the session or the cookie the same file is not served.
+    status, _, _ = client.respond("GET", chart, session=False)
+    assert status == 404

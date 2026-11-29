@@ -165,6 +165,9 @@ dimensions:
       group: 1
     normalize: [strip, collapse_ws]
     aliases: {A2PRO: A2 Pro, A2PRO型: A2 Pro}
+    # 真实标题不写「适配 X 型」时，机型通常重复出现在标题末尾（「…自带镜头膜 Nebula nova 16 SE」），
+    # 取「也在前面出现过的、最长的结尾短语」当机型；没有重复时再退到「结尾三词」。
+    fallback_extract: {kind: title_tail, max_chars: 24, min_chars: 3}
     fallback: 未识别
   brand:
     enabled: true
@@ -176,6 +179,7 @@ dimensions:
         Lumen: [Lumen]
         Halcyon: [Halcyon]
       token: 0                   # 兜底：取标题第一个词
+    fallback_extract: {kind: first_token}
     fallback: 其他
   channel:
     enabled: false               # 本期数据只有 3 种来源，样本太薄；M2 后按需开启

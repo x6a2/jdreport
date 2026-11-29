@@ -37,6 +37,10 @@ def right_censor(ctx: CheckContext) -> CheckResult | None:
     after = ctx.frame("aftersales")
     if sales.empty:
         return None
+    if after is None or after.empty:
+        # Without an after-sales export there is nothing to censor or to estimate;
+        # reporting estimated=false here would claim a completeness we cannot check.
+        return None
     horizon = int(ctx.profile.section("aftersales_vocab", "censor_horizon_days", default=15))
     alive = sales
     if "is_deleted" in alive.columns:

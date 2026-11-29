@@ -46,6 +46,47 @@ def _normalize_value(value: str, rules: Sequence[str]) -> str:
     return text
 
 
+_LEADING_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9&.+\-]*(?: [A-Za-z][A-Za-z0-9&.+\-]*){0,2}")
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"[\s\u3000]+", "", text).casefold()
+
+
+def _self_repeat(name: str, *, max_chars: int = 24, min_chars: int = 3) -> str | None:
+    """The model a shop repeats at the end of its product titles.
+
+    A JD title like ``Yswen适用Nebulanova16SE手机壳…自带镜头膜 Nebula nova 16 SE`` names the
+    model twice; the tail is the readable one.  Picking the longest tail that also
+    occurs earlier needs no model list and no network: it is the same "which part
+    of this title is the product" question answered from the title itself.
+    """
+    text = re.sub(r"\s+", " ", name).strip()
+    if len(text) <= min_chars * 2:
+        return None
+    limit = min(max_chars, len(text) - min_chars)
+    for size in range(limit, min_chars - 1, -1):
+        candidate = text[-size:].strip(" -_*/|、,，.。【】[]()（）")
+        if len(candidate) < min_chars:
+            continue
+        if size < len(text):
+            before = text[-size - 1]
+            head = candidate[:1]
+            if before.isascii() and before.isalnum() and head.isascii() and head.isalpha():
+                continue  # sliced inside a latin word ("ro Max" out of "Pro Max")
+        needle = _squash(candidate)
+        if len(needle) < min_chars:
+            continue
+        if not any(ch.isdigit() for ch in candidate) and len(candidate) < 6:
+            continue  # "Pro" matches inside "promax"; a model carries a number or a word
+        words = [word.casefold() for word in candidate.split()]
+        if all(word in _GENERIC_MODEL_WORDS for word in words):
+            continue  # "Pro Max" repeats in a title, but it is a trim level, not a model
+        if needle in _squash(text[: len(text) - size]):
+            return candidate
+    return None
+
+
 def _variant_of(name: str | None, config: Mapping[str, Any]) -> str:
     fallback = str(config.get("fallback") or "未识别")
     if not name:
@@ -55,11 +96,60 @@ def _variant_of(name: str | None, config: Mapping[str, Any]) -> str:
         pattern = re.compile(str(extract.get("pattern")))
         match = pattern.search(name)
         if not match:
-            return fallback
+            return _variant_fallback(name, config, fallback)
         value = match.group(int(extract.get("group", 1)))
         value = _normalize_value(value, config.get("normalize") or [])
         aliases = config.get("aliases") or {}
         return str(aliases.get(value, value)) or fallback
+    return fallback
+
+
+_MAX_BRAND_CHARS = 20
+_GENERIC_MODEL_WORDS = {
+    "pro", "max", "plus", "ultra", "se", "mini", "air", "lite", "note", "ne", "gt",
+    "青春版", "标准版", "版", "款",
+}
+_BRACKETED = re.compile(r"[\[【][^\]】]*[\]】]")
+_TRAILING_SEPARATORS = " -_*/|、,，.。:："
+
+
+def _tail_model(name: str, *, max_chars: int = 24) -> str | None:
+    """The model written at the end of a title, when the title does not repeat it.
+
+    ``…全包防摔 曜石黑 Aster X80ProMax`` ends with the thing being sold.  Taking the
+    last tokens is only safe when they look like a model, so a phrase without any
+    digit (``…男女ins简约设计``) is rejected rather than turned into a fake model.
+    """
+    text = _BRACKETED.sub(" ", name).replace("*", " ")
+    tokens = [token.strip(_TRAILING_SEPARATORS) for token in re.split(r"\s+", text.strip())]
+    tokens = [token for token in tokens if token]
+    for count in (3, 2, 1):
+        if len(tokens) < count:
+            continue
+        candidate = " ".join(tokens[-count:]).strip(_TRAILING_SEPARATORS)
+        if not candidate or len(candidate) > max_chars:
+            continue
+        words = [word.casefold() for word in candidate.split()]
+        if all(word in _GENERIC_MODEL_WORDS for word in words):
+            continue  # "Pro Max" is a trim level, not a model
+        if any(ch.isdigit() for ch in candidate):
+            return candidate
+    return None
+
+
+def _variant_fallback(name: str, config: Mapping[str, Any], fallback: str) -> str:
+    rules = config.get("fallback_extract") or {}
+    if rules.get("kind") in {"self_repeat", "title_tail"}:
+        value = _self_repeat(
+            name,
+            max_chars=int(rules.get("max_chars", 24)),
+            min_chars=int(rules.get("min_chars", 3)),
+        )
+        if not value and rules.get("kind") == "title_tail":
+            value = _tail_model(name, max_chars=int(rules.get("max_chars", 24)))
+        if value:
+            aliases = config.get("aliases") or {}
+            return str(aliases.get(value, value))
     return fallback
 
 
@@ -72,10 +162,21 @@ def _brand_of(name: str | None, config: Mapping[str, Any]) -> str:
         for brand, tokens in (extract.get("entries") or {}).items():
             if any(str(token) in name for token in tokens):
                 return str(brand)
+        rules = config.get("fallback_extract") or {}
+        if rules.get("kind") == "first_token":
+            # 标题形如 "Yswen适用Nebula…" 时，品牌就是开头那段拉丁字母；先试它，
+            # 再退到「第一个空格前的词」，最后才用整段标题（会被截断，宁可给其他）。
+            match = _LEADING_NAME.match(name.strip())
+            if match and len(match.group(0)) <= _MAX_BRAND_CHARS:
+                return match.group(0).strip()
         token_index = int(extract.get("token", 0))
         parts = name.split()
         if token_index < len(parts):
-            return parts[token_index]
+            token = parts[token_index]
+            # A brand is a latin word; a Chinese chunk here means the title has no
+            # separate brand field, and the honest answer is the fallback.
+            if len(token) <= _MAX_BRAND_CHARS and any(ch.isascii() and ch.isalpha() for ch in token):
+                return token
     return fallback
 
 
