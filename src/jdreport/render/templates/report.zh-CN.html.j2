@@ -113,7 +113,7 @@
 
   {% if estimated %}
   <div class="banner warn">
-    售后数据在 {{ f.date(censor.get("horizon_end")) }} 截止，早于销售窗口结束；窗口末尾的售后尚未产生，售后指标为<strong>估算值</strong>（右截断）。截止时仍有 {{ f.int(censor.get("incomplete_orders")) }} 单未完成（占 {{ f.pct(censor.get("incomplete_share")) }}），可作为代理指标。
+    售后导出止于 {{ f.date(censor.get("aftersales_cutoff")) }}，比销售窗口结束 {{ f.date(censor.get("window_end")) }} 早了 {{ censor.get("gap_days", "—") }} 天；按 {{ censor.get("horizon_days", 15) }} 天观察期推算到 {{ f.date(censor.get("horizon_end")) }}，仍没有覆盖到窗口末尾下的单。所以售后指标是<strong>估算值</strong>（右截断），会偏低。截止时仍有 {{ f.int(censor.get("incomplete_orders")) }} 单未完成（占 {{ f.pct(censor.get("incomplete_share")) }}），可作为观察期的代理指标。
   </div>
   {% endif %}
 

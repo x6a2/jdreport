@@ -282,6 +282,22 @@ def _check_rows(facts: Mapping[str, Any], fmt: Fmt) -> list[dict[str, Any]]:
     return rows
 
 
+def _censor_context(check: Mapping[str, Any], period_id: str) -> dict[str, Any]:
+    """Flatten the right-censor finding to the period the report is about.
+
+    The check keeps one row per period (each has its own cut-off); the banner
+    talks about the current period, so those fields are lifted to the top and
+    the per-period list is kept for anyone who wants the other one.
+    """
+    impact = dict(check.get("impact") or {})
+    rows = impact.get("periods") or []
+    current = next((row for row in rows if row.get("period") == period_id), rows[-1] if rows else {})
+    for key, value in current.items():
+        impact.setdefault(key, value)
+    impact.update({key: current[key] for key in current if key == "period" or key not in impact})
+    return impact
+
+
 def _source_rows(manifest: Mapping[str, Any], fmt: Fmt) -> list[dict[str, Any]]:
     rows = []
     for source in manifest.get("sources") or []:
@@ -291,7 +307,7 @@ def _source_rows(manifest: Mapping[str, Any], fmt: Fmt) -> list[dict[str, Any]]:
                 "filename": source.get("filename"),
                 "rows": fmt.int(source.get("rows")),
                 "header_row": fmt.int(source.get("header_row")),
-                "encrypted": "yes" if source.get("encrypted") else "no",
+                "encrypted": bool(source.get("encrypted")),
                 "sha256": str(source.get("sha256") or "")[:12],
             }
         )
@@ -519,7 +535,7 @@ def build_context(
         "charts": by_section,
         "chart_total": len(charts),
         "estimated": estimated,
-        "censor": censor.get("impact") or {},
+        "censor": _censor_context(censor, cur),
         "generated_at": manifest.get("generated_at") or "",
         "dimensions": facts.get("meta", {}).get("dimension_order") or [],
     }

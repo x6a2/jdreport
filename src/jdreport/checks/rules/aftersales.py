@@ -13,7 +13,7 @@ rows), because the only defence is a stated limitation: the metrics carry
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import date as _date, timedelta
 
 import pandas as pd
 
@@ -50,23 +50,32 @@ def right_censor(ctx: CheckContext) -> CheckResult | None:
         applied = linked["applied_at"].dropna() if not linked.empty else pd.Series(dtype="datetime64[ns]")
         cutoff = applied.max().date().isoformat() if len(applied) else None
         horizon_end = None
+        gap_days = None
         if cutoff:
-            from datetime import date as _date
-
+            gap_days = (period.end - _date.fromisoformat(cutoff)).days
+        if cutoff:
             horizon_end = (_date.fromisoformat(cutoff) + timedelta(days=horizon)).isoformat()
             if _date.fromisoformat(horizon_end) > period.end:
                 estimated = True
 
         vocab = ctx.profile.section("status_vocab", default={}) or {}
         incomplete_values = [str(v) for v in (vocab.get("in_flight") or []) + (vocab.get("not_yet_received") or [])]
+        # ``status`` is the canonical label by the time the checks run, while the
+        # vocabulary lists the raw export strings; accept both so the proxy works
+        # whether the frame was cleaned or is a hand-built one.
         statuses = orders.groupby("order_id")["status"].first()
-        incomplete = int(statuses.isin(incomplete_values).sum()) if incomplete_values else 0
+        incomplete_mask = pd.Series(False, index=statuses.index)
+        if incomplete_values:
+            incomplete_mask |= statuses.isin(incomplete_values)
+        incomplete_mask |= statuses == "in_flight"
+        incomplete = int(incomplete_mask.sum())
         detail.append(
             {
                 "period": period.id,
                 "window_end": period.end.isoformat(),
                 "aftersales_cutoff": cutoff,
                 "horizon_end": horizon_end,
+                "gap_days": gap_days,
                 "horizon_days": horizon,
                 "estimated": bool(cutoff and horizon_end and horizon_end > period.end.isoformat()),
                 "orders": int(len(order_ids)),

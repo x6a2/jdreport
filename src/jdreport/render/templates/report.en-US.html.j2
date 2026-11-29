@@ -78,7 +78,7 @@
   <h1>{{ labels[cur] }} performance review</h1>
   <p class="sub">{{ labels[prev] }}: {{ f.range(periods[0].start, periods[0].end) }} ({{ f.int(periods[0].days) }} days) · {{ labels[cur] }}: {{ f.range(periods[-1].start, periods[-1].end) }} ({{ f.int(periods[-1].days) }} days) · facts only</p>
   {% if decomposition.available %}
-  <p class="lede">GMV changed {{ decomposition.gmv }}: volume contributed {{ decomposition.volume }}, price per order {{ decomposition.price }}, and the term they share {{ decomposition.interaction }}.</p>
+  <p class="lede">GMV {{ decomposition.gmv }}: order count accounted for {{ decomposition.volume }}, average order value for {{ decomposition.price }}, and the interaction of the two for {{ decomposition.interaction }}. The three add up; nothing is left over.</p>
   {% else %}
   <p class="lede">Single-period report; no period-on-period comparison.</p>
   {% endif %}
@@ -113,7 +113,7 @@
 
   {% if estimated %}
   <div class="banner warn">
-    The after-sales export stops on {{ f.date(censor.get("horizon_end")) }}, before the sales window ends, so services for late orders have not been raised yet. After-sales metrics are <strong>estimates</strong> (right-censored). At the cut-off {{ f.int(censor.get("incomplete_orders")) }} orders were still open ({{ f.pct(censor.get("incomplete_share")) }}), which is the available proxy.
+    The after-sales export stops on {{ f.date(censor.get("aftersales_cutoff")) }}, {{ censor.get("gap_days", "—") }} days before the sales window closes on {{ f.date(censor.get("window_end")) }}. Even a {{ censor.get("horizon_days", 15) }}-day observation window reaches only {{ f.date(censor.get("horizon_end")) }}, so orders placed at the end of the window have not had time to generate a service request. After-sales metrics are therefore <strong>estimates</strong> (right-censored) and biased low. {{ f.int(censor.get("incomplete_orders")) }} orders were still open at the cut-off ({{ f.pct(censor.get("incomplete_share")) }}), which is the available proxy for that lag.
   </div>
   {% endif %}
 

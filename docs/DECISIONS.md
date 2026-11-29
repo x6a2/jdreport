@@ -187,3 +187,21 @@ empty while the CLI worked, because the files existed on disk. Rules are now `/b
 `/out/`, `/data/`, `/profiles/`, `/bundle.zip`, and `check_repo.py` counts the tracked
 tree (72 files after M2) so a future package named like an output directory fails loudly
 rather than vanishing from the commit.
+
+**D-32 · The report context is built from typed values, never from truthiness.** Two
+silent display bugs came from the same habit. `_source_rows` stored `"yes"`/`"no"` as
+strings, so `{% if row.encrypted %}` printed "yes" for every file ("no" is truthy) — it
+now stores a `bool` and the template picks the word. And the right-censor banner read
+`censor.horizon_end` while the check nests its data under `impact.periods[]`, so every
+number rendered as `—`; `_censor_context` now lifts the current period's row to the top.
+Both were invisible in the JSON and obvious on the page, which is why the report is
+reviewed as a screenshot and not only by assertions.
+
+**D-33 · The censoring proxy counts canonical statuses.** The check compared the cleaned
+`status` column (values `completed` / `cancelled` / `in_flight`) against the raw export
+vocabulary (等待出库, 待收货 …), so the proxy was always `0` and the caveat said "0 orders
+were still open" — a wrong number dressed as a caveat. It now matches the canonical
+`in_flight` label *and* the raw strings, so it works on cleaned frames and on hand-built
+test frames. The banner also states the gap it is talking about: export cut-off
+(2026-11-13), window end (2026-11-23), horizon (11-28) and the 57/1,175 orders still open
+at the cut-off (4.9%).
