@@ -123,11 +123,38 @@ def _structure_rows(facts: Mapping[str, Any], prev: str, cur: str, fmt: Fmt) -> 
     return rows
 
 
+def _with_other(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Keep the head of a long dimension and fold the tail into one 其他 row.
+
+    The facts carry every model the shop sold; a report that prints 677 table rows
+    is not a report.  The folded row keeps GMV and share additive, so the section
+    still adds up to the period.
+    """
+    head = list(rows[:limit])
+    rest = rows[limit:]
+    if not rest:
+        return head
+    other = {
+        "key": "__other__",
+        "label": f"其他（{len(rest)} 项）",
+        "gmv": sum(float(row.get("gmv") or 0.0) for row in rest),
+        "gmv_share": sum(float(row.get("gmv_share") or 0.0) for row in rest),
+        "units": sum(float(row.get("units") or 0.0) for row in rest),
+        "orders": sum(float(row.get("orders") or 0.0) for row in rest),
+        "skus": sum(float(row.get("skus") or 0.0) for row in rest),
+    }
+    return [*head, other]
+
+
 def _dimension_rows(
     facts: Mapping[str, Any], prev: str, cur: str, name: str, fmt: Fmt, limit: int | None = None
 ) -> list[dict[str, Any]]:
     left = {str(row.get("key")): row for row in ((facts.get("dimensions") or {}).get(prev) or {}).get(name) or []}
     right_rows = ((facts.get("dimensions") or {}).get(cur) or {}).get(name) or []
+    if limit and len(right_rows) > limit:
+        right_rows = _with_other(right_rows, limit)
+        left = _with_other(list(left.values()), limit) if left else left
+        left = {str(row.get("key")): row for row in left}
     rows: list[dict[str, Any]] = []
     for row in right_rows[:limit] if limit else right_rows:
         key = str(row.get("key"))
@@ -524,6 +551,9 @@ def build_context(
         "retention_data": facts.get("retention") or {},
         "deltas": facts.get("deltas") or {},
         "periods": list(facts.get("periods") or []),
+        # A one-period run has no "previous" column; printing it twice (P1 | P1)
+        # makes a reader distrust the whole table.
+        "single": len(ids) == 1,
         "labels": labels,
         "prev": prev,
         "cur": cur,
@@ -531,9 +561,9 @@ def build_context(
         "decomposition": _decomposition(facts, fmt),
         "sales_rows": _sales_rows(facts, prev, cur, fmt),
         "structure_rows": _structure_rows(facts, prev, cur, fmt),
-        "variant_rows": _dimension_rows(facts, prev, cur, "variant", fmt),
-        "brand_rows": _dimension_rows(facts, prev, cur, "brand", fmt),
-        "band_rows": _dimension_rows(facts, prev, cur, "price_band", fmt),
+        "variant_rows": _dimension_rows(facts, prev, cur, "variant", fmt, limit=12),
+        "brand_rows": _dimension_rows(facts, prev, cur, "brand", fmt, limit=8),
+        "band_rows": _dimension_rows(facts, prev, cur, "price_band", fmt, limit=8),
         "sku_rows": _sku_rows(facts, cur, fmt),
         "segment_rows": _segment_rows(facts, cur, fmt),
         "retention_rows": _retention_rows(facts, fmt),

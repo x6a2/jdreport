@@ -147,10 +147,10 @@
 <section class="card" id="ch02">
   <h2>02 Volume and efficiency</h2>
   <table>
-    <thead><tr><th>Metric</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th><th class="num">Change</th></tr></thead>
+    <thead><tr><th>Metric</th>{% if not single %}<th class="num">{{ labels[prev] }}</th>{% endif %}<th class="num">{{ labels[cur] }}</th><th class="num">Change</th></tr></thead>
     <tbody>
       {% for row in sales_rows %}
-      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td><td class="num {{ row.change.cls }}">{{ row.change.text }}</td></tr>
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td>{% if not single %}<td class="num">{{ row.p1 }}</td>{% endif %}<td class="num">{{ row.p2 }}</td><td class="num {{ row.change.cls }}">{{ row.change.text }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -177,10 +177,10 @@
 <section class="card" id="ch04">
   <h2>04 Assortment</h2>
   <table>
-    <thead><tr><th>Metric</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <thead><tr><th>Metric</th>{% if not single %}<th class="num">{{ labels[prev] }}</th>{% endif %}<th class="num">{{ labels[cur] }}</th></tr></thead>
     <tbody>
       {% for row in structure_rows %}
-      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td>{% if not single %}<td class="num">{{ row.p1 }}</td>{% endif %}<td class="num">{{ row.p2 }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -195,7 +195,7 @@
         <thead><tr><th>Model</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Prev. share</th></tr></thead>
         <tbody>
           {% for row in variant_rows %}
-          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.prev_share }}</td></tr>
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td>{% if not single %}<td class="num">{{ row.prev_share }}</td>{% endif %}</tr>
           {% endfor %}
         </tbody>
       </table>
@@ -206,7 +206,7 @@
         <thead><tr><th>Brand</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Prev. share</th></tr></thead>
         <tbody>
           {% for row in brand_rows %}
-          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.prev_share }}</td></tr>
+          <tr><td>{{ row.label }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td>{% if not single %}<td class="num">{{ row.prev_share }}</td>{% endif %}</tr>
           {% endfor %}
         </tbody>
       </table>
@@ -233,7 +233,7 @@
     <thead><tr><th>Band</th><th class="num">{{ labels[prev] }} share</th><th class="num">{{ labels[cur] }} share</th><th class="num">{{ labels[cur] }} GMV</th><th class="num">{{ labels[cur] }} AOV</th></tr></thead>
     <tbody>
       {% for row in band_rows %}
-      <tr><td>{{ row.label }}</td><td class="num">{{ row.prev_share }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.aov }}</td></tr>
+      <tr><td>{{ row.label }}</td>{% if not single %}<td class="num">{{ row.prev_share }}</td>{% endif %}<td class="num">{{ row.share }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.aov }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -263,10 +263,10 @@
   <div class="banner warn">The after-sales window closes before the sales window ends, so every rate below is an <strong>estimate</strong> and biased downward.</div>
   {% endif %}
   <table>
-    <thead><tr><th>Metric</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+    <thead><tr><th>Metric</th>{% if not single %}<th class="num">{{ labels[prev] }}</th>{% endif %}<th class="num">{{ labels[cur] }}</th></tr></thead>
     <tbody>
       {% for row in aftersales_rows %}
-      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+      <tr><td>{{ METRIC_LABEL.get(row.label, row.label) }}</td>{% if not single %}<td class="num">{{ row.p1 }}</td>{% endif %}<td class="num">{{ row.p2 }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -278,10 +278,10 @@
     <div>
       <h3>Lag before request</h3>
       <table>
-        <thead><tr><th>Days</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+        <thead><tr><th>Days</th>{% if not single %}<th class="num">{{ labels[prev] }}</th>{% endif %}<th class="num">{{ labels[cur] }}</th></tr></thead>
         <tbody>
           {% for row in lag_rows %}
-          <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+          <tr><td>{{ row.label }}</td>{% if not single %}<td class="num">{{ row.p1 }}</td>{% endif %}<td class="num">{{ row.p2 }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -289,10 +289,10 @@
     <div>
       <h3>Reasons</h3>
       <table>
-        <thead><tr><th>Reason</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th></tr></thead>
+        <thead><tr><th>Reason</th>{% if not single %}<th class="num">{{ labels[prev] }}</th>{% endif %}<th class="num">{{ labels[cur] }}</th></tr></thead>
         <tbody>
           {% for row in reason_rows %}
-          <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td></tr>
+          <tr><td>{{ row.label }}</td>{% if not single %}<td class="num">{{ row.p1 }}</td>{% endif %}<td class="num">{{ row.p2 }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -301,10 +301,10 @@
 
   <h3>After-sales rate by model</h3>
   <table>
-    <thead><tr><th>Model</th><th class="num">{{ labels[prev] }}</th><th class="num">{{ labels[cur] }}</th><th class="num">{{ labels[cur] }} orders</th><th class="num">{{ labels[cur] }} services</th></tr></thead>
+    <thead><tr><th>Model</th>{% if not single %}<th class="num">{{ labels[prev] }}</th>{% endif %}<th class="num">{{ labels[cur] }}</th><th class="num">{{ labels[cur] }} orders</th><th class="num">{{ labels[cur] }} services</th></tr></thead>
     <tbody>
       {% for row in variant_risk_rows %}
-      <tr><td>{{ row.label }}</td><td class="num">{{ row.p1 }}</td><td class="num">{{ row.p2 }}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.as_orders }}</td></tr>
+      <tr><td>{{ row.label }}</td>{% if not single %}<td class="num">{{ row.p1 }}</td>{% endif %}<td class="num">{{ row.p2 }}</td><td class="num">{{ row.orders }}</td><td class="num">{{ row.as_orders }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

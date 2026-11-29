@@ -339,20 +339,45 @@ def _draw_weekday_gmv(facts: dict[str, Any], ax: plt.Axes, locale: str) -> None:
     _axes(ax, "GMV")
 
 
+MAX_BARS = 12
+
+
 def _share_bars(facts: dict[str, Any], ax: plt.Axes, locale: str, dimension: str) -> None:
+    """Twelve categories and an 其他 bar.
+
+    A phone-case shop has hundreds of models; drawing all of them produces a
+    hairball whose labels overlap.  The twelve drawn are the twelve the table
+    beside the chart lists, so the two agree.
+    """
     ids = _periods(facts)
+    if not ids:
+        return
     labels = {ident: _label(facts, ident, locale) for ident in ids}
     rows = {ident: _dimension(facts, ident, dimension) for ident in ids}
-    order = _union_order([[str(row.get("label")) for row in rows[ident]] for ident in ids])
-    if not order:
+    top = [str(row.get("label")) for row in rows[ids[-1]][:MAX_BARS] if row.get("label")]
+    if not top:
         return
+    tail = any(len(rows[ident]) > len(top) for ident in ids)
+    order = [*top, "其他"] if tail else list(top)
     values: dict[str, list[float]] = {}
     for ident in ids:
         lookup = {str(row.get("label")): float(row.get("gmv_share") or 0.0) for row in rows[ident]}
-        values[ident] = [lookup.get(key, 0.0) for key in order]
-    _grouped_bars(ax, order, values, labels, locale=locale)
-    _axes(ax, "share of GMV")
-    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+        kept = [lookup.get(key, 0.0) for key in top]
+        if tail:
+            total = sum(float(row.get("gmv_share") or 0.0) for row in rows[ident])
+            kept.append(max(0.0, total - sum(kept)))
+        values[ident] = kept
+    horizontal = len(order) > 6
+    _grouped_bars(ax, order, values, labels, locale=locale, horizontal=horizontal)
+    if horizontal:
+        # Long model names read left-to-right; the value axis is the x axis.
+        _axes(ax, "", grid_axis="x")
+        ax.set_xlabel("share of GMV", color=MUTED)
+        ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+        ax.tick_params(axis="y", labelsize=8)
+    else:
+        _axes(ax, "share of GMV")
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
 
 
 def _draw_variant_share(facts: dict[str, Any], ax: plt.Axes, locale: str) -> None:
