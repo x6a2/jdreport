@@ -279,7 +279,9 @@ def inspect(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
 
 def unlock(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
     session = handler._session()
-    return session.unlock(str(payload.get("password") or ""))
+    data = session.unlock(str(payload.get("password") or ""))
+    data["status"] = session.status
+    return data
 
 
 def periods(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
@@ -341,6 +343,10 @@ def unmap(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
     return handler._session().clear_remap(str(payload.get("file") or ""), str(payload.get("field") or ""))
 
 
+def locale(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
+    return handler._session().set_locale(str(payload.get("locale") or ""))
+
+
 def cancel(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
     return handler._session().cancel()
 
@@ -353,10 +359,16 @@ def result(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
         ({"name": p.name, "bytes": p.stat().st_size} for p in session.out.rglob("*") if p.is_file()),
         key=lambda item: item["name"],
     )
+    reports = [
+        {"locale": name, "url": f"/preview/report.{name}.html?session={session.id}"}
+        for name in session.locales
+        if (session.out / f"report.{name}.html").exists()
+    ]
     return {
         **session.result,
         "files": files,
-        "report_url": f"/preview/report.{session.locale}.html?session={session.id}",
+        "reports": reports,
+        "report_url": reports[0]["url"] if reports else f"/preview/report.{session.locale}.html?session={session.id}",
         "zip_url": f"/preview/{session.out.name}.zip?session={session.id}",
         "facts_url": f"/preview/facts.json?session={session.id}",
         "session": session.id,
@@ -370,6 +382,7 @@ ROUTES: dict[tuple[str, str], Route] = {
     ("GET", "/api/inspect"): inspect,
     ("POST", "/api/password"): unlock,
     ("POST", "/api/periods"): periods,
+    ("POST", "/api/locale"): locale,
     ("GET", "/api/mapping"): mapping,
     ("GET", "/api/checks"): checks,
     ("POST", "/api/decide"): decide,

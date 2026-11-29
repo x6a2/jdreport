@@ -176,9 +176,26 @@ def test_wrong_password_is_reported_and_retried(client: Client) -> None:
     prepare(client, through="files")
     status, body, _ = client.request("POST", "/api/password", body={"password": "nope"})
     assert status == 400
-    assert "密码不正确" in json.loads(body)["error"]
-    client.json("POST", "/api/password", body={"password": PASSWORD})
+    message = json.loads(body)["error"]
+    # it must say what happened, not just "wrong": the person has to know whether
+    # the file is broken, the password is wrong, or nothing was attempted at all
+    assert "密码" in message and "打不开" in message
+
+    opened = client.json("POST", "/api/password", body={"password": PASSWORD})
+    assert opened["status"] == "mapped"
+    encrypted = [file for file in opened["sales"] if file["encrypted"]]
+    assert encrypted and all(file["unlocked"] for file in encrypted)
+    # a fresh GET must show the same state, or the page "forgets" the unlock
     assert client.json("GET", "/api/inspect")["status"] == "mapped"
+
+
+def test_locale_switches_the_report_language_and_reports_all(client: Client) -> None:
+    prepare(client)
+    assert client.json("GET", "/api/snapshot")["locales"] == ["zh-CN"]
+    assert client.json("POST", "/api/locale", body={"locale": "all"})["locales"] == ["zh-CN", "en-US"]
+    assert client.json("POST", "/api/locale", body={"locale": "en-US"})["locales"] == ["en-US"]
+    status, body, _ = client.request("POST", "/api/locale", body={"locale": "klingon"})
+    assert status == 400 and "语言" in json.loads(body)["error"]
 
 
 def test_mapping_is_ready_and_names_the_pii_columns(client: Client) -> None:

@@ -131,7 +131,10 @@ function renderSummary() {
         el("td", { text: slot }),
         el("td", { text: file.filename }),
         el("td", { text: file.format || "?" }),
-        el("td", { text: file.encrypted ? "是" : "否" }),
+        el("td", {
+          class: file.encrypted && !file.unlocked ? "unlock-bad" : "",
+          text: !file.encrypted ? "否" : (file.unlocked ? "已解锁" : "待解锁"),
+        }),
         el("td", { class: "num", text: bytes(file.bytes) }),
       ));
     }
@@ -157,16 +160,22 @@ function renderSummary() {
   }
 
   renderPeriods();
-  const encrypted = ["sales", "aftersales", "traffic"].some((slot) =>
-    (data[slot] || []).some((file) => file.encrypted));
+  const locked = ["sales", "aftersales", "traffic"]
+    .flatMap((slot) => (data[slot] || []).filter((file) => file.encrypted && !file.unlocked));
+  const encrypted = locked.length > 0;
   $("#password-box").hidden = !encrypted;
   if (encrypted) {
-    const names = ["sales", "aftersales", "traffic"]
-      .flatMap((slot) => (data[slot] || []).filter((file) => file.encrypted).map((file) => file.filename));
+    const names = locked.map((file) => file.filename);
     $("#password-box").querySelector("p").textContent =
       `这些文件被加密了：${names.join("、")}。密码只用于这一次读取，不写入磁盘、不进日志。`;
   }
-  $("#to-mapping").disabled = !(data.sales || []).length;
+  const salesLocked = (data.sales || []).some((file) => file.encrypted && !file.unlocked);
+  $("#to-mapping").disabled = !(data.sales || []).length || salesLocked;
+  if (salesLocked) {
+    $("#to-mapping").title = "先解锁销售明细，才能读它的列";
+  } else {
+    $("#to-mapping").removeAttribute("title");
+  }
 }
 
 function renderPeriods() {
@@ -225,11 +234,17 @@ function wireDropZones() {
     try {
       clearError();
       state.inspect = await api("/api/password", { method: "POST", body: { password } });
-      $("#password-hint").textContent = "已解锁";
+      const opened = ["sales", "aftersales", "traffic"]
+        .flatMap((slot) => (state.inspect[slot] || []).filter((file) => file.unlocked && file.encrypted));
+      $("#password-hint").className = "hint unlock-ok";
+      $("#password-hint").textContent = opened.length
+        ? `已解锁：${opened.map((file) => file.filename).join("、")}`
+        : "已解锁";
       $("#password-input").value = "";
       renderFiles();
     } catch (error) {
-      $("#password-hint").textContent = "";
+      $("#password-hint").className = "hint unlock-bad";
+      $("#password-hint").textContent = error.message || String(error);
       fail(error);
     }
   });
@@ -508,9 +523,14 @@ async function loadResult() {
 
   const downloads = $("#downloads");
   downloads.replaceChildren();
+  const reports = (data.reports && data.reports.length)
+    ? data.reports
+    : [{ locale: "zh-CN", url: data.report_url }];
   const links = [
-    ["中文报告", data.report_url],
-    ["English report", data.report_url.replace("zh-CN", "en-US")],
+    ...reports.map((report) => [
+      report.locale === "en-US" ? "English report" : "中文报告",
+      report.url,
+    ]),
     ["facts.json", data.facts_url],
     ["打包下载 zip", data.zip_url],
   ];
@@ -522,7 +542,7 @@ async function loadResult() {
   side.append(el("p", { text: `产物 ${(data.files || []).length} 个文件，均在 ${data.session} 目录下。` }));
 
   const frame = $("#preview");
-  frame.src = data.report_url;
+  frame.src = (data.reports && data.reports[0]) ? data.reports[0].url : data.report_url;
   frame.addEventListener("load", () => {
     buildToc(frame, data.report_url);
     try {
@@ -617,7 +637,21 @@ async function boot() {
     try {
       state.session = resume;
       const snap = await api("/api/snapshot");
-      applySnapshot(snap);
+      const localeSelect = $("#locale");
+  if (localeSelect) {
+    localeSelect.value = state.locale || "zh-CN";
+    localeSelect.addEventListener("change", async () => {
+      try {
+        clearError();
+        const snapshot = await api("/api/locale", { method: "POST", body: { locale: localeSelect.value } });
+        state.locale = snapshot.locale;
+        state.locales = snapshot.locales;
+      } catch (error) {
+        fail(error);
+      }
+    });
+  }
+  applySnapshot(snap);
       return;
     } catch {
       sessionStorage.removeItem("jdreport.session");

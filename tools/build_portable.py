@@ -95,25 +95,27 @@ CORE_FILES = [
 DROP_LIB = {"test", "idlelib", "turtledemo", "ensurepip", "lib2to3", "tkinter", "site-packages", "dist-packages"}
 DROP_DLL_PREFIX = ("tcl", "tk", "_tkinter")
 
+#: ASCII only, on purpose.  A batch file with Chinese in it is read in the console
+#: code page, and ``chcp`` in the middle of one makes cmd re-read the file at a
+#: stale byte offset and start executing fragments.  Python prints the Chinese
+#: banner itself, through the Windows console API, which needs no code page.
 LAUNCHER = """@echo off
 rem jdreport portable -- no installation, no network, nothing leaves this machine.
 setlocal
 set "ROOT=%~dp0"
 set "PYTHONHOME=%ROOT%python"
 set "PYTHONPATH=%ROOT%app"
-set "PYTHONUTF8=1"
 set "PYTHONNOUSERSITE=1"
 "%ROOT%python\\python.exe" -m jdreport serve %*
 if errorlevel 1 pause
 """
 
 CLI_LAUNCHER = """@echo off
-rem Command line: 命令行.bat analyze --sales ... --out bundle
+rem Command line: jdreport analyze --sales ... --out bundle
 setlocal
 set "ROOT=%~dp0"
 set "PYTHONHOME=%ROOT%python"
 set "PYTHONPATH=%ROOT%app"
-set "PYTHONUTF8=1"
 set "PYTHONNOUSERSITE=1"
 "%ROOT%python\\python.exe" -m jdreport %*
 """
@@ -330,7 +332,6 @@ def _verify(target: Path) -> dict[str, str]:
         **os.environ,
         "PYTHONHOME": str(target / "python"),
         "PYTHONPATH": str(target / "app"),
-        "PYTHONUTF8": "1",
         "PYTHONNOUSERSITE": "1",
     }
     results: dict[str, str] = {}

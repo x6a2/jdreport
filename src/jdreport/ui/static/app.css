@@ -374,3 +374,9 @@ select.cols {
   background: #fff;
   color: var(--ink);
 }
+
+.head-right { display: flex; align-items: center; gap: 12px; }
+.locale { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.locale select { font: inherit; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.unlock-ok { color: var(--up); }
+.unlock-bad { color: var(--down); }

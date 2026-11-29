@@ -69,6 +69,7 @@ class Session:
     sheets: dict[str, int] = field(default_factory=lambda: {"sales": 0, "aftersales": 0, "traffic": 0})
     password: str | None = None
     password_attempts: int = 0
+    unlocked: set[str] = field(default_factory=set)  # filenames this password opened
     overrides: dict[str, str] = field(default_factory=dict)
     confirmations: dict[str, str] = field(default_factory=dict)
     header_rows: dict[str, int] = field(default_factory=dict)  # filename -> 1-based row
@@ -76,6 +77,7 @@ class Session:
     periods: list[str] = field(default_factory=list)
     out: Path = Path("out/ui")
     locale: str = "zh-CN"
+    locales: tuple[str, ...] = ("zh-CN",)
     checks: list[dict[str, Any]] = field(default_factory=list)
     preview: dict[str, Any] = field(default_factory=dict)
     result: dict[str, Any] | None = None
@@ -126,6 +128,7 @@ class Session:
                         format=sniffed.fmt,
                         encoding=sniffed.encoding,
                         encrypted=sniffed.encrypted,
+                        unlocked=(not sniffed.encrypted) or path.name in self.unlocked,
                         detail=sniffed.detail,
                     )
                 except Exception as exc:
@@ -184,6 +187,7 @@ class Session:
             "step": step,
             "periods": list(self.periods),
             "locale": self.locale,
+            "locales": list(self.locales),
             "inspect": self.inspect(),
             "mapping": None,
             "checks": list(self.checks),
@@ -214,19 +218,35 @@ class Session:
         previous = self.password
         self.password = password
         try:
-            Profile.load().resolve_table("sales", _load(self, "sales"))
+            opened, failures = _open_files(self)
         except (PasswordRequired, DecryptionError) as exc:
             # both mean the same thing to the person typing: that password did not open it
             self.password = previous
-            raise UiError("密码不正确，再试一次") from exc
+            self.unlocked = set()
+            raise UiError(f"这个密码打不开：{_reason(exc)}") from exc
         except (TableFormatError, PipelineError) as exc:
             self.password = previous
             raise UiError(f"读不了这个文件：{exc}") from exc
+        if not opened:
+            self.password = previous
+            raise UiError("这个密码打不开：" + (failures[0] if failures else "没有可读的文件"))
         self.password_attempts = 0
+        self.unlocked = opened
         if self.status == "files_selected":
             # the files are readable now, so the mapping screen has something to show
             self.status = "mapped"
         return self.inspect()
+
+    def set_locale(self, value: str) -> dict[str, Any]:
+        """Which language the report is written in ("all" writes both)."""
+        value = (value or "").strip()
+        if value == "all":
+            self.locale, self.locales = "zh-CN", ("zh-CN", "en-US")
+        elif value in {"zh-CN", "en-US"}:
+            self.locale, self.locales = value, (value,)
+        else:
+            raise UiError(f"不认识的报告语言：{value}")
+        return self.snapshot()
 
     # -- mapping ----------------------------------------------------------
     def mapping(self) -> dict[str, Any]:
@@ -460,7 +480,7 @@ class Session:
             periods=periods,
             out=self.out,
             locale=self.locale,
-            locales=(self.locale,),
+            locales=self.locales,
             password=self.password,
             dry_run=dry_run,
             report=report,
@@ -500,6 +520,46 @@ def _infer_periods(paths: list[Path]) -> list[str]:
 def _encodings(profile: Profile | None) -> list[str]:
     profile = profile or Profile.load()
     return [str(e) for e in (profile.ingest.get("encodings") or ["utf-8"])]
+
+
+def _open_files(session: Session) -> tuple[set[str], list[str]]:
+    """Read every uploaded file once; return the ones that opened and why not.
+
+    Validation on the first sales file alone is not enough: a shop can password
+    one export and leave the rest plain, and the person typing needs to know
+    which file the password actually opened.
+    """
+    profile = Profile.load()
+    opened: set[str] = set()
+    failures: list[str] = []
+    for slot, paths in session.files.items():
+        for path in paths:
+            try:
+                read_table(
+                    path,
+                    slot=slot,
+                    aliases=profile.aliases(slot),
+                    encodings=_encodings(profile),
+                    password=session.password,
+                    header_row=session.header_rows.get(path.name),
+                )
+                opened.add(path.name)
+            except (PasswordRequired, DecryptionError):
+                raise
+            except Exception as exc:  # a plain format problem, not a password problem
+                failures.append(f"{path.name}：{exc}")
+    return opened, failures
+
+
+def _reason(exc: Exception) -> str:
+    """One sentence a person can act on, without leaking the password."""
+    text = str(exc)
+    lowered = text.lower()
+    if isinstance(exc, PasswordRequired):
+        return "文件需要密码，但这次没有读到密码"
+    if "password" in lowered or "invalid" in lowered or "crypt" in lowered:
+        return "密码不对，或者这个文件不是用这个密码导出的"
+    return text
 
 
 def _load(session: Session, slot: str) -> RawTable:
