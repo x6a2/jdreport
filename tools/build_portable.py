@@ -421,8 +421,11 @@ def build(skip_zip: bool = False, keep: bool = False) -> dict[str, object]:
         archive = _zip(target, DIST / f"{NAME}.zip")
         manifest["archive"] = str(archive.relative_to(ROOT)).replace("\\", "/")
         manifest["archive_bytes"] = archive.stat().st_size
-    if not keep and archive is not None:
-        pass  # the directory stays: `--no-zip` and post-build poking both want it
+    # The copy inside the archive cannot know its own name/size (it is written
+    # before the zip exists), so the build record lives next to the zip.
+    (DIST / "portable-build.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return manifest
 
 
