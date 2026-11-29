@@ -19,8 +19,9 @@ classifiers = [
   "Topic :: Office/Business",
 ]
 
-# Runtime dependencies for the CLI core (ingest -> clean -> checks -> metrics).
-# Render/UI extras are intentionally optional: M1 must run headless.
+# Runtime dependencies.  Jinja2 is core, not an extra: the UI and the report
+# both need it, and "it worked on my machine" because the extra was installed
+# there is exactly how CI found it missing (M4).
 dependencies = [
   "pandas>=2.2",
   "openpyxl>=3.1",
@@ -32,11 +33,12 @@ dependencies = [
   "pydantic>=2.7",
   "typer>=0.12",
   "PyYAML>=6.0",
+  "Jinja2>=3.1",
 ]
 
 [project.optional-dependencies]
-render = ["matplotlib>=3.8", "Jinja2>=3.1"]
-ui = ["nicegui>=1.4"]
+# Charts only.  Everything else a run needs is a core dependency.
+render = ["matplotlib>=3.8"]
 dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
 
 [project.scripts]
