@@ -7,6 +7,9 @@
    "as_rate": 0.114923,
    "as_rate_denominator": "orders in the period",
    "as_services": 67,
+   "as_services_exported": 148,
+   "as_services_unlinked": 81,
+   "as_services_unlinked_note": "orders deleted from the export, or outside the window",
    "auto_audit_rate": 0.208955,
    "auto_audit_rate_denominator": "after-sales services linked to the period",
    "estimated": true,
@@ -153,6 +156,9 @@
    "as_rate": 0.077512,
    "as_rate_denominator": "orders in the period",
    "as_services": 81,
+   "as_services_exported": 148,
+   "as_services_unlinked": 67,
+   "as_services_unlinked_note": "orders deleted from the export, or outside the window",
    "auto_audit_rate": 0.283951,
    "auto_audit_rate_denominator": "after-sales services linked to the period",
    "estimated": true,
@@ -344,6 +350,34 @@
        {
         "matches": 0,
         "row": 5
+       },
+       {
+        "matches": 0,
+        "row": 6
+       },
+       {
+        "matches": 0,
+        "row": 7
+       },
+       {
+        "matches": 0,
+        "row": 8
+       },
+       {
+        "matches": 0,
+        "row": 9
+       },
+       {
+        "matches": 0,
+        "row": 10
+       },
+       {
+        "matches": 0,
+        "row": 11
+       },
+       {
+        "matches": 0,
+        "row": 12
        }
       ],
       "slot": "aftersales",
@@ -373,6 +407,34 @@
        {
         "matches": 0,
         "row": 5
+       },
+       {
+        "matches": 0,
+        "row": 6
+       },
+       {
+        "matches": 0,
+        "row": 7
+       },
+       {
+        "matches": 0,
+        "row": 8
+       },
+       {
+        "matches": 0,
+        "row": 9
+       },
+       {
+        "matches": 0,
+        "row": 10
+       },
+       {
+        "matches": 0,
+        "row": 11
+       },
+       {
+        "matches": 0,
+        "row": 12
        }
       ],
       "slot": "aftersales",
@@ -428,6 +490,7 @@
    "id": "trap.numeric_with_text",
    "impact": {
     "cells": 19,
+    "cells_ignored": 0,
     "cells_repaired": 19,
     "files": [
      {
@@ -441,7 +504,7 @@
     ]
    },
    "level": "warn",
-   "message": "19 cell(s) contain a number followed by a parenthetical note; the note was stripped and the number kept"
+   "message": "19 amount cell(s) carried a parenthetical note; the note was stripped and the number kept"
   },
   {
    "action": "drop",
@@ -581,28 +644,30 @@
     "horizon_days": 15,
     "periods": [
      {
-      "aftersales_cutoff": "2026-10-24",
+      "aftersales_cutoff": "2026-11-13",
       "aftersales_linked": 67,
-      "estimated": true,
-      "gap_days": -1,
+      "coverage_days": 21,
+      "estimated": false,
+      "gap_days": -21,
       "horizon_days": 15,
-      "horizon_end": "2026-11-08",
-      "incomplete_orders": 43,
-      "incomplete_share": 0.0654,
-      "orders": 657,
+      "horizon_end": "2026-11-07",
+      "incomplete_orders": 36,
+      "incomplete_share": 0.0617,
+      "orders": 583,
       "period": "P1",
       "window_end": "2026-10-23"
      },
      {
       "aftersales_cutoff": "2026-11-13",
       "aftersales_linked": 81,
+      "coverage_days": -10,
       "estimated": true,
       "gap_days": 10,
       "horizon_days": 15,
-      "horizon_end": "2026-11-28",
-      "incomplete_orders": 57,
-      "incomplete_share": 0.0485,
-      "orders": 1175,
+      "horizon_end": "2026-12-08",
+      "incomplete_orders": 47,
+      "incomplete_share": 0.045,
+      "orders": 1045,
       "period": "P2",
       "window_end": "2026-11-23"
      }

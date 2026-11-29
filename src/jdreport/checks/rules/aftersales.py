@@ -38,25 +38,35 @@ def right_censor(ctx: CheckContext) -> CheckResult | None:
     if sales.empty:
         return None
     horizon = int(ctx.profile.section("aftersales_vocab", "censor_horizon_days", default=15))
-    period_ids = _period_of_order(sales, ctx.periods)
+    alive = sales
+    if "is_deleted" in alive.columns:
+        alive = alive[~alive["is_deleted"].astype(bool)]
+    export_cutoff = None
+    if not after.empty and after["applied_at"].notna().any():
+        export_cutoff = pd.to_datetime(after["applied_at"]).max().date()
+    period_ids = _period_of_order(alive, ctx.periods)
 
     detail: list[dict[str, object]] = []
     estimated = False
     for period in ctx.periods:
-        orders = sales[period_ids == period.id]
+        orders = alive[period_ids == period.id]
         if orders.empty:
             continue
         order_ids = set(orders["order_id"].unique())
         linked = after[after["order_id"].isin(order_ids)] if not after.empty else after
         applied = linked["applied_at"].dropna() if not linked.empty else pd.Series(dtype="datetime64[ns]")
-        cutoff = applied.max().date().isoformat() if len(applied) else None
+        cutoff = (export_cutoff.isoformat() if export_cutoff else
+                  (applied.max().date().isoformat() if len(applied) else None))
         horizon_end = None
         gap_days = None
+        coverage_days = None
         if cutoff:
             gap_days = (period.end - _date.fromisoformat(cutoff)).days
-        if cutoff:
-            horizon_end = (_date.fromisoformat(cutoff) + timedelta(days=horizon)).isoformat()
-            if _date.fromisoformat(horizon_end) > period.end:
+            # The question is not "how far past the window did we export" but "did the
+            # export wait long enough for an order placed on the last day to come back".
+            coverage_days = (_date.fromisoformat(cutoff) - period.end).days
+            horizon_end = (period.end + timedelta(days=horizon)).isoformat()
+            if coverage_days < horizon:
                 estimated = True
 
         vocab = ctx.profile.section("status_vocab", default={}) or {}
@@ -77,8 +87,9 @@ def right_censor(ctx: CheckContext) -> CheckResult | None:
                 "aftersales_cutoff": cutoff,
                 "horizon_end": horizon_end,
                 "gap_days": gap_days,
+                "coverage_days": coverage_days,
                 "horizon_days": horizon,
-                "estimated": bool(cutoff and horizon_end and horizon_end > period.end.isoformat()),
+                "estimated": bool(cutoff and coverage_days is not None and coverage_days < horizon),
                 "orders": int(len(order_ids)),
                 "aftersales_linked": int(linked["service_id"].nunique()) if not linked.empty else 0,
                 "incomplete_orders": incomplete,
@@ -104,24 +115,76 @@ def right_censor(ctx: CheckContext) -> CheckResult | None:
 
 
 def orphan_services(ctx: CheckContext) -> CheckResult | None:
+    """After-sales rows that no live order can be joined to.
+
+    Three different things hide behind "orphan": a service on an order that was
+    deleted in the export (expected — that order carries no GMV any more), a
+    service raised after the sales window closed (expected — the export runs
+    longer), and a service for an order id that simply is not in the file
+    (unexpected).  Only the last one deserves a review, so they are counted
+    separately instead of being lumped into one alarming number.
+    """
     sales = ctx.frame("sales")
     after = ctx.frame("aftersales")
-    if sales.empty or after.empty:
+    if sales.empty or after.empty or "order_id" not in after:
         return None
-    known = set(sales["order_id"].unique())
-    orphans = after[~after["order_id"].isin(known)]
-    if orphans.empty:
-        return None
+
+    known = set(sales["order_id"].dropna())
+    deleted_ids: set[str] = set()
+    if "is_deleted" in sales.columns:
+        deleted_ids = set(sales.loc[sales["is_deleted"].astype(bool), "order_id"].dropna())
+
+    window_end = max(period.end for period in ctx.periods) if ctx.periods else None
+    applied = pd.to_datetime(after["applied_at"], errors="coerce")
+    outside_mask = pd.Series(False, index=after.index)
+    if window_end is not None and applied.notna().any():
+        outside_mask = applied.dt.date > window_end
+    unlinked = ~after["order_id"].isin(known)
+    outside = after[unlinked & outside_mask]
+    on_deleted = after[after["order_id"].isin(deleted_ids)]
+    unknown = after[unlinked & ~outside_mask]
+
+    if unknown.empty:
+        rows = int(len(on_deleted) + len(outside))
+        if rows == 0:
+            return None
+        parts = []
+        if len(on_deleted):
+            parts.append(f"{len(on_deleted)} on deleted orders")
+        if len(outside):
+            parts.append(f"{len(outside)} raised after the window closed")
+        return CheckResult(
+            id="aftersales.orphan_services",
+            level="info",
+            action="none",
+            message=(
+                f"{rows} after-sales row(s) cannot be joined to a live order ("
+                + ", ".join(parts)
+                + "); they are excluded from after-sales metrics, which is expected"
+            ),
+            impact={
+                "rows": rows,
+                "rows_deleted_orders": int(len(on_deleted)),
+                "rows_outside_window": int(len(outside)),
+                "rows_unknown": 0,
+            },
+        )
+
     return CheckResult(
         id="aftersales.orphan_services",
         level="warn",
         action="review",
         message=(
-            f"{len(orphans)} after-sales row(s) reference an order id that is not in the sales "
-            "data; they are excluded from after-sales metrics"
+            f"{len(unknown)} after-sales row(s) reference an order id that is not in the sales "
+            "data at all; they are excluded from after-sales metrics"
         ),
-        impact={"rows": int(len(orphans)), "orders": int(orphans["order_id"].nunique())},
-        details={"sample": sorted(orphans["service_id"].dropna().unique())[:5]},
+        impact={
+            "rows": int(len(unknown)),
+            "orders": int(unknown["order_id"].nunique()),
+            "rows_deleted_orders": int(len(on_deleted)),
+            "rows_outside_window": int(len(outside)),
+        },
+        details={"sample": sorted(str(x) for x in unknown["service_id"].dropna().unique())[:5]},
     )
 
 

@@ -76,7 +76,7 @@
 
 <header class="card">
   <h1>{{ labels[cur] }} performance review</h1>
-  <p class="sub">{{ labels[prev] }}: {{ f.range(periods[0].start, periods[0].end) }} ({{ f.int(periods[0].days) }} days) · {{ labels[cur] }}: {{ f.range(periods[-1].start, periods[-1].end) }} ({{ f.int(periods[-1].days) }} days) · facts only</p>
+  <p class="sub">{% if periods|length > 1 %}{{ labels[prev] }}: {{ f.range(periods[0].start, periods[0].end) }} ({{ f.int(periods[0].days) }} days) · {% endif %}{{ labels[cur] }}: {{ f.range(periods[-1].start, periods[-1].end) }} ({{ f.int(periods[-1].days) }} days) · facts only</p>
   {% if decomposition.available %}
   <p class="lede">GMV {{ decomposition.gmv }}: order count accounted for {{ decomposition.volume }}, average order value for {{ decomposition.price }}, and the interaction of the two for {{ decomposition.interaction }}. The three add up; nothing is left over.</p>
   {% else %}
@@ -113,7 +113,7 @@
 
   {% if estimated %}
   <div class="banner warn">
-    The after-sales export stops on {{ f.date(censor.get("aftersales_cutoff")) }}, {{ censor.get("gap_days", "—") }} days before the sales window closes on {{ f.date(censor.get("window_end")) }}. Even a {{ censor.get("horizon_days", 15) }}-day observation window reaches only {{ f.date(censor.get("horizon_end")) }}, so orders placed at the end of the window have not had time to generate a service request. After-sales metrics are therefore <strong>estimates</strong> (right-censored) and biased low. {{ f.int(censor.get("incomplete_orders")) }} orders were still open at the cut-off ({{ f.pct(censor.get("incomplete_share")) }}), which is the available proxy for that lag.
+    The after-sales export covers up to {{ f.date(censor.get("aftersales_cutoff")) }} while the sales window ends on {{ f.date(censor.get("window_end")) }}: {% if censor.get("coverage_days", 0) %}only {{ censor.get("coverage_days") }} more day(s) of services, {% else %}no days of services past the window, {% endif %}{{ censor.get("coverage_missing_days", "—") }} short of the {{ censor.get("horizon_days", 15) }}-day observation window, so services for orders placed near the end have not happened yet. After-sales metrics are therefore <strong>estimates</strong> (right-censored) and lean low. At the cut-off {{ f.int(censor.get("incomplete_orders")) }} order(s) were still open ({{ f.pct(censor.get("incomplete_share")) }}), which is the available proxy for that window.
   </div>
   {% endif %}
 

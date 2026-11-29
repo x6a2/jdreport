@@ -76,7 +76,7 @@
 
 <header class="card">
   <h1>{{ labels[cur] }} 经营分析</h1>
-  <p class="sub">{{ labels[prev] }}：{{ f.range(periods[0].start, periods[0].end) }}（{{ f.int(periods[0].days) }} 天）· {{ labels[cur] }}：{{ f.range(periods[-1].start, periods[-1].end) }}（{{ f.int(periods[-1].days) }} 天）· 事实版</p>
+  <p class="sub">{% if periods|length > 1 %}{{ labels[prev] }}：{{ f.range(periods[0].start, periods[0].end) }}（{{ f.int(periods[0].days) }} 天）· {% endif %}{{ labels[cur] }}：{{ f.range(periods[-1].start, periods[-1].end) }}（{{ f.int(periods[-1].days) }} 天）· 事实版</p>
   {% if decomposition.available %}
   <p class="lede">GMV 变化 {{ decomposition.gmv }}，其中订单量贡献 {{ decomposition.volume }}、客单价贡献 {{ decomposition.price }}、两者交互 {{ decomposition.interaction }}。</p>
   {% else %}
@@ -113,7 +113,7 @@
 
   {% if estimated %}
   <div class="banner warn">
-    售后导出止于 {{ f.date(censor.get("aftersales_cutoff")) }}，比销售窗口结束 {{ f.date(censor.get("window_end")) }} 早了 {{ censor.get("gap_days", "—") }} 天；按 {{ censor.get("horizon_days", 15) }} 天观察期推算到 {{ f.date(censor.get("horizon_end")) }}，仍没有覆盖到窗口末尾下的单。所以售后指标是<strong>估算值</strong>（右截断），会偏低。截止时仍有 {{ f.int(censor.get("incomplete_orders")) }} 单未完成（占 {{ f.pct(censor.get("incomplete_share")) }}），可作为观察期的代理指标。
+    售后导出覆盖到 {{ f.date(censor.get("aftersales_cutoff")) }}，销售窗口在 {{ f.date(censor.get("window_end")) }} 结束，{% if censor.get("coverage_days", 0) %}只多覆盖了 {{ censor.get("coverage_days") }} 天{% else %}导出与窗口同日结束，没有多覆盖{% endif %}；按 {{ censor.get("horizon_days", 15) }} 天观察期还缺 {{ censor.get("coverage_missing_days", "—") }} 天，窗口末尾下的售后单还没发生完。所以售后指标是<strong>估算值</strong>（右截断），会偏低。截止时仍有 {{ f.int(censor.get("incomplete_orders")) }} 单未完成（占 {{ f.pct(censor.get("incomplete_share")) }}），可作为观察期的代理指标。
   </div>
   {% endif %}
 

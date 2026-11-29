@@ -343,6 +343,12 @@ def unmap(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
     return handler._session().clear_remap(str(payload.get("file") or ""), str(payload.get("field") or ""))
 
 
+def header_row(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
+    return handler._session().set_header_row(
+        str(payload.get("file") or ""), int(payload.get("row") or 0)
+    )
+
+
 def locale(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
     return handler._session().set_locale(str(payload.get("locale") or ""))
 
@@ -383,6 +389,7 @@ ROUTES: dict[tuple[str, str], Route] = {
     ("POST", "/api/password"): unlock,
     ("POST", "/api/periods"): periods,
     ("POST", "/api/locale"): locale,
+    ("POST", "/api/header-row"): header_row,
     ("GET", "/api/mapping"): mapping,
     ("GET", "/api/checks"): checks,
     ("POST", "/api/decide"): decide,

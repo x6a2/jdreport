@@ -109,6 +109,11 @@ def aftersales_metrics(
 
     as_orders = int(linked["order_id"].nunique()) if not linked.empty else 0
     as_services = int(len(linked))
+    # How much of the export actually belongs to the orders being analysed: services
+    # raised on orders that were deleted (or outside the window) never join, and a
+    # reader who only sees as_services will wonder where the rest went.
+    exported = int(len(after)) if not after.empty else 0
+    unlinked = max(exported - as_services, 0)
     refund_amt = float(linked["refund_amount"].sum()) if not linked.empty else 0.0
     physical = linked[linked["is_physical"].astype(bool)] if not linked.empty else linked
     physical_units = int(physical["qty"].sum()) if not physical.empty else 0
@@ -140,6 +145,10 @@ def aftersales_metrics(
         else None,
         "as_orders": as_orders,
         "as_services": as_services,
+        "as_services_exported": exported,
+        "as_services_unlinked": unlinked,
+        "as_services_unlinked_note": "orders deleted from the export, or outside the window",
+
         "as_rate": rate(ratio(as_orders, orders_n) or 0.0) if orders_n else None,
         "as_rate_denominator": "orders in the period",
         "physical_return_units": physical_units,

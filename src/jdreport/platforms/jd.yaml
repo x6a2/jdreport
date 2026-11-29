@@ -33,7 +33,7 @@ ingest:
     - "%Y/%m/%d"
   encodings: [utf-8-sig, utf-8, gbk, gb18030]
   encrypted_magic: "d0cf11e0"  # OLE 容器；还需 EncryptedPackage 才判定为加密
-  header_probe_rows: 5         # trap 5：前 5 行找表头
+  header_probe_rows: 12        # trap 5：前 12 行里找表头（真实导出常带标题行、空行）
   empty_tokens: ["", "-", "—", "/", "N/A", "n/a", "null", "None", "暂无"]
 
 # -----------------------------------------------------------------------------
@@ -139,17 +139,17 @@ status_vocab:
   deleted_prefixes: ["(删除)", "（删除）"]
   cancelled: [已取消, 交易关闭, 已关闭, 取消]
   completed: [完成, 已完成, 已收货]
-  in_flight: [等待出库, 待出库, 已出库, 待收货, 配送中, 已发货]
+  in_flight: [等待出库, 待出库, 已出库, 待收货, 等待确认收货, 配送中, 已发货]
   # 订单进入 in_flight 的状态占比用作售后右截断的旁证（trap 6 第二信号）
-  not_yet_received: [等待出库, 待出库, 已出库, 待收货, 配送中, 已发货]
+  not_yet_received: [等待出库, 待出库, 已出库, 待收货, 等待确认收货, 配送中, 已发货]
 
 aftersales_vocab:
-  physical_expectations: [退货, 换货, 维修, 补发]   # "实物返回"口径
+  physical_expectations: [退货, 换货, 换新商品, 维修, 补发]   # "实物返回"口径
   cancel_token: 取消                                # 售后状态含此词即算取消
   flash_refund_yes: [是, Y, y, 1, 1.0]
   lag_bins_days: [1, 2, 3, 5, 7, 15, 30]            # <1,1-2,2-3,3-5,5-7,7-15,15-30,>30
   lag_3d_threshold: 3
-  censor_horizon_days: 15                           # 截止日+15 > 窗口结束 → estimated
+  censor_horizon_days: 15                           # 窗口结束+15 天 > 导出截止 → estimated（右截断）
 
 # -----------------------------------------------------------------------------
 # 维度：可插拔；enabled: false 的维度不出现在 facts/dimensions 里

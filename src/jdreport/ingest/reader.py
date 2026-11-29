@@ -96,6 +96,16 @@ def find_header(
     return best_index, best_score, _dedupe_columns(names), scores
 
 
+def _preview(rows: list[list[Any]], limit: int = 3, width: int = 8) -> str:
+    """First few rows as text, so a failure shows what the file really contains."""
+    lines = []
+    for row in rows[:limit]:
+        cells = [str(cell).strip() for cell in row[:width] if cell is not None and str(cell).strip()]
+        if cells:
+            lines.append(" | ".join(cells))
+    return " / ".join(lines) if lines else "(空)"
+
+
 def _trim_trailing_empty(row: list[Any]) -> list[Any]:
     end = len(row)
     while end and (row[end - 1] is None or row[end - 1] == ""):
@@ -167,7 +177,45 @@ def read_table(
                 "legacy .xls is not supported yet; re-export as .xlsx (xlrd is in the "
                 "dependency list, the reader is not)"
             )
-        sheet, sheets, rows = _rows_from_xlsx(plain, sheet_index, max_columns=0)
+        import io as _io
+
+        from openpyxl import load_workbook
+
+        workbook = load_workbook(_io.BytesIO(plain), read_only=True, data_only=True)
+        sheets = list(workbook.sheetnames)
+        # A JD workbook can open on a cover sheet ("订单明细信息") and keep the table
+        # on the next one; score every sheet and take the best header, not the first.
+        best: tuple[int, int, list[list[Any]], str] | None = None
+        order = [sheet_index] + [i for i in range(len(sheets)) if i != sheet_index]
+        for position in order:
+            if position >= len(sheets):
+                continue
+            worksheet = workbook[sheets[position]]
+            # JD's exports often declare <dimension ref="A1"/> while holding thousands
+            # of rows; in read-only mode openpyxl trusts that box and hands back one
+            # row.  Drop the declared box and read what is really there.
+            reset = getattr(worksheet, "reset_dimensions", None)
+            if callable(reset):
+                reset()
+            candidate = [list(raw) for raw in worksheet.iter_rows(values_only=True)]
+            if not candidate:
+                continue
+            index, candidate_score, _names, _scores = find_header(candidate, alias_set, probe_rows)
+            if best is None or candidate_score > best[1]:
+                best = (position, candidate_score, candidate, sheets[position])
+            if candidate_score > 0 and position == sheet_index:
+                break  # the configured sheet is good enough; keep its row numbers
+        workbook.close()
+        if best is None:
+            raise TableFormatError("workbook has no sheets with rows")
+        chosen, score_probe, rows, sheet = best
+        sheet_index = chosen
+        if score_probe <= 0 and header_row is None:
+            raise TableFormatError(
+                f"no row in the first {probe_rows} of any sheet "
+                f"({', '.join(sheets)}) looks like a header for this slot. 文件开头是：{_preview(rows)}"
+            )
+        header_index, score, columns, scores = find_header(rows, alias_set, probe_rows)
     else:
         assert sniffed.encoding is not None
         rows = _rows_from_csv(plain.decode(sniffed.encoding))[0]
@@ -186,10 +234,11 @@ def read_table(
     else:
         header_index, score, columns, scores = find_header(rows, alias_set, probe_rows)
     if score <= 0:
+        preview = _preview(rows)
         raise TableFormatError(
             "no row in the first "
             f"{probe_rows} looks like a header for this slot: none of its cells match a "
-            "known column name"
+            f"known column name. 文件开头是：{preview}"
         )
 
     body: list[list[Any]] = []

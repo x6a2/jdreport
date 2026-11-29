@@ -27,6 +27,7 @@ from typing import Any
 
 from ..checks.engine import summarize
 from ..ingest.crypto import DecryptionError, PasswordRequired
+from ..ingest.naming import filename_window
 from ..ingest.reader import RawTable, TableFormatError, read_table
 from ..ingest.sniff import sniff_path
 from ..mapping.profile import Profile
@@ -51,7 +52,13 @@ REPAIRABLE = {
 
 MAX_PASSWORD_ATTEMPTS = 3
 
-_FILENAME_WINDOW = re.compile(r"(\d{4}-\d{2}-\d{2})[_~](\d{4}-\d{2}-\d{2})")
+#: JD's own export names look like
+#: ``订单明细信息--2026-09-24-00-00-00-TO-2026-10-24-23-59-59--109999999999.xlsx``
+#: Our fixtures use ``sales_2026-09-24_2026-10-24.xlsx``.  Both have to be read.
+_FILENAME_WINDOW = re.compile(
+    r"(\d{4}-\d{2}-\d{2})(?:-\d{2}-\d{2}-\d{2})?\s*-?\s*(?:TO|to|至)\s*-?\s*(\d{4}-\d{2}-\d{2})"
+    r"|(\d{4}-\d{2}-\d{2})[_~](\d{4}-\d{2}-\d{2})"
+)
 
 
 class UiError(RuntimeError):
@@ -133,6 +140,7 @@ class Session:
                     )
                 except Exception as exc:
                     info.update(error=str(exc))
+                info["header_row"] = self.header_rows.get(path.name)
                 rows.append(info)
             slots[slot] = rows
         if self.files["sales"]:
@@ -153,9 +161,9 @@ class Session:
         """
         windows = []
         for path in self.files["sales"]:
-            match = _FILENAME_WINDOW.search(path.name)
-            if match:
-                windows.append((path.name, match.group(1), match.group(2)))
+            window = filename_window(path.name)
+            if window:
+                windows.append((path.name, window[0], window[1]))
         out = []
         for index, (name_a, start_a, end_a) in enumerate(windows):
             for name_b, start_b, end_b in windows[index + 1 :]:
@@ -236,6 +244,20 @@ class Session:
             # the files are readable now, so the mapping screen has something to show
             self.status = "mapped"
         return self.inspect()
+
+    def set_header_row(self, filename: str, row: int) -> dict[str, Any]:
+        """The user says which row is the header; 0 means "find it yourself"."""
+        known = {path.name for paths in self.files.values() for path in paths}
+        if filename not in known:
+            raise UiError(f"没有这个文件：{filename}")
+        if row <= 0:
+            self.header_rows.pop(filename, None)
+        elif row > 500:
+            raise UiError("表头行号太大了")
+        else:
+            self.header_rows[filename] = row
+        self._invalidate(from_step="mapping")
+        return self.mapping()
 
     def set_locale(self, value: str) -> dict[str, Any]:
         """Which language the report is written in ("all" writes both)."""
@@ -504,7 +526,7 @@ def _infer_periods(paths: list[Path]) -> list[str]:
     from datetime import date, timedelta
 
     windows = sorted(
-        {(m.group(1), m.group(2)) for path in paths if (m := _FILENAME_WINDOW.search(path.name))}
+        {window for path in paths if (window := filename_window(path.name))}
     )
     if not windows:
         return []

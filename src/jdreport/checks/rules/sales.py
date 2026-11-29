@@ -92,16 +92,23 @@ def numeric_with_text(ctx: CheckContext) -> CheckResult | None:
             files.append({"file": table.filename, "cells": hits})
     if not hits:
         return None
-    repaired = ctx.stats.get("sales").money_repaired if ctx.stats.get("sales") else 0
+    repaired = int(ctx.stats.get("sales").money_repaired if ctx.stats.get("sales") else 0)
+    # Only mapped money columns are parsed, so a match in a free-text column is
+    # reported as ignored rather than as a repair that did not happen.
+    ignored = max(hits - repaired, 0)
     return CheckResult(
         id="trap.numeric_with_text",
-        level="warn",
+        level="warn" if repaired else "info",
         action="note",
         message=(
-            f"{hits} cell(s) contain a number followed by a parenthetical note; "
-            "the note was stripped and the number kept"
+            f"{repaired} amount cell(s) carried a parenthetical note; the note was stripped and "
+            f"the number kept. {ignored} other cell(s) match the same shape but are not amounts, "
+            "so they are left untouched"
+            if ignored
+            else f"{repaired} amount cell(s) carried a parenthetical note; the note was stripped "
+            "and the number kept"
         ),
-        impact={"cells": hits, "cells_repaired": repaired, "files": files},
+        impact={"cells": hits, "cells_repaired": repaired, "cells_ignored": ignored, "files": files},
         details={"pattern": NOISE_RE.pattern},
     )
 

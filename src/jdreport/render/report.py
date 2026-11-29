@@ -303,6 +303,12 @@ def _censor_context(check: Mapping[str, Any], period_id: str) -> dict[str, Any]:
     for key, value in current.items():
         impact.setdefault(key, value)
     impact.update({key: current[key] for key in current if key == "period" or key not in impact})
+    try:
+        horizon = int(impact.get("horizon_days") or 15)
+        coverage = int(impact.get("coverage_days") or 0)
+        impact["coverage_missing_days"] = max(horizon - coverage, 0)
+    except (TypeError, ValueError):
+        impact["coverage_missing_days"] = None
     return impact
 
 

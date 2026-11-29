@@ -328,6 +328,21 @@ function renderMapping() {
     const needsEyes = rows.filter((row) => row.confidence !== "exact" || !row.column);
     const headerRow = rows[0] ? rows[0].header_row : 1;
     body.append(el("h3", { text: title }));
+    // the header row can be wrong on a real export; let the person correct it here
+    body.append(el("div", { class: "hint" },
+      "表头行 ",
+      el("input", {
+        type: "number", min: "1", value: headerRow ? String(headerRow) : "",
+        class: "row-input",
+        onchange: (event) => {
+          const row = Number(event.target.value || 0);
+          api("/api/header-row", { method: "POST", body: { file: rows[0].file, row } })
+            .then((data) => { state.mapping = data; renderMapping(); })
+            .catch(fail);
+        },
+      }),
+      "（改完自动重新读一遍；空着表示自动找）",
+    ));
     if (!needsEyes.length) {
       body.append(el("p", { class: "hint", text:
         `全部 ${rows.length} 个字段精确匹配（表头第 ${headerRow} 行）。` }));

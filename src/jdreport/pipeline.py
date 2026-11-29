@@ -22,7 +22,6 @@ to talk to a human.
 from __future__ import annotations
 
 import logging
-import re
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -56,6 +55,7 @@ from .clean.normalize import (
     clean_traffic,
     drop_deleted,
 )
+from .ingest.naming import filename_window
 from .ingest.reader import RawTable, read_table
 from .mapping.extract import coverage_report, extract_slot, stack
 from .mapping.profile import Profile
@@ -67,7 +67,6 @@ from .render.report import render_report
 
 log = logging.getLogger("jdreport.pipeline")
 
-_FILENAME_WINDOW = re.compile(r"(\d{4}-\d{2}-\d{2})[_~](\d{4}-\d{2}-\d{2})")
 
 
 class PipelineError(Exception):
@@ -178,10 +177,10 @@ def periods_from_filenames(paths: Sequence[Path]) -> list[Period]:
     found: list[Period] = []
     seen: list[tuple[Any, Any]] = []
     for path in paths:
-        match = _FILENAME_WINDOW.search(Path(path).name)
-        if not match:
+        window = filename_window(Path(path).name)
+        if window is None:
             continue
-        start, end = match.group(1), match.group(2)
+        start, end = window
         if (start, end) in seen:
             continue
         seen.append((start, end))
@@ -261,6 +260,10 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
             raise Cancelled("已取消")
         if request.progress is not None:
             request.progress(message)
+    missing = [str(path) for path in (*request.sales, *request.aftersales, *request.traffic) if not Path(path).is_file()]
+    if missing:
+        listed = "\n  ".join(missing)
+        raise PipelineError(f"这些文件找不到：\n  {listed}")
     profile = Profile.load(request.profile_path)
     calendar = Calendar(profile)
     bands = PriceBands(profile)
