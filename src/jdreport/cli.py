@@ -15,10 +15,12 @@ declared so `--help` documents the surface it will fill in.
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import sys
 from pathlib import Path
+from typing import Optional
 
 import typer
 
@@ -206,7 +208,26 @@ def serve(
 
 
 @app.command()
-def doctor() -> None:
-    """M4: check the local environment (deps, fonts, temp dir). Not implemented yet."""
-    typer.echo(_M4, err=True)
-    raise typer.Exit(code=2)
+def doctor(
+    json_out: bool = typer.Option(False, "--json", help="输出机器可读的 JSON（便携包与 CI 用）"),
+    port: int = typer.Option(8765, "--port", help="要检查是否可绑定的端口"),
+    directory: Optional[Path] = typer.Option(None, "--dir", help="检查这个目录的路径长度（默认当前目录）"),
+) -> None:
+    """Check that this machine can run jdreport: Python, dependencies, fonts, port, temp dir, path."""
+    from . import doctor as doctor_mod
+
+    report = doctor_mod.run(port=port, directory=directory)
+    if json_out:
+        typer.echo(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))
+    else:
+        for line in doctor_mod.lines(report):
+            typer.echo(line)
+        failed = len(report.failed)
+        warned = len(report.warned)
+        typer.echo("")
+        typer.echo(
+            f"{len(report.checks)} 项检查：{failed} 个失败、{warned} 个警告"
+            + ("" if failed else "，这台机器可以跑")
+        )
+    if report.failed:
+        raise typer.Exit(code=1)

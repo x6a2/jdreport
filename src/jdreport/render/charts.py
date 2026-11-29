@@ -39,12 +39,20 @@ FONT_CANDIDATES = ("Noto Sans SC", "Microsoft YaHei", "SimHei", "DejaVu Sans")
 
 
 def _pick_font(candidates: tuple[str, ...] = FONT_CANDIDATES) -> str:
-    """First installed family that actually has a regular weight.
+    """The bundled font if we ship one, else the first system family with a
+    regular weight.
 
-    Noto Sans SC ships here as a variable font that matplotlib registers only at
-    weight 100, so asking for it by name silently renders hairline text.  Pick by
-    the weight that is really available instead of trusting the family name.
+    Noto Sans SC installs as a *variable* font on this machine and matplotlib
+    registers only one instance of it (weight 100 here), so asking for it by
+    name silently renders hairline text.  ``jdreport.fonts`` handles both cases:
+    a pinned static instance from ``assets/fonts``, or a family whose weight is
+    really available.
     """
+    from .. import fonts
+
+    chosen = fonts.chart_family()
+    if chosen:
+        return chosen
     available: dict[str, set[int]] = {}
     for entry in font_manager.fontManager.ttflist:
         available.setdefault(entry.name, set()).add(int(entry.weight or 400))

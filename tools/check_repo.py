@@ -27,6 +27,11 @@ SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "out", "data", "bundle", "b
 FIXTURE_DIR = ROOT / "tests" / "fixtures"
 
 MAX_BYTES = 2 * 1024 * 1024
+# A font is not a fixture.  The bundled Noto Sans SC subset is ~7 MB and exists
+# so charts do not turn into boxes on a machine with no Chinese font — the one
+# artifact whose size is a feature, not an accident.
+FONT_SUFFIXES = {".ttf", ".otf", ".ttc"}
+MAX_FONT_BYTES = 12 * 1024 * 1024
 MAX_DATA_LINES = 50
 # tests/fixtures/expected_facts.json is the golden: a generated snapshot that §10.1
 # explicitly asks us to commit, and tests/fixtures/fixture_manifest.json is the
@@ -49,10 +54,12 @@ def _skipped(relative: Path) -> bool:
 
 
 def tracked_files() -> list[Path]:
-    """Files git would commit; falls back to a walk before ``git init``."""
+    """Files git would commit, including staged and untracked-but-not-ignored
+    ones -- otherwise a 20 MB blob can sit in the tree unchecked until someone
+    stages it.  Falls back to a walk before ``git init``."""
     try:
         output = subprocess.run(
-            ["git", "ls-files", "-z"],
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
             cwd=ROOT,
             capture_output=True,
             check=True,
@@ -98,7 +105,14 @@ def check_data_files(files: list[Path]) -> list[str]:
 def check_sizes(files: list[Path]) -> list[str]:
     problems: list[str] = []
     for path in files:
+        if _is_exempt(path):
+            continue
         size = path.stat().st_size
+        suffix = path.suffix.lower()
+        if suffix in FONT_SUFFIXES:
+            if size > MAX_FONT_BYTES:
+                problems.append(f"{path.relative_to(ROOT)}: {size} bytes (> {MAX_FONT_BYTES})")
+            continue
         if size > MAX_BYTES:
             problems.append(f"{path.relative_to(ROOT)}: {size} bytes (> {MAX_BYTES})")
     return problems
