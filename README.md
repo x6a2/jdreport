@@ -1,5 +1,7 @@
 # jdreport
 
+![CI](https://github.com/x6a2/jdreport/actions/workflows/ci.yml/badge.svg)
+
 Local, offline-first analytics for JD.com (京东) store exports. Point it at the
 files you already downloaded from 商家后台 — 订单明细, 售后明细, 流量日报 — and it
 gives you a reproducible **facts bundle** (`bundle/`) plus a fact-only HTML report.
