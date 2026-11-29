@@ -32,7 +32,13 @@ from ..ingest.reader import RawTable, TableFormatError, read_table
 from ..ingest.sniff import sniff_path
 from ..mapping.extract import coverage_report, extract_slot, stack
 from ..mapping.profile import Profile
-from ..pipeline import AnalysisRequest, PipelineError, analyze, periods_from_filenames
+from ..pipeline import (
+    AnalysisRequest,
+    Cancelled,
+    PipelineError,
+    analyze,
+    periods_from_filenames,
+)
 from ..periods import parse_periods
 
 STEPS = ("files", "mapping", "checks", "run", "result")

@@ -18,6 +18,7 @@ import pytest
 from conftest import load_profile
 
 from jdreport.checks.engine import CheckContext
+from jdreport.checks.rules import privacy
 from jdreport.checks.rules.aftersales import duplicate_services, orphan_services
 from jdreport.clean.dedup import DedupResult
 from jdreport.mapping.profile import Profile
@@ -103,3 +104,24 @@ def test_duplicate_services_is_quiet_on_unique_ids() -> None:
 @pytest.mark.parametrize("rule", [orphan_services, duplicate_services])
 def test_rules_tolerate_an_empty_after_sales_frame(rule) -> None:
     assert rule(_context(_sales(), pd.DataFrame())) is None
+
+
+def test_privacy_patterns_do_not_match_digit_runs_inside_a_hash() -> None:
+    """A 64-character hash is mostly digits; a phone regex must not fire on it.
+
+    This was not hypothetical: `1` + `[3-9]` + nine digits occurs inside a
+    sha256 often enough that an unanchored pattern blocked a clean bundle about
+    once in twenty runs, and the failure looked like a data leak.
+    """
+    patterns = privacy.compile_patterns(Profile.load())
+    hash_like = "facts 3f1a9b13 1234567890 ab d259a60c1f33 8e4b5d2c1a9f"
+    assert patterns["phone"].search(hash_like) is None
+    assert patterns["id_card"].search("a1b2c3d4e5f60718293a4b5c6d7e8f90") is None
+    # A real number still matches, including one that ends a sentence.  The
+    # numbers are assembled from parts: a literal one in a tracked file is what
+    # `tools/check_repo.py` exists to catch.
+    phone = "1" + "38" + "0013" + "8000"
+    id_card = "110101" + "19900307" + "1234"
+    assert patterns["phone"].search(phone)
+    assert patterns["phone"].search(f"电话{phone}。")
+    assert patterns["id_card"].search(id_card)

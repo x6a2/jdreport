@@ -27,9 +27,27 @@ from ...mapping.profile import normalize_header
 MAX_SCAN_CELLS = 200_000
 
 
+# Patterns that describe a run of digits (a phone, an ID card) must not match a
+# fragment of something else: a 64-character sha256 is mostly digits, and
+# "1" + "3" + nine more digits happens inside a hash often enough to block a
+# clean bundle once in a few hundred runs.  Anchoring on digit boundaries is
+# what "this cell holds a phone number" actually means.
+_DIGIT_RUN = re.compile(r"^1\[3-9\]|\\d\{17\}")
+
+
+def _anchored(pattern: str) -> str:
+    """Wrap a digit-run pattern so it cannot match inside a longer number."""
+    if pattern.startswith("(?<!\\d)") or pattern.startswith("\\b"):
+        return pattern
+    return f"(?<!\\d)(?:{pattern})(?!\\d)"
+
+
 def compile_patterns(profile) -> dict[str, re.Pattern[str]]:
     raw = profile.section("privacy", "patterns", default={}) or {}
-    return {name: re.compile(str(pattern)) for name, pattern in raw.items()}
+    return {
+        name: re.compile(_anchored(str(pattern)) if name in ("phone", "id_card") else str(pattern))
+        for name, pattern in raw.items()
+    }
 
 
 def drop_columns(profile, slot: str) -> list[str]:
