@@ -22,6 +22,7 @@ gives you a reproducible **facts bundle** (`bundle/`) plus a fact-only HTML repo
 | bundle writer (`facts.json`, `manifest.json`, `qa_flags.md`, `run.log`) | done (M1) |
 | charts, bilingual HTML report, brief, appendix, zip | done (M2) |
 | Local UI (127.0.0.1 only) | done (M3) |
+| `doctor`, bundled font, portable zip, CI | done (M4) |
 
 M1 is a headless milestone: the CLI produces a facts bundle and the seven invariants
 hold on the fixture. M2 adds the reader-facing artifacts — 15 charts, one HTML report per
@@ -56,6 +57,30 @@ five screens walk the same pipeline the CLI runs:
 
 The UI is `http.server` + Jinja2, not NiceGUI (D-34): four fewer libraries to freeze for
 the portable build, and a server small enough to read before running it.
+
+## Check the machine
+
+```bash
+jdreport doctor          # 中文, one line per check
+jdreport doctor --json   # same facts, for the portable build and CI
+```
+
+Twelve checks: Python version, dependencies, the platform profile, the chart font,
+whether `127.0.0.1:8765` is free, whether the temp directory is writable, whether the
+current path is short enough for Windows, console encoding, and the timezone data the
+promo calendar needs. Exit code 1 only when something **fails**; a missing Chinese
+font is a warning that says the charts will show boxes.
+
+## Portable build
+
+```bash
+python tools/build_portable.py          # dist/jdreport-portable-win64/ + .zip
+```
+
+The zip unpacks to a folder with `启动.bat` (opens the UI), `命令行.bat` (CLI) and a
+real CPython 3.12 inside it. Nothing to install, no network, ~70 MB compressed. The
+script *runs* the result — `version`, `doctor --json`, and an analyze against the
+fixture — before it writes the archive (D-39).
 
 ## Quickstart on the fixture
 
@@ -168,3 +193,11 @@ generated rows against it.
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE).
+
+The documentation under `docs/` and the report templates
+(`src/jdreport/render/templates/`) are licensed CC BY-NC 4.0: you may read, share and
+adapt them for non-commercial use with attribution. The bundled font subset is under
+the SIL Open Font License 1.1 — see
+[src/jdreport/assets/fonts/OFL.txt](src/jdreport/assets/fonts/OFL.txt).
+
+中文说明见 [README.zh-CN.md](README.zh-CN.md)。

@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import yaml
 
@@ -83,7 +84,7 @@ class Resolution:
         """field -> the alias (i.e. the export's own column name) that matched."""
         return dict(self.via_alias)
 
-    def with_overrides(self, columns: Sequence[str], overrides: Mapping[str, str]) -> "Resolution":
+    def with_overrides(self, columns: Sequence[str], overrides: Mapping[str, str]) -> Resolution:
         """A copy where ``overrides`` (field -> column name) wins over the aliases.
 
         The person at the UI can see a column the alias table does not know, so a

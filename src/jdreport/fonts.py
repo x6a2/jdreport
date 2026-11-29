@@ -55,11 +55,11 @@ def _register(path: Path) -> str | None:
 
     try:
         font_manager.fontManager.addfont(str(path))
-    except Exception:  # noqa: BLE001 - a broken font file must not kill a run
+    except Exception:
         return None
     try:
         return font_manager.FontProperties(fname=str(path)).get_name()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 

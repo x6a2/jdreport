@@ -17,9 +17,10 @@ recompute it.  A rate whose denominator is zero is ``null`` with a reason, not
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -302,11 +303,8 @@ def order_value_hist(
     total_orders = int(len(amounts))
     total_gmv = float(amounts.sum()) if total_orders else 0.0
     rows: list[dict[str, Any]] = []
-    for low, high in zip(edges[:-1], edges[1:]):
-        if high == float("inf"):
-            mask = amounts >= low
-        else:
-            mask = (amounts >= low) & (amounts < high)
+    for low, high in itertools.pairwise(edges):
+        mask = amounts >= low if high == float("inf") else (amounts >= low) & (amounts < high)
         bucket = amounts[mask]
         rows.append(
             {
@@ -358,8 +356,8 @@ def decompose_growth(previous: Mapping[str, Any], current: Mapping[str, Any]) ->
 
 
 __all__ = [
-    "PeriodData",
     "VALUE_BINS",
+    "PeriodData",
     "cv_of",
     "daily_series",
     "decompose_growth",

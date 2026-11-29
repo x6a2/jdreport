@@ -12,13 +12,13 @@ visible, reportable step (see ``clean/normalize.py``).
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Mapping, Sequence
 
 import pandas as pd
 
-from .profile import Profile, Resolution
 from ..ingest.reader import RawTable
+from .profile import Profile, Resolution
 
 SOURCE_FILE = "__source_file"
 SOURCE_ROW = "__source_row"
@@ -45,7 +45,7 @@ def extract_table(table: RawTable, resolution: Resolution) -> ExtractedTable:
     """Project ``table.rows`` onto ``resolution.mapping``."""
     fields = list(resolution.mapping)
     indices = [resolution.mapping[name] for name in fields]
-    data = {name: [row[index] for row in table.rows] for name, index in zip(fields, indices)}
+    data = {name: [row[index] for row in table.rows] for name, index in zip(fields, indices, strict=True)}
     frame = pd.DataFrame(data, columns=fields)
     frame[SOURCE_FILE] = table.filename
     frame[SOURCE_ROW] = range(2, 2 + len(frame))  # header row is row 1
@@ -62,7 +62,7 @@ def extract_slot(
     tables: Sequence[RawTable],
     profile: Profile,
     slot: str,
-    column_overrides: "Mapping[str, Mapping[str, str]] | None" = None,
+    column_overrides: Mapping[str, Mapping[str, str]] | None = None,
 ) -> list[ExtractedTable]:
     """Resolve every file, letting a per-file override win over the alias table."""
     overrides = column_overrides or {}

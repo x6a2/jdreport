@@ -26,16 +26,16 @@ import sys
 import threading
 import time
 import webbrowser
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from .. import TEMPLATES_DIR
 from .state import STEPS, Session, UiError
 
 UI_DIR = Path(__file__).resolve().parent
@@ -82,15 +82,15 @@ class UiHandler(BaseHTTPRequestHandler):
     app: App  # set by serve()
 
     # -- plumbing ---------------------------------------------------------
-    def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A003 - stdlib name
+    def log_message(self, fmt: str, *args: Any) -> None:
         if self.server.quiet:  # type: ignore[attr-defined]
             return
         sys.stderr.write(f"[ui] {self.address_string()} {fmt % args}\n")
 
-    def do_GET(self) -> None:  # noqa: N802 - stdlib name
+    def do_GET(self) -> None:
         self._dispatch("GET")
 
-    def do_POST(self) -> None:  # noqa: N802 - stdlib name
+    def do_POST(self) -> None:
         self._dispatch("POST")
 
     def _dispatch(self, method: str) -> None:
@@ -118,7 +118,7 @@ class UiHandler(BaseHTTPRequestHandler):
             self._send_json(result if result is not None else {"ok": True})
         except UiError as exc:
             self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
-        except Exception as exc:  # noqa: BLE001 - surfaced on screen, logged here
+        except Exception as exc:
             sys.stderr.write(f"[ui] {method} {path} failed: {exc!r}\n")
             self._send_json({"error": f"{type(exc).__name__}: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 

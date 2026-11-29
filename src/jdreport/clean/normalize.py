@@ -23,8 +23,9 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -179,10 +180,9 @@ def as_datetime(
         return value
     if hasattr(value, "year") and hasattr(value, "month"):  # datetime / date
         return pd.Timestamp(value)
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        # Excel serial date (1900 epoch, with the well-known 1900 leap-year bug).
-        if value > 20_000:
-            return pd.Timestamp("1899-12-30") + pd.Timedelta(days=float(value))
+    # Excel serial date (1900 epoch, with the well-known 1900 leap-year bug).
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 20_000:
+        return pd.Timestamp("1899-12-30") + pd.Timedelta(days=float(value))
     text = str(value).strip()
     if not text:
         return None

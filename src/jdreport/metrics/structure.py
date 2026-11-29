@@ -19,7 +19,8 @@ are properties of the SKU name, not of the order.
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -86,7 +87,7 @@ def apply_dimensions(
     brand_config = profile.section("dimensions", "brand", default={}) or {}
     out["variant"] = out["sku_name"].map(lambda name: _variant_of(name, variant_config))
     out["brand"] = out["sku_name"].map(lambda name: _brand_of(name, brand_config))
-    labels = {band.id: band.label for band in bands.bands + [bands.unknown]}
+    labels = {band.id: band.label for band in [*bands.bands, bands.unknown]}
     out["price_band"] = out["price_used"].map(lambda value: bands.assign(value).id)
     out["price_band_label"] = out["price_band"].map(labels)
     return out

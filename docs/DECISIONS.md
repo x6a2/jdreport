@@ -237,3 +237,33 @@ poisonous: the gate is supposed to mean "personal data reached the output", and 
 false alarm teaches the user to click through the one alarm that matters. The
 regression test pins both directions — a hash fragment must not match, a real number
 must.
+
+**D-38 · Ship a 7.3 MB font subset, not a glyph list for our own templates.**
+Charts draw Chinese, and matplotlib's default family has no CJK glyphs, so a
+machine without a Chinese system font renders every label as boxes — on the
+user's machine, the one place we cannot see. `tools/build_fonts.py` therefore
+instantiates Noto Sans SC at weight 400 and subsets it to Latin, punctuation,
+CJK punctuation, the **whole** U+4E00–U+9FFF block and fullwidth forms. Cutting
+it to the glyphs our templates use would be smaller and would turn a customer's
+SKU name ("适配 A2 Pro 型 增强版") into boxes. 7.3 MB is the price of the
+subset being about the user's data instead of about our templates. The file is
+OFL 1.1 (`assets/fonts/OFL.txt`), rebuilt by one command, and `doctor` reports
+"内置字体" when it is the source and warns when a system family is being relied
+on instead.
+
+**D-39 · The portable build is a copied CPython, not a Nuitka freeze.**
+HANDOFF §9.3 asks for Nuitka `--standalone` + a portable zip. This machine has
+no C toolchain and no network to fetch one, so the build instead copies a real
+CPython 3.12 next to the package and resolves the dependency set from installed
+metadata (`importlib.metadata.requires`) rather than a hand-written list — the
+hand-written list is how you ship a zip that dies on `ModuleNotFoundError:
+annotated_doc`. `tools/build_portable.py` then **runs** the result (`version`,
+`doctor --json`, and the launchers' environment) before it writes the zip,
+because a portable build that only starts on the build machine is the failure
+this replaces.
+
+What that costs: 197 MB unpacked / 70 MB zipped, and the interpreter snapshot is
+as current as the machine that built it. What it buys: no compiler, no signing,
+no antivirus drama, and a `doctor` that runs from the same bytes the user will
+run. If a frozen build is ever needed, the same launcher contract
+(`PYTHONHOME`/`PYTHONPATH` → `python.exe -m jdreport`) keeps the tests honest.

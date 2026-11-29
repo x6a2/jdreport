@@ -1,0 +1,594 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "locale": "zh-CN",
+  "periods": [
+    {
+      "id": "P1",
+      "label": "P1",
+      "start": "2026-09-24",
+      "end": "2026-10-23",
+      "days": 30
+    },
+    {
+      "id": "P2",
+      "label": "P2",
+      "start": "2026-10-24",
+      "end": "2026-11-23",
+      "days": 31
+    }
+  ],
+  "sources": [
+    {
+      "slot": "sales",
+      "filename": "sales_2026-09-24_2026-10-24.xlsx",
+      "sha256": "d259a60c1f33d796398f6c83ecab90847bf8a899ccc4c54e2f056379e35af328",
+      "bytes": 98304,
+      "rows": 701,
+      "sheets": [
+        "订单明细"
+      ],
+      "header_row": 1,
+      "encrypted": true,
+      "encoding": null,
+      "columns": 20
+    },
+    {
+      "slot": "sales",
+      "filename": "sales_2026-10-24_2026-11-23.xlsx",
+      "sha256": "5b9e2d10aa4d46849bc92207e91e63d253188e54a53198fca8beb397471b001e",
+      "bytes": 152319,
+      "rows": 1190,
+      "sheets": [
+        "订单明细"
+      ],
+      "header_row": 1,
+      "encrypted": false,
+      "encoding": null,
+      "columns": 20
+    },
+    {
+      "slot": "aftersales",
+      "filename": "aftersales_2026-09-24_2026-10-24.xlsx",
+      "sha256": "df9e1e4f39a8577f24a3c1e2b16e0beea849a87feae830cff23fb4b385623650",
+      "bytes": 15297,
+      "rows": 67,
+      "sheets": [
+        "售后明细"
+      ],
+      "header_row": 2,
+      "encrypted": false,
+      "encoding": null,
+      "columns": 23
+    },
+    {
+      "slot": "aftersales",
+      "filename": "aftersales_2026-10-24_2026-11-13.xlsx",
+      "sha256": "b8dea0ee0101f2de6cd5d9526276ffc70768b3c5eb039c19ae8314a9b00de242",
+      "bytes": 17098,
+      "rows": 81,
+      "sheets": [
+        "售后明细"
+      ],
+      "header_row": 2,
+      "encrypted": false,
+      "encoding": null,
+      "columns": 23
+    },
+    {
+      "slot": "traffic",
+      "filename": "traffic_2026-10-24_2026-11-23.csv",
+      "sha256": "f64ab1951486a3ef73f4567f48296733253191a3c54b120602a7bbb592a25bff",
+      "bytes": 878,
+      "rows": 31,
+      "sheets": [],
+      "header_row": 1,
+      "encrypted": false,
+      "encoding": "gbk",
+      "columns": 5
+    }
+  ],
+  "mapping": {
+    "profile_id": "jd_default@1",
+    "profile_path": "jd.yaml",
+    "dropped_pii_columns": [],
+    "overrides": {}
+  },
+  "checks": [
+    {
+      "id": "trap.encrypted_file",
+      "level": "warn",
+      "action": "note",
+      "message": "1 file(s) are password-protected; the password was supplied at run time and is not stored",
+      "impact": {
+        "files": [
+          {
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "slot": "sales",
+            "bytes": 98304
+          }
+        ],
+        "password_persisted": false
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.header_offset",
+      "level": "warn",
+      "action": "note",
+      "message": "2 file(s) do not start with the column names; the header was located by matching known column names in the first rows",
+      "impact": {
+        "files": 2,
+        "files_detail": [
+          {
+            "file": "aftersales_2026-09-24_2026-10-24.xlsx",
+            "slot": "aftersales",
+            "header_row": 2,
+            "columns": 23,
+            "unnamed": [],
+            "scores": [
+              {
+                "row": 1,
+                "matches": 0
+              },
+              {
+                "row": 2,
+                "matches": 23
+              },
+              {
+                "row": 3,
+                "matches": 0
+              },
+              {
+                "row": 4,
+                "matches": 0
+              },
+              {
+                "row": 5,
+                "matches": 0
+              }
+            ]
+          },
+          {
+            "file": "aftersales_2026-10-24_2026-11-13.xlsx",
+            "slot": "aftersales",
+            "header_row": 2,
+            "columns": 23,
+            "unnamed": [],
+            "scores": [
+              {
+                "row": 1,
+                "matches": 0
+              },
+              {
+                "row": 2,
+                "matches": 23
+              },
+              {
+                "row": 3,
+                "matches": 0
+              },
+              {
+                "row": 4,
+                "matches": 0
+              },
+              {
+                "row": 5,
+                "matches": 0
+              }
+            ]
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.dup_day_across_files",
+      "level": "warn",
+      "action": "drop",
+      "message": "1 calendar day(s) appear in more than one file; 35 identical row(s) were dropped from the earlier export",
+      "impact": {
+        "overlap_days": 1,
+        "rows_dropped": 35,
+        "rows_remaining": 1856,
+        "row_share": 0.0185,
+        "orders_after": 1832,
+        "units_if_untreated": 46,
+        "gmv_if_untreated": 0.0,
+        "rows": 35,
+        "orders": 35
+      },
+      "details": {
+        "overlaps": [
+          {
+            "day": "2026-10-24",
+            "kept_file": "sales_2026-10-24_2026-11-23.xlsx",
+            "dropped": {
+              "sales_2026-09-24_2026-10-24.xlsx": 35
+            },
+            "rows": 35,
+            "ratio": 1.0,
+            "identical": true,
+            "action": "drop"
+          }
+        ],
+        "review_only": 0
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.numeric_with_text",
+      "level": "warn",
+      "action": "note",
+      "message": "19 cell(s) contain a number followed by a parenthetical note; the note was stripped and the number kept",
+      "impact": {
+        "cells": 19,
+        "cells_repaired": 19,
+        "files": [
+          {
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "cells": 7
+          },
+          {
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "cells": 19
+          }
+        ]
+      },
+      "details": {
+        "pattern": "[\\d.]+\\s*[（(].*?[）)]"
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.deleted_status_prefix",
+      "level": "info",
+      "action": "drop",
+      "message": "206 row(s) carry a deletion marker in the status column; they are excluded from GMV (105 of them also have a zero amount)",
+      "impact": {
+        "rows": 206,
+        "row_share": 0.111,
+        "zero_amount_rows": 105,
+        "zero_amount_share": 0.5097,
+        "orders_remaining": 1628,
+        "gmv_if_untreated": 21034.51,
+        "orders": 204
+      },
+      "details": {
+        "sample_statuses": [
+          "(删除)完成",
+          "(删除)已取消",
+          "(删除)待收货",
+          "(删除)等待出库"
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.multi_sku_amount_dup",
+      "level": "info",
+      "action": "note",
+      "message": "22 order(s) span several rows and repeat the order amount on each row; summing rows instead of orders would overstate GMV by 11226.44",
+      "impact": {
+        "orders": 22,
+        "rows": 46,
+        "gmv_if_summed_by_row": 21384.28,
+        "gmv_by_order": 10157.84,
+        "overstatement": 11226.44
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "privacy.pii_column",
+      "level": "block",
+      "action": "drop",
+      "message": "8 column(s) hold personal data and were dropped before parsing; none of their values appear in any output",
+      "impact": {
+        "columns": 8,
+        "by_reason": {
+          "declared drop_columns": 8
+        },
+        "names": [
+          "客户地址",
+          "客户姓名",
+          "联系电话",
+          "虚拟号过期时间"
+        ]
+      },
+      "details": {
+        "hits": [
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "客户姓名",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "客户地址",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "联系电话",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "虚拟号过期时间",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "客户姓名",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "客户地址",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "联系电话",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "虚拟号过期时间",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.aftersales_right_censor",
+      "level": "warn",
+      "action": "note",
+      "message": "after-sales exports stop before the sales window does; return metrics for late-window orders are right-censored",
+      "impact": {
+        "estimated": true,
+        "horizon_days": 15,
+        "periods": [
+          {
+            "period": "P1",
+            "window_end": "2026-10-23",
+            "aftersales_cutoff": "2026-10-24",
+            "horizon_end": "2026-11-08",
+            "gap_days": -1,
+            "horizon_days": 15,
+            "estimated": true,
+            "orders": 657,
+            "aftersales_linked": 67,
+            "incomplete_orders": 43,
+            "incomplete_share": 0.0654
+          },
+          {
+            "period": "P2",
+            "window_end": "2026-11-23",
+            "aftersales_cutoff": "2026-11-13",
+            "horizon_end": "2026-11-28",
+            "gap_days": 10,
+            "horizon_days": 15,
+            "estimated": true,
+            "orders": 1175,
+            "aftersales_linked": 81,
+            "incomplete_orders": 57,
+            "incomplete_share": 0.0485
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.comparability",
+      "level": "warn",
+      "action": "note",
+      "message": "the two windows differ in ways that move the numbers; see sub-checks",
+      "impact": {
+        "sub_checks": [
+          {
+            "sub_check": "window_days",
+            "comparable": false,
+            "left": 30,
+            "right": 31,
+            "delta_days": 1,
+            "note": "absolute metrics must be shown next to daily averages"
+          },
+          {
+            "sub_check": "promo_days",
+            "comparable": false,
+            "left": 0,
+            "right": 21,
+            "left_share": 0.0,
+            "right_share": 0.6774
+          },
+          {
+            "sub_check": "holiday_days",
+            "comparable": false,
+            "left": 7,
+            "right": 0
+          },
+          {
+            "sub_check": "weekday_mix",
+            "comparable": true,
+            "left": {
+              "0": 4,
+              "1": 4,
+              "2": 4,
+              "3": 5,
+              "4": 5,
+              "5": 4,
+              "6": 4
+            },
+            "right": {
+              "0": 5,
+              "1": 4,
+              "2": 4,
+              "3": 4,
+              "4": 4,
+              "5": 5,
+              "6": 5
+            },
+            "max_share_delta": 0.0376,
+            "worst_weekday": 3,
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    }
+  ],
+  "check_summary": {
+    "info": 2,
+    "warn": 6,
+    "block": 1
+  },
+  "invariants": [
+    {
+      "id": "inv.1.daily_gmv.P1",
+      "ok": true,
+      "detail": "sum(daily.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "daily_sum": 126587.6,
+        "gmv": 126587.6,
+        "days": 30
+      }
+    },
+    {
+      "id": "inv.2.segment_gmv.P1",
+      "ok": true,
+      "detail": "sum(segment.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "segment_sum": 126587.6,
+        "gmv": 126587.6,
+        "segment_days": 30
+      }
+    },
+    {
+      "id": "inv.3.price_band_gmv.P1",
+      "ok": true,
+      "detail": "sum(price_band.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "sum": 126587.6,
+        "gmv": 126587.6,
+        "buckets": 6
+      }
+    },
+    {
+      "id": "inv.4.variant_gmv.P1",
+      "ok": true,
+      "detail": "sum(variant.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "sum": 126587.6,
+        "gmv": 126587.6,
+        "buckets": 3
+      }
+    },
+    {
+      "id": "inv.6.valid_orders.P1",
+      "ok": true,
+      "detail": "valid_orders=553 <= orders=583"
+    },
+    {
+      "id": "inv.1.daily_gmv.P2",
+      "ok": true,
+      "detail": "sum(daily.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "daily_sum": 212021.86,
+        "gmv": 212021.86,
+        "days": 31
+      }
+    },
+    {
+      "id": "inv.2.segment_gmv.P2",
+      "ok": true,
+      "detail": "sum(segment.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "segment_sum": 212021.86,
+        "gmv": 212021.86,
+        "segment_days": 31
+      }
+    },
+    {
+      "id": "inv.3.price_band_gmv.P2",
+      "ok": true,
+      "detail": "sum(price_band.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "sum": 212021.86,
+        "gmv": 212021.86,
+        "buckets": 6
+      }
+    },
+    {
+      "id": "inv.4.variant_gmv.P2",
+      "ok": true,
+      "detail": "sum(variant.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "sum": 212021.86,
+        "gmv": 212021.86,
+        "buckets": 3
+      }
+    },
+    {
+      "id": "inv.6.valid_orders.P2",
+      "ok": true,
+      "detail": "valid_orders=998 <= orders=1045"
+    },
+    {
+      "id": "inv.5.line_allocation",
+      "ok": true,
+      "detail": "1628 order(s) reconcile exactly",
+      "impact": {
+        "orders": 1628,
+        "max_abs_diff": 0.0,
+        "examples": []
+      }
+    },
+    {
+      "id": "inv.7.no_nan",
+      "ok": true,
+      "detail": "no NaN or Infinity in facts"
+    }
+  ],
+  "dimensions": [
+    "variant",
+    "brand",
+    "price_band"
+  ],
+  "facts_hash": "0f693db7b17165516b81f5ccd28a87cfdf4c52c7b99c5b04bfad6e577ee36be6",
+  "bundle_hash": "ecc2f5c958b3efe917351b297bed163d9d59de9cf8552a9f8f11f59c43a7adb5"
+}

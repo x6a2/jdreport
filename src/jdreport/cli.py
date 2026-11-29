@@ -15,12 +15,12 @@ declared so `--help` documents the surface it will fill in.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import platform
 import sys
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -43,10 +43,8 @@ def _utf8_streams() -> None:
     stream and a no-op where it is not supported.
     """
     for stream in (sys.stdout, sys.stderr):
-        try:
+        with contextlib.suppress(AttributeError, OSError, ValueError):
             stream.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-        except (AttributeError, OSError, ValueError):
-            pass
 
 
 _utf8_streams()
@@ -100,8 +98,9 @@ def analyze(
     quiet: bool = typer.Option(False, "--quiet", "-q", help="只打印摘要与错误"),
 ) -> None:
     """Run the pipeline and write `bundle/` (facts.json, qa_flags.md, manifest.json)."""
-    from .pipeline import AnalysisRequest, PipelineError, PrivacyViolation, analyze as run_analysis
     from .periods import parse_periods
+    from .pipeline import AnalysisRequest, PipelineError, PrivacyViolation
+    from .pipeline import analyze as run_analysis
 
     try:
         windows = parse_periods(period)
@@ -211,7 +210,7 @@ def serve(
 def doctor(
     json_out: bool = typer.Option(False, "--json", help="输出机器可读的 JSON（便携包与 CI 用）"),
     port: int = typer.Option(8765, "--port", help="要检查是否可绑定的端口"),
-    directory: Optional[Path] = typer.Option(None, "--dir", help="检查这个目录的路径长度（默认当前目录）"),
+    directory: Path | None = typer.Option(None, "--dir", help="检查这个目录的路径长度（默认当前目录）"),
 ) -> None:
     """Check that this machine can run jdreport: Python, dependencies, fonts, port, temp dir, path."""
     from . import doctor as doctor_mod

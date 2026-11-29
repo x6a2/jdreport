@@ -15,6 +15,7 @@ Run directly (``python tools/check_repo.py``) or through ``pytest``.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import subprocess
 import sys
@@ -40,6 +41,33 @@ ALLOWED_LARGE_JSON = {
     FIXTURE_DIR / "expected_facts.json",
     FIXTURE_DIR / "fixture_manifest.json",
 }
+# examples/bundle/ is the interface documentation: the handoff asks for a full
+# sample so a reader can see facts.json, manifest.json and the report without
+# running anything.  It is generated from the fixture, carries no customer data,
+# and every file is under MAX_BYTES, so the line rule is the only one it needs
+# an exemption from.
+EXAMPLE_DIR = ROOT / "examples"
+# HANDOFF §12: the repository must not name a real brand or store.  The list is the
+# same one the fixture generator refuses to emit; the generator itself has to name
+# them to refuse them, so it is the single allowed file.
+BRAND_DENYLIST = (
+    "小米",
+    "华为",
+    "美的",
+    "海尔",
+    "沁园",
+    "安吉尔",
+    "飞利浦",
+    "史密斯",
+    "格力",
+    "碧然德",
+    "京东自营",
+     "3M",
+)
+BRAND_ALLOWED = {
+    ROOT / "tools" / "make_fixture.py",  # must name them in order to refuse them
+    ROOT / "tools" / "check_repo.py",  # this list
+}
 PII_PATTERNS = {
     "phone": re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)"),
     "id_card": re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)"),
@@ -47,10 +75,7 @@ PII_PATTERNS = {
 
 
 def _skipped(relative: Path) -> bool:
-    for part in relative.parts:
-        if part in SKIP_DIRS or part.startswith("pytest-of-"):
-            return True
-    return False
+    return any(part in SKIP_DIRS or part.startswith("pytest-of-") for part in relative.parts)
 
 
 def tracked_files() -> list[Path]:
@@ -84,7 +109,13 @@ def tracked_files() -> list[Path]:
 
 
 def _is_exempt(path: Path) -> bool:
-    return path in ALLOWED_LARGE_JSON
+    if path in ALLOWED_LARGE_JSON:
+        return True
+    try:
+        path.relative_to(EXAMPLE_DIR)
+    except ValueError:
+        return False
+    return True
 
 
 def check_data_files(files: list[Path]) -> list[str]:
@@ -121,6 +152,23 @@ def check_sizes(files: list[Path]) -> list[str]:
     return problems
 
 
+def check_sensitive_words(files: list[Path]) -> list[str]:
+    """No real brand or store name may appear in a tracked file."""
+    problems: list[str] = []
+    for path in files:
+        if path in BRAND_ALLOWED or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            for word in BRAND_DENYLIST:
+                if word in line:
+                    problems.append(f"{path.relative_to(ROOT)}:{line_no}: real brand {word!r}")
+    return problems
+
+
 def check_pii(files: list[Path]) -> list[str]:
     problems: list[str] = []
     for path in files:
@@ -139,10 +187,18 @@ def check_pii(files: list[Path]) -> list[str]:
 
 def run() -> list[str]:
     files = tracked_files()
-    return check_data_files(files) + check_sizes(files) + check_pii(files)
+    return (
+        check_data_files(files)
+        + check_sizes(files)
+        + check_sensitive_words(files)
+        + check_pii(files)
+    )
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        with contextlib.suppress(AttributeError, OSError, ValueError):
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
     problems = run()
     for problem in problems:
         print(f"[fail] {problem}")

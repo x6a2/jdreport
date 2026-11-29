@@ -13,7 +13,8 @@ rows), because the only defence is a stated limitation: the metrics carry
 
 from __future__ import annotations
 
-from datetime import date as _date, timedelta
+from datetime import date as _date
+from datetime import timedelta
 
 import pandas as pd
 

@@ -7,7 +7,7 @@ contract with ``--disable`` and with the mutation tests.
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from ..engine import CheckContext, CheckResult, FunctionRule
 from . import aftersales, comparability, privacy, sales, security

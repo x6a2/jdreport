@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2 经营分析 · 事实版</title>
+<style>/* Shared by report.zh-CN.html.j2 and report.en-US.html.j2.
+   One stylesheet, two languages: the layout must be identical so a reader can
+   compare the two documents side by side. */
+:root {
+  --ink: #1d2433;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --paper: #ffffff;
+  --bg: #f6f7f9;
+  --p1: #a7b0be;
+  --p2: #3d6bff;
+  --up: #0f7b4f;
+  --down: #b42318;
+  --warn-bg: #fff8e6;
+  --warn-line: #f0c36d;
+  --block-bg: #fef3f2;
+  --block-line: #f3b3ab;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.65 "Noto Sans SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif;
+}
+.page { max-width: 1100px; margin: 0 auto; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin: 0 0 20px;
+}
+h1 { font-size: 28px; line-height: 1.3; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 15px; margin: 24px 0 10px; color: var(--ink); }
+p { margin: 0 0 12px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.lede { font-size: 16px; margin: 0 0 22px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0 0 6px; }
+.kpi { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fcfcfd; }
+.kpi .label { color: var(--muted); font-size: 12px; letter-spacing: 0.02em; }
+.kpi .value { font-size: 20px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi .change { font-size: 12px; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #f1f3f5; font-weight: 600; font-size: 12.5px; color: #374151; }
+td.num, th.num { text-align: right; }
+tr.total td { font-weight: 600; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--muted); }
+.fig { margin: 18px 0 22px; }
+.fig img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.fig figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.banner { border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; font-size: 13.5px; }
+.banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+.banner.block { background: var(--block-bg); border: 1px solid var(--block-line); }
+.banner.info { background: #f2f6ff; border: 1px solid #c9d8ff; }
+.note { color: var(--muted); font-size: 12.5px; margin: -8px 0 16px; }
+.judge { border: 1px dashed var(--line); border-radius: 8px; padding: 16px 18px; background: #fbfbfc; }
+.judge .placeholder { color: var(--muted); font-size: 13.5px; margin: 0; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.warn { background: var(--warn-bg); border-color: var(--warn-line); color: #8a5a00; }
+.pill.block { background: var(--block-bg); border-color: var(--block-line); color: #92251c; }
+.pill.info { background: #f2f6ff; border-color: #c9d8ff; color: #27469b; }
+footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 28px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-col { grid-template-columns: 1fr; }
+  .card { padding: 20px 18px; }
+}
+@media print {
+  body { background: #fff; padding: 0; }
+  .card { border: none; padding: 0 0 18px; margin: 0 0 8px; break-inside: avoid; }
+  .fig { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}</style>
+</head>
+<body>
+<div class="page">
+
+
+<header class="card">
+  <h1>P2 经营分析</h1>
+  <p class="sub">P1：2026-09-24 至 2026-10-23（30 天）· P2：2026-10-24 至 2026-11-23（31 天）· 事实版</p>
+  <p class="lede">GMV 变化 +67.5%，其中订单量贡献 +79.2%、客单价贡献 -6.6%、两者交互 -5.2%。</p>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">GMV</div>
+      <div class="value">21.20 万</div>
+      <div class="change up">+67.5% ▲</div>
+    </div>
+    <div class="kpi">
+      <div class="label">订单数</div>
+      <div class="value">1,045</div>
+      <div class="change up">+79.2% ▲</div>
+    </div>
+    <div class="kpi">
+      <div class="label">客单价</div>
+      <div class="value">202.89 元</div>
+      <div class="change down">-6.6% ▼</div>
+    </div>
+    <div class="kpi">
+      <div class="label">买家数</div>
+      <div class="value">722</div>
+      <div class="change flat">—</div>
+    </div>
+    <div class="kpi">
+      <div class="label">售后率</div>
+      <div class="value">7.8%</div>
+      <div class="change down">-32.6% ▼</div>
+    </div>
+  </div>
+</header>
+
+<section class="card" id="ch01">
+  <h2>01 数据与口径</h2>
+
+  <table>
+    <thead><tr><th>期间</th><th>区间</th><th class="num">天数</th><th class="num">促销天数</th><th class="num">节假日天数</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td>2026-09-24 至 2026-10-23</td><td class="num">30</td><td class="num">0</td><td class="num">7</td></tr>
+      <tr><td>P2</td><td>2026-10-24 至 2026-11-23</td><td class="num">31</td><td class="num">21</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+
+  <div class="banner info">
+    两期天数不同（30 / 31 天），P2 含 21 天促销；总量比较请看日均，总量差异同时给出绝对值与百分比。
+  </div>
+
+  <div class="banner warn">
+    售后导出止于 2026-11-13，比销售窗口结束 2026-11-23 早了 10 天；按 15 天观察期推算到 2026-11-28，仍没有覆盖到窗口末尾下的单。所以售后指标是<strong>估算值</strong>（右截断），会偏低。截止时仍有 57 单未完成（占 4.9%），可作为观察期的代理指标。
+  </div>
+
+  <h3>数据来源</h3>
+  <table>
+    <thead><tr><th>槽位</th><th>文件</th><th class="num">行数</th><th class="num">表头行</th><th>加密</th><th>sha256 前 12 位</th></tr></thead>
+    <tbody>
+      <tr><td>sales</td><td>sales_2026-09-24_2026-10-24.xlsx</td><td class="num">701</td><td class="num">1</td><td>是</td><td><code>d259a60c1f33</code></td></tr>
+      <tr><td>sales</td><td>sales_2026-10-24_2026-11-23.xlsx</td><td class="num">1,190</td><td class="num">1</td><td>否</td><td><code>5b9e2d10aa4d</code></td></tr>
+      <tr><td>aftersales</td><td>aftersales_2026-09-24_2026-10-24.xlsx</td><td class="num">67</td><td class="num">2</td><td>否</td><td><code>df9e1e4f39a8</code></td></tr>
+      <tr><td>aftersales</td><td>aftersales_2026-10-24_2026-11-13.xlsx</td><td class="num">81</td><td class="num">2</td><td>否</td><td><code>b8dea0ee0101</code></td></tr>
+      <tr><td>traffic</td><td>traffic_2026-10-24_2026-11-23.csv</td><td class="num">31</td><td class="num">1</td><td>否</td><td><code>f64ab1951486</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>数据体检</h3>
+  <p class="note">共 9 条发现；恒等式 12/12 通过。每条发现的影响量见下表，处理方式由管线自动执行。</p>
+  <table>
+    <thead><tr><th>检查</th><th>等级</th><th>处理</th><th>影响</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>加密文件<br><code>trap.encrypted_file</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>password_persisted=false</td>
+      </tr>
+      <tr>
+        <td>表头偏移<br><code>trap.header_offset</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>files=2</td>
+      </tr>
+      <tr>
+        <td>跨文件重叠日<br><code>trap.dup_day_across_files</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>drop</td>
+        <td>overlap_days=1, rows_dropped=35, rows_remaining=1856, row_share=0.0185, orders_after=1832</td>
+      </tr>
+      <tr>
+        <td>数字带文字<br><code>trap.numeric_with_text</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>cells=19, cells_repaired=19</td>
+      </tr>
+      <tr>
+        <td>删除前缀行<br><code>trap.deleted_status_prefix</code></td>
+        <td><span class="pill info">info</span></td>
+        <td>drop</td>
+        <td>rows=206, row_share=0.111, zero_amount_rows=105, zero_amount_share=0.5097, orders_remaining=1628</td>
+      </tr>
+      <tr>
+        <td>多 SKU 同额<br><code>trap.multi_sku_amount_dup</code></td>
+        <td><span class="pill info">info</span></td>
+        <td>note</td>
+        <td>orders=22, rows=46, gmv_if_summed_by_row=21384.3, gmv_by_order=10157.8, overstatement=11226.4</td>
+      </tr>
+      <tr>
+        <td>隐私列<br><code>privacy.pii_column</code></td>
+        <td><span class="pill block">block</span></td>
+        <td>drop</td>
+        <td>columns=8</td>
+      </tr>
+      <tr>
+        <td>售后右截断<br><code>trap.aftersales_right_censor</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>estimated=true, horizon_days=15</td>
+      </tr>
+      <tr>
+        <td>可比性<br><code>trap.comparability</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>window_days, promo_days, holiday_days</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch02">
+  <h2>02 总量与效率</h2>
+  <table>
+    <thead><tr><th>指标</th><th class="num">P1</th><th class="num">P2</th><th class="num">变化</th></tr></thead>
+    <tbody>
+      <tr><td>GMV（订单金额）</td><td class="num">126,587.60 元</td><td class="num">212,021.86 元</td><td class="num up">+67.5% ▲</td></tr>
+      <tr><td>日均 GMV</td><td class="num">4,219.59 元</td><td class="num">6,839.41 元</td><td class="num up">+62.1% ▲</td></tr>
+      <tr><td>订单数</td><td class="num">583</td><td class="num">1,045</td><td class="num up">+79.2% ▲</td></tr>
+      <tr><td>日均订单数</td><td class="num">19</td><td class="num">34</td><td class="num flat">—</td></tr>
+      <tr><td>销量（件）</td><td class="num">783</td><td class="num">1,404</td><td class="num up">+79.3% ▲</td></tr>
+      <tr><td>客单价 AOV</td><td class="num">217.13 元</td><td class="num">202.89 元</td><td class="num down">-6.6% ▼</td></tr>
+      <tr><td>件单价 ASP</td><td class="num">161.67 元</td><td class="num">151.01 元</td><td class="num down">-6.6% ▼</td></tr>
+      <tr><td>商家应收</td><td class="num">119,624.80 元</td><td class="num">200,359.90 元</td><td class="num flat">—</td></tr>
+      <tr><td>有效订单</td><td class="num">553</td><td class="num">998</td><td class="num flat">—</td></tr>
+      <tr><td>有效 GMV</td><td class="num">120,585.23 元</td><td class="num">202,664.77 元</td><td class="num flat">—</td></tr>
+      <tr><td>取消率</td><td class="num">5.1%</td><td class="num">4.5%</td><td class="num flat">—</td></tr>
+      <tr><td>让价率</td><td class="num">7.4%</td><td class="num">14.7%</td><td class="num flat">—</td></tr>
+      <tr><td>买家数</td><td class="num">492</td><td class="num">722</td><td class="num flat">—</td></tr>
+      <tr><td>复购率</td><td class="num">15.9%</td><td class="num">31.4%</td><td class="num flat">—</td></tr>
+      <tr><td>人均消费 ARPO</td><td class="num">257.29 元</td><td class="num">293.66 元</td><td class="num flat">—</td></tr>
+    </tbody>
+  </table>
+  <p class="note">GMV 主口径为订单金额（订单级去重后求和），不使用实付金额；取消率 = 1 − 有效订单 / 全部订单（含已取消）。</p>
+</section>
+
+<section class="card" id="ch03">
+  <h2>03 时间节奏</h2>
+  <figure class="fig"><img src="charts/01_daily_gmv.png" alt="日 GMV"><figcaption>图 1 日 GMV——最高一天 2026-11-07，13,539.70 元。</figcaption></figure>
+  <figure class="fig"><img src="charts/02_daily_orders.png" alt="日订单量"><figcaption>图 2 日订单量——按日订单数。</figcaption></figure>
+  <figure class="fig"><img src="charts/03_daily_aov.png" alt="日客单价"><figcaption>图 3 日客单价——按日 AOV。</figcaption></figure>
+  <figure class="fig"><img src="charts/04_cumulative_gmv.png" alt="累计 GMV"><figcaption>图 4 累计 GMV——期末累计 212,021.86 元。</figcaption></figure>
+  <figure class="fig"><img src="charts/05_segment_gmv.png" alt="分段日均 GMV"><figcaption>图 5 分段日均 GMV——分段来自 P2；P1 窗口内没有促销日，只有日常，故留空。分段天数不等，比较日均。</figcaption></figure>
+  <figure class="fig"><img src="charts/06_hourly_gmv.png" alt="时段结构"><figcaption>图 6 时段结构——各小时 GMV 占比。</figcaption></figure>
+  <figure class="fig"><img src="charts/07_weekday_gmv.png" alt="周内结构"><figcaption>图 7 周内结构——按星期的 GMV。</figcaption></figure>
+  <h3>分段</h3>
+  <table>
+    <thead><tr><th>分段</th><th>区间</th><th class="num">天数</th><th class="num">GMV</th><th class="num">日均 GMV</th><th class="num">订单</th><th class="num">客单价</th></tr></thead>
+    <tbody>
+      <tr><td>预热期</td><td>2026-10-24 至 2026-10-31</td><td class="num">8</td><td class="num">50,900.80 元</td><td class="num">6,362.60 元</td><td class="num">262</td><td class="num">194.28 元</td></tr>
+      <tr><td>大促期</td><td>2026-11-01 至 2026-11-10</td><td class="num">10</td><td class="num">88,813.15 元</td><td class="num">8,881.32 元</td><td class="num">442</td><td class="num">200.93 元</td></tr>
+      <tr><td>峰值日</td><td>2026-11-11 至 2026-11-11</td><td class="num">1</td><td class="num">12,446.65 元</td><td class="num">12,446.65 元</td><td class="num">67</td><td class="num">185.77 元</td></tr>
+      <tr><td>返场期</td><td>2026-11-12 至 2026-11-13</td><td class="num">2</td><td class="num">10,216.15 元</td><td class="num">5,108.07 元</td><td class="num">57</td><td class="num">179.23 元</td></tr>
+      <tr><td>日常</td><td>2026-11-14 至 2026-11-23</td><td class="num">10</td><td class="num">49,645.11 元</td><td class="num">4,964.51 元</td><td class="num">217</td><td class="num">228.78 元</td></tr>
+    </tbody>
+  </table>
+  <p class="note">P2 日 GMV 变异系数 0.355，峰值日 2026-11-07（13,539.70 元）。</p>
+</section>
+
+<section class="card" id="ch04">
+  <h2>04 商品结构</h2>
+  <table>
+    <thead><tr><th>指标</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+    <tbody>
+      <tr><td>SKU 数</td><td class="num">9</td><td class="num">9</td></tr>
+      <tr><td>机型数</td><td class="num">3</td><td class="num">3</td></tr>
+      <tr><td>TOP 1% SKU GMV 占比</td><td class="num">18.9%</td><td class="num">22.8%</td></tr>
+      <tr><td>TOP 10% SKU GMV 占比</td><td class="num">18.9%</td><td class="num">22.8%</td></tr>
+      <tr><td>TOP 10 SKU GMV 合计</td><td class="num">126,587.60 元</td><td class="num">212,021.86 元</td></tr>
+      <tr><td>新增 SKU GMV 占比</td><td class="num">—</td><td class="num">6.8%</td></tr>
+      <tr><td>流失 SKU GMV 占比</td><td class="num">—</td><td class="num">8.8%</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig"><img src="charts/08_variant_share.png" alt="适配机型占比"><figcaption>图 8 适配机型占比——A2 Pro 占 53.1%。</figcaption></figure>
+  <figure class="fig"><img src="charts/09_brand_share.png" alt="品牌占比"><figcaption>图 9 品牌占比——按品牌拆分 GMV。</figcaption></figure>
+  <figure class="fig"><img src="charts/10_sku_pareto.png" alt="SKU 集中度"><figcaption>图 10 SKU 集中度——按 GMV 排序的累计占比曲线。</figcaption></figure>
+
+  <div class="two-col">
+    <div>
+      <h3>适配机型</h3>
+      <table>
+        <thead><tr><th>机型</th><th class="num">GMV</th><th class="num">占比</th><th class="num">上期占比</th></tr></thead>
+        <tbody>
+          <tr><td>A2 Pro</td><td class="num">112,637.67 元</td><td class="num">53.1%</td><td class="num">36.2%</td></tr>
+          <tr><td>X9</td><td class="num">71,098.05 元</td><td class="num">33.5%</td><td class="num">45.5%</td></tr>
+          <tr><td>A1</td><td class="num">28,286.14 元</td><td class="num">13.3%</td><td class="num">18.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>品牌</h3>
+      <table>
+        <thead><tr><th>品牌</th><th class="num">GMV</th><th class="num">占比</th><th class="num">上期占比</th></tr></thead>
+        <tbody>
+          <tr><td>Lumen</td><td class="num">187,613.62 元</td><td class="num">88.5%</td><td class="num">81.7%</td></tr>
+          <tr><td>Halcyon</td><td class="num">24,408.24 元</td><td class="num">11.5%</td><td class="num">18.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>SKU 明细</h3>
+  <table>
+    <thead><tr><th>SKU</th><th>名称</th><th>机型</th><th class="num">GMV</th><th class="num">占比</th><th class="num">件数</th><th class="num">订单</th></tr></thead>
+    <tbody>
+      <tr><td><code>SKU-LM-A2P-PRO</code></td><td>Lumen 净水器滤芯 适配 A2 Pro 型 增强版</td><td>A2 Pro</td><td class="num">48,293.88 元</td><td class="num">22.8%</td><td class="num">260</td><td class="num">192</td></tr>
+      <tr><td><code>SKU-LM-A2P-STD</code></td><td>Lumen 净水器滤芯 适配 A2 Pro 型 标准版</td><td>A2 Pro</td><td class="num">41,691.39 元</td><td class="num">19.7%</td><td class="num">309</td><td class="num">227</td></tr>
+      <tr><td><code>SKU-LM-X9-STD</code></td><td>Lumen 净水器滤芯 适配 X9 型 标准版</td><td>X9</td><td class="num">34,706.01 元</td><td class="num">16.4%</td><td class="num">141</td><td class="num">109</td></tr>
+      <tr><td><code>SKU-LM-X9-PRO</code></td><td>Lumen 净水器滤芯 适配 X9 型 增强版</td><td>X9</td><td class="num">26,007.49 元</td><td class="num">12.3%</td><td class="num">87</td><td class="num">67</td></tr>
+      <tr><td><code>SKU-LM-A1-STD</code></td><td>Lumen 净水器滤芯 适配 A1 型 标准版</td><td>A1</td><td class="num">22,599.72 元</td><td class="num">10.7%</td><td class="num">268</td><td class="num">206</td></tr>
+      <tr><td><code>SKU-LM-A2P-MINI</code></td><td>Lumen 净水器滤芯 适配 A2 Pro 型 迷你版</td><td>A2 Pro</td><td class="num">14,315.13 元</td><td class="num">6.8%</td><td class="num">128</td><td class="num">99</td></tr>
+      <tr><td><code>SKU-HL-X9-GEN</code></td><td>Halcyon 净水器滤芯 适配 X9 型 通用版</td><td>X9</td><td class="num">10,384.55 元</td><td class="num">4.9%</td><td class="num">50</td><td class="num">38</td></tr>
+      <tr><td><code>SKU-HL-A2P-GEN</code></td><td>Halcyon 净水器滤芯 适配 A2 Pro 型 通用版</td><td>A2 Pro</td><td class="num">8,337.27 元</td><td class="num">3.9%</td><td class="num">75</td><td class="num">60</td></tr>
+      <tr><td><code>SKU-HL-A1-GEN</code></td><td>Halcyon 净水器滤芯 适配 A1 型 通用版</td><td>A1</td><td class="num">5,686.42 元</td><td class="num">2.7%</td><td class="num">86</td><td class="num">60</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch05">
+  <h2>05 价格结构</h2>
+  <figure class="fig"><img src="charts/11_price_band_share.png" alt="价格带占比"><figcaption>图 11 价格带占比——200–250 元占 27.5%。</figcaption></figure>
+  <figure class="fig"><img src="charts/12_order_value_hist.png" alt="订单金额分布"><figcaption>图 12 订单金额分布——按订单金额分箱的订单占比。</figcaption></figure>
+  <table>
+    <thead><tr><th>价格带</th><th class="num">P1 占比</th><th class="num">P2 占比</th><th class="num">P2 GMV</th><th class="num">P2 客单价</th></tr></thead>
+    <tbody>
+      <tr><td>200–250 元</td><td class="num">19.3%</td><td class="num">27.5%</td><td class="num">58,306.13 元</td><td class="num">256.86 元</td></tr>
+      <tr><td>150–200 元</td><td class="num">17.2%</td><td class="num">19.8%</td><td class="num">41,910.41 元</td><td class="num">183.82 元</td></tr>
+      <tr><td>250–300 元</td><td class="num">27.6%</td><td class="num">16.5%</td><td class="num">34,967.76 元</td><td class="num">317.89 元</td></tr>
+      <tr><td>100 元以下</td><td class="num">18.3%</td><td class="num">13.3%</td><td class="num">28,185.02 元</td><td class="num">106.36 元</td></tr>
+      <tr><td>300 元以上</td><td class="num">10.5%</td><td class="num">12.1%</td><td class="num">25,745.74 元</td><td class="num">390.09 元</td></tr>
+      <tr><td>100–150 元</td><td class="num">7.0%</td><td class="num">10.8%</td><td class="num">22,906.80 元</td><td class="num">143.17 元</td></tr>
+    </tbody>
+  </table>
+  <p class="note">价格带按京东价分箱（下限含、上限不含）；让价率 = 1 − Σ行 GMV / Σ（京东价 × 件数），P2 为 14.7%。</p>
+</section>
+
+<section class="card" id="ch06">
+  <h2>06 用户</h2>
+  <table>
+    <thead><tr><th>指标</th><th class="num">P2</th></tr></thead>
+    <tbody>
+      <tr><td>跨期回访率</td><td class="num">51.2%</td></tr>
+      <tr><td>上期买家</td><td class="num">492</td></tr>
+      <tr><td>本期买家</td><td class="num">722</td></tr>
+      <tr><td>回访买家</td><td class="num">252</td></tr>
+      <tr><td>新买家</td><td class="num">470</td></tr>
+      <tr><td>新买家占比</td><td class="num">65.1%</td></tr>
+      <tr><td>回访买家 GMV</td><td class="num">67,779.11 元</td></tr>
+      <tr><td>回访买家 GMV 占比</td><td class="num">32.0%</td></tr>
+      <tr><td>回访买家客单价</td><td class="num">268.96 元</td></tr>
+      <tr><td>新买家客单价</td><td class="num">306.90 元</td></tr>
+      <tr><td>客单价差</td><td class="num">-37.93 元</td></tr>
+    </tbody>
+  </table>
+  <p class="note">跨期回访率的分母是上期买家数；买家按账号哈希去重，报告中不出现账号原文。</p>
+</section>
+
+<section class="card" id="ch07">
+  <h2>07 售后</h2>
+  <div class="banner warn">售后窗口在销售窗口结束前截止，以下各率均为<strong>估算值</strong>，会低估。</div>
+  <table>
+    <thead><tr><th>指标</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+    <tbody>
+      <tr><td>售后订单数</td><td class="num">67</td><td class="num">81</td></tr>
+      <tr><td>售后率</td><td class="num">11.5%</td><td class="num">7.8%</td></tr>
+      <tr><td>实物退货件数</td><td class="num">43</td><td class="num">61</td></tr>
+      <tr><td>实物退货率</td><td class="num">5.5%</td><td class="num">4.3%</td></tr>
+      <tr><td>退款金额</td><td class="num">4,674.52 元</td><td class="num">5,832.14 元</td></tr>
+      <tr><td>退款金额率</td><td class="num">3.9%</td><td class="num">2.9%</td></tr>
+      <tr><td>单均退款</td><td class="num">69.77 元</td><td class="num">72.00 元</td></tr>
+      <tr><td>售后取消率</td><td class="num">13.4%</td><td class="num">6.2%</td></tr>
+      <tr><td>自动审核率</td><td class="num">20.9%</td><td class="num">28.4%</td></tr>
+      <tr><td>滞后中位数</td><td class="num">2.3 天</td><td class="num">1.4 天</td></tr>
+      <tr><td>3 日内占比</td><td class="num">58.2%</td><td class="num">79.0%</td></tr>
+      <tr><td>闪退占比</td><td class="num">25.4%</td><td class="num">21.0%</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig"><img src="charts/13_aft_lag.png" alt="售后滞后分布"><figcaption>图 13 售后滞后分布——最常见区间 1-2 天，占 35.8%。</figcaption></figure>
+  <figure class="fig"><img src="charts/14_aft_reason.png" alt="售后原因"><figcaption>图 14 售后原因——最常见原因占 34.6%。</figcaption></figure>
+  <figure class="fig"><img src="charts/15_aft_variant_rate.png" alt="分机型售后率"><figcaption>图 15 分机型售后率——售后单数 ÷ 该机型订单数。</figcaption></figure>
+
+  <div class="two-col">
+    <div>
+      <h3>申请滞后</h3>
+      <table>
+        <thead><tr><th>区间（天）</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+        <tbody>
+          <tr><td>&lt;1</td><td class="num">23.9%</td><td class="num">29.6%</td></tr>
+          <tr><td>1-2</td><td class="num">20.9%</td><td class="num">35.8%</td></tr>
+          <tr><td>2-3</td><td class="num">13.4%</td><td class="num">13.6%</td></tr>
+          <tr><td>3-5</td><td class="num">17.9%</td><td class="num">12.3%</td></tr>
+          <tr><td>5-7</td><td class="num">11.9%</td><td class="num">3.7%</td></tr>
+          <tr><td>7-15</td><td class="num">9.0%</td><td class="num">3.7%</td></tr>
+          <tr><td>15-30</td><td class="num">3.0%</td><td class="num">1.2%</td></tr>
+          <tr><td>&gt;30</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>申请原因</h3>
+      <table>
+        <thead><tr><th>原因</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+        <tbody>
+          <tr><td>商品质量问题</td><td class="num">26.9%</td><td class="num">34.6%</td></tr>
+          <tr><td>尺寸/型号不匹配</td><td class="num">14.9%</td><td class="num">24.7%</td></tr>
+          <tr><td>7天无理由退货</td><td class="num">20.9%</td><td class="num">18.5%</td></tr>
+          <tr><td>其他</td><td class="num">4.5%</td><td class="num">4.9%</td></tr>
+          <tr><td>价格问题</td><td class="num">7.5%</td><td class="num">4.9%</td></tr>
+          <tr><td>包装破损</td><td class="num">11.9%</td><td class="num">4.9%</td></tr>
+          <tr><td>少件/漏发</td><td class="num">7.5%</td><td class="num">4.9%</td></tr>
+          <tr><td>发错货</td><td class="num">6.0%</td><td class="num">2.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>分机型售后率</h3>
+  <table>
+    <thead><tr><th>机型</th><th class="num">P1</th><th class="num">P2</th><th class="num">P2 订单</th><th class="num">P2 售后单</th></tr></thead>
+    <tbody>
+      <tr><td>X9</td><td class="num">12.2%</td><td class="num">8.9%</td><td class="num">214</td><td class="num">19</td></tr>
+      <tr><td>A2 Pro</td><td class="num">14.9%</td><td class="num">8.0%</td><td class="num">577</td><td class="num">46</td></tr>
+      <tr><td>A1</td><td class="num">6.9%</td><td class="num">6.0%</td><td class="num">266</td><td class="num">16</td></tr>
+    </tbody>
+  </table>
+  <p class="note">每条比率的分母：售后率 = 售后订单 / 订单；实物退货率 = 实物退货件数 / 销量；退款金额率 = 退款金额 / 商家应收。</p>
+</section>
+
+<section class="card judge" data-judge="ch08" id="ch08">
+  <h2>08 交叉洞察</h2>
+  <div class="slot" data-slot="ch08.why_growth"></div>
+  <p class="placeholder">本节结论需增强模式生成（点击“生成完整报告”）。</p>
+</section>
+
+<section class="card" id="ch09">
+  <h2>09 风险清单</h2>
+  <p class="note">等级与影响量来自数据体检；后果一列只有可计算的部分。</p>
+  <table>
+    <thead><tr><th>等级</th><th>风险</th><th>处理</th><th>依据 / 影响</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>加密文件</td>
+        <td>note</td>
+        <td>password_persisted=false</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>表头偏移</td>
+        <td>note</td>
+        <td>files=2</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>跨文件重叠日</td>
+        <td>drop</td>
+        <td>overlap_days=1, rows_dropped=35, rows_remaining=1856, row_share=0.0185, orders_after=1832</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>数字带文字</td>
+        <td>note</td>
+        <td>cells=19, cells_repaired=19</td>
+      </tr>
+      <tr>
+        <td><span class="pill info">info</span></td>
+        <td>删除前缀行</td>
+        <td>drop</td>
+        <td>rows=206, row_share=0.111, zero_amount_rows=105, zero_amount_share=0.5097, orders_remaining=1628</td>
+      </tr>
+      <tr>
+        <td><span class="pill info">info</span></td>
+        <td>多 SKU 同额</td>
+        <td>note</td>
+        <td>orders=22, rows=46, gmv_if_summed_by_row=21384.3, gmv_by_order=10157.8, overstatement=11226.4</td>
+      </tr>
+      <tr>
+        <td><span class="pill block">block</span></td>
+        <td>隐私列</td>
+        <td>drop</td>
+        <td>columns=8</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>售后右截断</td>
+        <td>note</td>
+        <td>estimated=true, horizon_days=15</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>可比性</td>
+        <td>note</td>
+        <td>window_days, promo_days, holiday_days</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card judge" data-judge="ch10" id="ch10">
+  <h2>10 行动建议</h2>
+  <div class="slot" data-slot="ch10.actions"></div>
+  <p class="placeholder">本节建议需增强模式生成（点击“生成完整报告”）。</p>
+</section>
+
+<section class="card" id="appendix">
+  <h2>附录</h2>
+
+  <h3>恒等式</h3>
+  <table>
+    <thead><tr><th>不变量</th><th>结果</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>inv.1.daily_gmv.P1</code></td><td>通过</td><td>sum(daily.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.2.segment_gmv.P1</code></td><td>通过</td><td>sum(segment.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.3.price_band_gmv.P1</code></td><td>通过</td><td>sum(price_band.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.4.variant_gmv.P1</code></td><td>通过</td><td>sum(variant.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.6.valid_orders.P1</code></td><td>通过</td><td>valid_orders=553 &lt;= orders=583</td></tr>
+      <tr><td><code>inv.1.daily_gmv.P2</code></td><td>通过</td><td>sum(daily.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.2.segment_gmv.P2</code></td><td>通过</td><td>sum(segment.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.3.price_band_gmv.P2</code></td><td>通过</td><td>sum(price_band.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.4.variant_gmv.P2</code></td><td>通过</td><td>sum(variant.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.6.valid_orders.P2</code></td><td>通过</td><td>valid_orders=998 &lt;= orders=1045</td></tr>
+      <tr><td><code>inv.5.line_allocation</code></td><td>通过</td><td>1628 order(s) reconcile exactly</td></tr>
+      <tr><td><code>inv.7.no_nan</code></td><td>通过</td><td>no NaN or Infinity in facts</td></tr>
+    </tbody>
+  </table>
+
+  <h3>空值与原因</h3>
+  <table>
+    <thead><tr><th>字段</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td><code>metrics.P1.structure.new_sku_gmv_share</code></td><td>no earlier period to compare with</td></tr>
+      <tr><td><code>metrics.P1.structure.churned_sku_share</code></td><td>no earlier period to compare with</td></tr>
+    </tbody>
+  </table>
+
+  <h3>系统做了什么</h3>
+  <ul>
+    <li>按槽位读取 5 个文件，表头自动定位，加密文件在内存中解密（密码不落盘）。</li>
+    <li>丢弃隐私列：无。</li>
+    <li>跨文件重叠日按“保留日期靠后文件”处理，其余行剔除；删除前缀行不计 GMV；行金额按京东价权重分摊到分。</li>
+    <li>产出后对 bundle 做过一次隐私扫描：结果见 <code>qa_flags.md</code>。</li>
+  </ul>
+  <p class="note">facts_hash <code>0f693db7b17165516b81f5ccd28a87cfdf4c52c7b99c5b04bfad6e577ee36be6</code> · bundle_hash <code>ecc2f5c958b3efe917351b297bed163d9d59de9cf8552a9f8f11f59c43a7adb5</code></p>
+</section>
+
+<footer>
+  P1 = 2026-09-24 至 2026-10-23 · P2 = 2026-10-24 至 2026-11-23 · 生成时间 — · 数据体检尚未由使用者确认
+</footer>
+</div>
+</body>
+</html>

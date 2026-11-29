@@ -17,8 +17,9 @@ wrong and the report would be quietly inconsistent.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -180,9 +181,8 @@ def scan_bad_floats(node: Any, path: str = "") -> list[str]:
     elif isinstance(node, (list, tuple)):
         for index, value in enumerate(node):
             found.extend(scan_bad_floats(value, f"{path}[{index}]"))
-    elif isinstance(node, float):
-        if math.isnan(node) or math.isinf(node):
-            found.append(path or "<root>")
+    elif isinstance(node, float) and (math.isnan(node) or math.isinf(node)):
+        found.append(path or "<root>")
     return found
 
 
@@ -190,4 +190,4 @@ def failed(invariants: Sequence[Invariant]) -> list[Invariant]:
     return [item for item in invariants if not item.ok]
 
 
-__all__ = ["Invariant", "TOLERANCE", "failed", "scan_bad_floats", "verify"]
+__all__ = ["TOLERANCE", "Invariant", "failed", "scan_bad_floats", "verify"]

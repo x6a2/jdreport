@@ -12,7 +12,8 @@ know the export stopped ten days early.
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -51,7 +52,7 @@ def _lag_bins(edges: Sequence[int]) -> list[tuple[float, float, str]]:
         previous = stop
     bins: list[tuple[float, float, str]] = []
     previous = 0.0
-    for stop, label in zip(stops, labels):
+    for stop, label in zip(stops, labels, strict=True):
         bins.append((previous, stop, label))
         previous = stop
     return bins

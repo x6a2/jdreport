@@ -26,12 +26,11 @@ from pathlib import Path
 from typing import Any
 
 from ..checks.engine import summarize
-from ..checks.rules import RULES
 from ..ingest.crypto import DecryptionError, PasswordRequired
 from ..ingest.reader import RawTable, TableFormatError, read_table
 from ..ingest.sniff import sniff_path
-from ..mapping.extract import coverage_report, extract_slot, stack
 from ..mapping.profile import Profile
+from ..periods import parse_periods
 from ..pipeline import (
     AnalysisRequest,
     Cancelled,
@@ -39,7 +38,6 @@ from ..pipeline import (
     analyze,
     periods_from_filenames,
 )
-from ..periods import parse_periods
 
 STEPS = ("files", "mapping", "checks", "run", "result")
 
@@ -130,7 +128,7 @@ class Session:
                         encrypted=sniffed.encrypted,
                         detail=sniffed.detail,
                     )
-                except Exception as exc:  # noqa: BLE001 - shown to the user
+                except Exception as exc:
                     info.update(error=str(exc))
                 rows.append(info)
             slots[slot] = rows
@@ -197,7 +195,7 @@ class Session:
             keep = self.status
             try:
                 data["mapping"] = self.mapping()
-            except Exception:  # noqa: BLE001 - a locked file is not an error here
+            except Exception:
                 data["mapping"] = None
             if keep in ("checked", "running", "done", "error"):
                 self.status = keep
@@ -221,7 +219,7 @@ class Session:
             # both mean the same thing to the person typing: that password did not open it
             self.password = previous
             raise UiError("密码不正确，再试一次") from exc
-        except (TableFormatError, PipelineError, DecryptionError) as exc:
+        except (TableFormatError, PipelineError) as exc:
             self.password = previous
             raise UiError(f"读不了这个文件：{exc}") from exc
         self.password_attempts = 0
@@ -338,6 +336,7 @@ class Session:
     def save_profile(self) -> Path:
         """Write the mapping to ``profiles/p_<hash8>.yaml`` (name has no store)."""
         import hashlib
+
         import yaml
 
         payload = {
@@ -420,7 +419,7 @@ class Session:
                 self.error = "已取消"
                 self.status = "error"
             return
-        except Exception as exc:  # noqa: BLE001 - shown on screen
+        except Exception as exc:
             self.error = str(exc)
             self.status = "error"
             return

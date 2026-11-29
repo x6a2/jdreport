@@ -15,8 +15,6 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from conftest import load_profile
-
 from jdreport.checks.engine import CheckContext
 from jdreport.checks.rules import privacy
 from jdreport.checks.rules.aftersales import duplicate_services, orphan_services

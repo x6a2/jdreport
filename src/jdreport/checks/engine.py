@@ -17,8 +17,9 @@ lists them and the mutation tests switch exactly one off
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Literal, Protocol, Sequence
+from typing import Any, Literal, Protocol
 
 import pandas as pd
 
@@ -132,11 +133,11 @@ def blocking(results: Sequence[CheckResult]) -> list[CheckResult]:
 
 
 __all__ = [
+    "LEVEL_ORDER",
     "Action",
     "CheckContext",
     "CheckResult",
     "FunctionRule",
-    "LEVEL_ORDER",
     "Level",
     "Rule",
     "blocking",

@@ -12,8 +12,9 @@ from __future__ import annotations
 import io
 import re
 import zipfile
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -73,7 +74,7 @@ def build_workbook(facts: Mapping[str, Any], manifest: Mapping[str, Any]) -> byt
 
     periods = list(facts.get("periods") or [])
     ids = [str(period["id"]) for period in periods]
-    prev, cur = (ids[0], ids[-1]) if ids else ("", "")
+    _prev, _cur = (ids[0], ids[-1]) if ids else ("", "")
 
     overview_rows = [
         ["schema_version", facts.get("schema_version")],
@@ -96,13 +97,13 @@ def build_workbook(facts: Mapping[str, Any], manifest: Mapping[str, Any]) -> byt
     rows = []
     for field in sales_fields:
         rows.append([field] + [sales[ident].get(field) for ident in ids])
-    _sheet_rows(sheet_factory(workbook, "Sales"), ["metric"] + ids, rows)
+    _sheet_rows(sheet_factory(workbook, "Sales"), ["metric", *ids], rows)
 
     structure_fields = sorted(
         {key for values in structure.values() for key in values if not isinstance(values.get(key), (list, dict))}
     )
     rows = [[field] + [structure[ident].get(field) for ident in ids] for field in structure_fields]
-    _sheet_rows(sheet_factory(workbook, "Structure"), ["metric"] + ids, rows)
+    _sheet_rows(sheet_factory(workbook, "Structure"), ["metric", *ids], rows)
 
     daily_fields = ["date", "gmv", "orders", "aov", "units", "promo"]
     for ident in ids:
@@ -179,7 +180,7 @@ def build_workbook(facts: Mapping[str, Any], manifest: Mapping[str, Any]) -> byt
         }
     )
     rows = [[field] + [((facts.get("aftersales") or {}).get(ident) or {}).get(field) for ident in ids] for field in aftersales_fields]
-    _sheet_rows(sheet_factory(workbook, "AfterSales"), ["metric"] + ids, rows)
+    _sheet_rows(sheet_factory(workbook, "AfterSales"), ["metric", *ids], rows)
 
     lag_rows = []
     for ident in ids:

@@ -20,8 +20,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..engine import CheckContext, CheckResult
 from ...periods import weekday_counts
+from ..engine import CheckContext, CheckResult
 
 
 def _weekday_share(counts: dict[int, int], total: int) -> dict[int, float]:

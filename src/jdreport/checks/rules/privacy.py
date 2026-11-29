@@ -17,12 +17,13 @@ Two gates, and they work differently on purpose.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
-from ..engine import CheckContext, CheckResult
 from ...mapping.profile import normalize_header
+from ..engine import CheckContext, CheckResult
 
 MAX_SCAN_CELLS = 200_000
 
@@ -169,8 +170,8 @@ RULES = [pii_columns]
 
 
 __all__ = [
-    "ColumnHit",
     "RULES",
+    "ColumnHit",
     "compile_patterns",
     "drop_columns",
     "pii_columns",

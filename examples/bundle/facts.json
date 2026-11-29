@@ -1,0 +1,2532 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "tool": "jdreport",
+    "tool_version": "0.1.0",
+    "profile_id": "jd_default@1",
+    "locale": "zh-CN",
+    "dimension_order": [
+      "variant",
+      "brand",
+      "price_band"
+    ],
+    "row_counts": {
+      "sales": 1856,
+      "orders": 1832,
+      "aftersales": 148
+    }
+  },
+  "periods": [
+    {
+      "id": "P1",
+      "label": "P1",
+      "start": "2026-09-24",
+      "end": "2026-10-23",
+      "days": 30,
+      "promo_days": 0,
+      "holiday_days": 7
+    },
+    {
+      "id": "P2",
+      "label": "P2",
+      "start": "2026-10-24",
+      "end": "2026-11-23",
+      "days": 31,
+      "promo_days": 21,
+      "holiday_days": 0
+    }
+  ],
+  "deltas": {
+    "gmv": {
+      "value": 85434.26,
+      "pct": 0.674902
+    },
+    "gmv_daily": {
+      "value": 2619.82,
+      "pct": 0.620871
+    },
+    "orders": {
+      "value": 462,
+      "pct": 0.792453
+    },
+    "aov": {
+      "value": -14.24,
+      "pct": -0.065583
+    },
+    "units": {
+      "value": 621,
+      "pct": 0.793103
+    },
+    "asp": {
+      "value": -10.66,
+      "pct": -0.065937
+    },
+    "as_rate": {
+      "value": -0.0374,
+      "pct": -0.325531
+    },
+    "decomposition": {
+      "gmv_pct": 0.674902,
+      "volume_pct": 0.792453,
+      "price_pct": -0.065583,
+      "interaction_pct": -0.051971,
+      "method": "gmv = orders x aov"
+    }
+  },
+  "metrics": {
+    "P1": {
+      "sales": {
+        "gmv": 126587.6,
+        "gmv_daily": 4219.59,
+        "gmv_denominator_days": 30,
+        "orders": 583,
+        "orders_daily": 19.4333,
+        "units": 783,
+        "aov": 217.13,
+        "aov_denominator": "orders",
+        "asp": 161.67,
+        "asp_denominator": "units",
+        "recv": 119624.8,
+        "valid_orders": 553,
+        "valid_gmv": 120585.23,
+        "cancel_rate": 0.051458,
+        "cancel_rate_denominator": "orders (including cancelled)",
+        "valid_order_rate": 0.948542,
+        "discount_rate": 0.074226,
+        "discount_rate_denominator": "sum of list price x qty",
+        "buyers": 492,
+        "repeat_rate": 0.158537,
+        "repeat_rate_denominator": "buyers with at least one order",
+        "arpo": 257.29,
+        "arpo_denominator": "buyers",
+        "promo_days": 0
+      },
+      "structure": {
+        "sku_count": 9,
+        "variant_count": 3,
+        "top1pct_gmv": 0.188508,
+        "top10pct_gmv": 0.188508,
+        "top10_sku_gmv": 126587.6,
+        "top1pct_sku_count": 1,
+        "sku_gmv_concentration": "share of GMV earned by the top 1% of SKUs",
+        "new_skus": [],
+        "new_sku_gmv_share": null,
+        "churned_skus": [],
+        "churned_sku_share": null
+      }
+    },
+    "P2": {
+      "sales": {
+        "gmv": 212021.86,
+        "gmv_daily": 6839.41,
+        "gmv_denominator_days": 31,
+        "orders": 1045,
+        "orders_daily": 33.7097,
+        "units": 1404,
+        "aov": 202.89,
+        "aov_denominator": "orders",
+        "asp": 151.01,
+        "asp_denominator": "units",
+        "recv": 200359.9,
+        "valid_orders": 998,
+        "valid_gmv": 202664.77,
+        "cancel_rate": 0.044976,
+        "cancel_rate_denominator": "orders (including cancelled)",
+        "valid_order_rate": 0.955024,
+        "discount_rate": 0.146831,
+        "discount_rate_denominator": "sum of list price x qty",
+        "buyers": 722,
+        "repeat_rate": 0.314404,
+        "repeat_rate_denominator": "buyers with at least one order",
+        "arpo": 293.66,
+        "arpo_denominator": "buyers",
+        "promo_days": 21
+      },
+      "structure": {
+        "sku_count": 9,
+        "variant_count": 3,
+        "top1pct_gmv": 0.227778,
+        "top10pct_gmv": 0.227778,
+        "top10_sku_gmv": 212021.86,
+        "top1pct_sku_count": 1,
+        "sku_gmv_concentration": "share of GMV earned by the top 1% of SKUs",
+        "new_skus": [
+          "SKU-LM-A2P-MINI"
+        ],
+        "new_sku_gmv": 14315.13,
+        "new_sku_gmv_share": 0.067517,
+        "new_sku_reference": "P1",
+        "churned_skus": [
+          "SKU-LM-X9-CLASSIC"
+        ],
+        "churned_sku_gmv": 11131.82,
+        "churned_sku_share": 0.087938,
+        "churned_sku_reference": "P1"
+      }
+    }
+  },
+  "dimensions": {
+    "P1": {
+      "variant": [
+        {
+          "key": "X9",
+          "label": "X9",
+          "gmv": 57552.32,
+          "gmv_share": 0.454644,
+          "units": 218,
+          "skus": 4,
+          "orders": 164,
+          "aov": 350.93
+        },
+        {
+          "key": "A2 Pro",
+          "label": "A2 Pro",
+          "gmv": 45874.89,
+          "gmv_share": 0.362396,
+          "units": 298,
+          "skus": 3,
+          "orders": 222,
+          "aov": 206.64
+        },
+        {
+          "key": "A1",
+          "label": "A1",
+          "gmv": 23160.39,
+          "gmv_share": 0.182959,
+          "units": 267,
+          "skus": 2,
+          "orders": 203,
+          "aov": 114.09
+        }
+      ],
+      "brand": [
+        {
+          "key": "Lumen",
+          "label": "Lumen",
+          "gmv": 103428.82,
+          "gmv_share": 0.817053,
+          "units": 597,
+          "skus": 6,
+          "orders": 449,
+          "aov": 230.35
+        },
+        {
+          "key": "Halcyon",
+          "label": "Halcyon",
+          "gmv": 23158.78,
+          "gmv_share": 0.182947,
+          "units": 186,
+          "skus": 3,
+          "orders": 138,
+          "aov": 167.82
+        }
+      ],
+      "price_band": [
+        {
+          "key": "b250_300",
+          "label": "250–300 元",
+          "gmv": 34994.55,
+          "gmv_share": 0.276445,
+          "units": 134,
+          "skus": 2,
+          "orders": 101,
+          "aov": 346.48
+        },
+        {
+          "key": "b200_250",
+          "label": "200–250 元",
+          "gmv": 24452.08,
+          "gmv_share": 0.193163,
+          "units": 117,
+          "skus": 2,
+          "orders": 90,
+          "aov": 271.69
+        },
+        {
+          "key": "lt100",
+          "label": "100 元以下",
+          "gmv": 23160.39,
+          "gmv_share": 0.182959,
+          "units": 267,
+          "skus": 2,
+          "orders": 203,
+          "aov": 114.09
+        },
+        {
+          "key": "b150_200",
+          "label": "150–200 元",
+          "gmv": 21789.36,
+          "gmv_share": 0.172129,
+          "units": 149,
+          "skus": 1,
+          "orders": 112,
+          "aov": 194.55
+        },
+        {
+          "key": "ge300",
+          "label": "300 元以上",
+          "gmv": 13310.86,
+          "gmv_share": 0.105151,
+          "units": 42,
+          "skus": 1,
+          "orders": 31,
+          "aov": 429.38
+        },
+        {
+          "key": "b100_150",
+          "label": "100–150 元",
+          "gmv": 8880.36,
+          "gmv_share": 0.070152,
+          "units": 74,
+          "skus": 1,
+          "orders": 53,
+          "aov": 167.55
+        }
+      ],
+      "sku": [
+        {
+          "key": "SKU-LM-X9-STD",
+          "label": "Lumen 净水器滤芯 适配 X9 型 标准版",
+          "gmv": 23862.73,
+          "gmv_share": 0.188508,
+          "units": 88,
+          "skus": 1,
+          "orders": 68,
+          "aov": 350.92,
+          "variant": "X9",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-A2P-STD",
+          "label": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+          "gmv": 21789.36,
+          "gmv_share": 0.172129,
+          "units": 149,
+          "skus": 1,
+          "orders": 112,
+          "aov": 194.55,
+          "variant": "A2 Pro",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-A1-STD",
+          "label": "Lumen 净水器滤芯 适配 A1 型 标准版",
+          "gmv": 18128.88,
+          "gmv_share": 0.143212,
+          "units": 197,
+          "skus": 1,
+          "orders": 151,
+          "aov": 120.06,
+          "variant": "A1",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-A2P-PRO",
+          "label": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+          "gmv": 15205.17,
+          "gmv_share": 0.120116,
+          "units": 75,
+          "skus": 1,
+          "orders": 57,
+          "aov": 266.76,
+          "variant": "A2 Pro",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-X9-PRO",
+          "label": "Lumen 净水器滤芯 适配 X9 型 增强版",
+          "gmv": 13310.86,
+          "gmv_share": 0.105151,
+          "units": 42,
+          "skus": 1,
+          "orders": 31,
+          "aov": 429.38,
+          "variant": "X9",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-X9-CLASSIC",
+          "label": "Lumen 净水器滤芯 适配 X9 型 经典版",
+          "gmv": 11131.82,
+          "gmv_share": 0.087938,
+          "units": 46,
+          "skus": 1,
+          "orders": 34,
+          "aov": 327.41,
+          "variant": "X9",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-HL-X9-GEN",
+          "label": "Halcyon 净水器滤芯 适配 X9 型 通用版",
+          "gmv": 9246.91,
+          "gmv_share": 0.073048,
+          "units": 42,
+          "skus": 1,
+          "orders": 33,
+          "aov": 280.21,
+          "variant": "X9",
+          "brand": "Halcyon"
+        },
+        {
+          "key": "SKU-HL-A2P-GEN",
+          "label": "Halcyon 净水器滤芯 适配 A2 Pro 型 通用版",
+          "gmv": 8880.36,
+          "gmv_share": 0.070152,
+          "units": 74,
+          "skus": 1,
+          "orders": 53,
+          "aov": 167.55,
+          "variant": "A2 Pro",
+          "brand": "Halcyon"
+        },
+        {
+          "key": "SKU-HL-A1-GEN",
+          "label": "Halcyon 净水器滤芯 适配 A1 型 通用版",
+          "gmv": 5031.51,
+          "gmv_share": 0.039747,
+          "units": 70,
+          "skus": 1,
+          "orders": 52,
+          "aov": 96.76,
+          "variant": "A1",
+          "brand": "Halcyon"
+        }
+      ]
+    },
+    "P2": {
+      "variant": [
+        {
+          "key": "A2 Pro",
+          "label": "A2 Pro",
+          "gmv": 112637.67,
+          "gmv_share": 0.531255,
+          "units": 772,
+          "skus": 4,
+          "orders": 577,
+          "aov": 195.21
+        },
+        {
+          "key": "X9",
+          "label": "X9",
+          "gmv": 71098.05,
+          "gmv_share": 0.335334,
+          "units": 278,
+          "skus": 3,
+          "orders": 214,
+          "aov": 332.23
+        },
+        {
+          "key": "A1",
+          "label": "A1",
+          "gmv": 28286.14,
+          "gmv_share": 0.133411,
+          "units": 354,
+          "skus": 2,
+          "orders": 266,
+          "aov": 106.34
+        }
+      ],
+      "brand": [
+        {
+          "key": "Lumen",
+          "label": "Lumen",
+          "gmv": 187613.62,
+          "gmv_share": 0.884879,
+          "units": 1193,
+          "skus": 6,
+          "orders": 896,
+          "aov": 209.39
+        },
+        {
+          "key": "Halcyon",
+          "label": "Halcyon",
+          "gmv": 24408.24,
+          "gmv_share": 0.115121,
+          "units": 211,
+          "skus": 3,
+          "orders": 156,
+          "aov": 156.46
+        }
+      ],
+      "price_band": [
+        {
+          "key": "b200_250",
+          "label": "200–250 元",
+          "gmv": 58306.13,
+          "gmv_share": 0.275001,
+          "units": 308,
+          "skus": 2,
+          "orders": 227,
+          "aov": 256.86
+        },
+        {
+          "key": "b150_200",
+          "label": "150–200 元",
+          "gmv": 41910.41,
+          "gmv_share": 0.19767,
+          "units": 310,
+          "skus": 3,
+          "orders": 228,
+          "aov": 183.82
+        },
+        {
+          "key": "b250_300",
+          "label": "250–300 元",
+          "gmv": 34967.76,
+          "gmv_share": 0.164925,
+          "units": 142,
+          "skus": 2,
+          "orders": 110,
+          "aov": 317.89
+        },
+        {
+          "key": "lt100",
+          "label": "100 元以下",
+          "gmv": 28185.02,
+          "gmv_share": 0.132935,
+          "units": 353,
+          "skus": 2,
+          "orders": 265,
+          "aov": 106.36
+        },
+        {
+          "key": "ge300",
+          "label": "300 元以上",
+          "gmv": 25745.74,
+          "gmv_share": 0.12143,
+          "units": 86,
+          "skus": 1,
+          "orders": 66,
+          "aov": 390.09
+        },
+        {
+          "key": "b100_150",
+          "label": "100–150 元",
+          "gmv": 22906.8,
+          "gmv_share": 0.10804,
+          "units": 205,
+          "skus": 3,
+          "orders": 160,
+          "aov": 143.17
+        }
+      ],
+      "sku": [
+        {
+          "key": "SKU-LM-A2P-PRO",
+          "label": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+          "gmv": 48293.88,
+          "gmv_share": 0.227778,
+          "units": 260,
+          "skus": 1,
+          "orders": 192,
+          "aov": 251.53,
+          "variant": "A2 Pro",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-A2P-STD",
+          "label": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+          "gmv": 41691.39,
+          "gmv_share": 0.196637,
+          "units": 309,
+          "skus": 1,
+          "orders": 227,
+          "aov": 183.66,
+          "variant": "A2 Pro",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-X9-STD",
+          "label": "Lumen 净水器滤芯 适配 X9 型 标准版",
+          "gmv": 34706.01,
+          "gmv_share": 0.163691,
+          "units": 141,
+          "skus": 1,
+          "orders": 109,
+          "aov": 318.4,
+          "variant": "X9",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-X9-PRO",
+          "label": "Lumen 净水器滤芯 适配 X9 型 增强版",
+          "gmv": 26007.49,
+          "gmv_share": 0.122664,
+          "units": 87,
+          "skus": 1,
+          "orders": 67,
+          "aov": 388.17,
+          "variant": "X9",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-A1-STD",
+          "label": "Lumen 净水器滤芯 适配 A1 型 标准版",
+          "gmv": 22599.72,
+          "gmv_share": 0.106591,
+          "units": 268,
+          "skus": 1,
+          "orders": 206,
+          "aov": 109.71,
+          "variant": "A1",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-LM-A2P-MINI",
+          "label": "Lumen 净水器滤芯 适配 A2 Pro 型 迷你版",
+          "gmv": 14315.13,
+          "gmv_share": 0.067517,
+          "units": 128,
+          "skus": 1,
+          "orders": 99,
+          "aov": 144.6,
+          "variant": "A2 Pro",
+          "brand": "Lumen"
+        },
+        {
+          "key": "SKU-HL-X9-GEN",
+          "label": "Halcyon 净水器滤芯 适配 X9 型 通用版",
+          "gmv": 10384.55,
+          "gmv_share": 0.048979,
+          "units": 50,
+          "skus": 1,
+          "orders": 38,
+          "aov": 273.28,
+          "variant": "X9",
+          "brand": "Halcyon"
+        },
+        {
+          "key": "SKU-HL-A2P-GEN",
+          "label": "Halcyon 净水器滤芯 适配 A2 Pro 型 通用版",
+          "gmv": 8337.27,
+          "gmv_share": 0.039323,
+          "units": 75,
+          "skus": 1,
+          "orders": 60,
+          "aov": 138.95,
+          "variant": "A2 Pro",
+          "brand": "Halcyon"
+        },
+        {
+          "key": "SKU-HL-A1-GEN",
+          "label": "Halcyon 净水器滤芯 适配 A1 型 通用版",
+          "gmv": 5686.42,
+          "gmv_share": 0.02682,
+          "units": 86,
+          "skus": 1,
+          "orders": 60,
+          "aov": 94.77,
+          "variant": "A1",
+          "brand": "Halcyon"
+        }
+      ]
+    }
+  },
+  "series": {
+    "P1": {
+      "daily": [
+        {
+          "date": "2026-09-24",
+          "gmv": 3601.57,
+          "orders": 15,
+          "aov": 240.1,
+          "units": 21,
+          "promo": false
+        },
+        {
+          "date": "2026-09-25",
+          "gmv": 3574.19,
+          "orders": 19,
+          "aov": 188.12,
+          "units": 23,
+          "promo": false
+        },
+        {
+          "date": "2026-09-26",
+          "gmv": 8088.14,
+          "orders": 36,
+          "aov": 224.67,
+          "units": 47,
+          "promo": false
+        },
+        {
+          "date": "2026-09-27",
+          "gmv": 3936.09,
+          "orders": 19,
+          "aov": 207.16,
+          "units": 27,
+          "promo": false
+        },
+        {
+          "date": "2026-09-28",
+          "gmv": 2680.87,
+          "orders": 14,
+          "aov": 191.49,
+          "units": 17,
+          "promo": false
+        },
+        {
+          "date": "2026-09-29",
+          "gmv": 7185.72,
+          "orders": 28,
+          "aov": 256.63,
+          "units": 38,
+          "promo": false
+        },
+        {
+          "date": "2026-09-30",
+          "gmv": 5362.87,
+          "orders": 20,
+          "aov": 268.14,
+          "units": 30,
+          "promo": false
+        },
+        {
+          "date": "2026-10-01",
+          "gmv": 3407.8,
+          "orders": 13,
+          "aov": 262.14,
+          "units": 21,
+          "promo": false
+        },
+        {
+          "date": "2026-10-02",
+          "gmv": 4622.6,
+          "orders": 20,
+          "aov": 231.13,
+          "units": 24,
+          "promo": false
+        },
+        {
+          "date": "2026-10-03",
+          "gmv": 2964.27,
+          "orders": 16,
+          "aov": 185.27,
+          "units": 20,
+          "promo": false
+        },
+        {
+          "date": "2026-10-04",
+          "gmv": 2724.92,
+          "orders": 14,
+          "aov": 194.64,
+          "units": 17,
+          "promo": false
+        },
+        {
+          "date": "2026-10-05",
+          "gmv": 4601.6,
+          "orders": 15,
+          "aov": 306.77,
+          "units": 26,
+          "promo": false
+        },
+        {
+          "date": "2026-10-06",
+          "gmv": 3537.06,
+          "orders": 18,
+          "aov": 196.5,
+          "units": 24,
+          "promo": false
+        },
+        {
+          "date": "2026-10-07",
+          "gmv": 3674.24,
+          "orders": 13,
+          "aov": 282.63,
+          "units": 20,
+          "promo": false
+        },
+        {
+          "date": "2026-10-08",
+          "gmv": 5106.94,
+          "orders": 24,
+          "aov": 212.79,
+          "units": 31,
+          "promo": false
+        },
+        {
+          "date": "2026-10-09",
+          "gmv": 2603.2,
+          "orders": 16,
+          "aov": 162.7,
+          "units": 23,
+          "promo": false
+        },
+        {
+          "date": "2026-10-10",
+          "gmv": 5097.23,
+          "orders": 27,
+          "aov": 188.79,
+          "units": 34,
+          "promo": false
+        },
+        {
+          "date": "2026-10-11",
+          "gmv": 6108.29,
+          "orders": 28,
+          "aov": 218.15,
+          "units": 36,
+          "promo": false
+        },
+        {
+          "date": "2026-10-12",
+          "gmv": 4647.41,
+          "orders": 15,
+          "aov": 309.83,
+          "units": 24,
+          "promo": false
+        },
+        {
+          "date": "2026-10-13",
+          "gmv": 3480.18,
+          "orders": 22,
+          "aov": 158.19,
+          "units": 28,
+          "promo": false
+        },
+        {
+          "date": "2026-10-14",
+          "gmv": 4051.66,
+          "orders": 18,
+          "aov": 225.09,
+          "units": 28,
+          "promo": false
+        },
+        {
+          "date": "2026-10-15",
+          "gmv": 3417.47,
+          "orders": 16,
+          "aov": 213.59,
+          "units": 21,
+          "promo": false
+        },
+        {
+          "date": "2026-10-16",
+          "gmv": 3606.97,
+          "orders": 19,
+          "aov": 189.84,
+          "units": 24,
+          "promo": false
+        },
+        {
+          "date": "2026-10-17",
+          "gmv": 6006.56,
+          "orders": 33,
+          "aov": 182.02,
+          "units": 41,
+          "promo": false
+        },
+        {
+          "date": "2026-10-18",
+          "gmv": 5318.53,
+          "orders": 20,
+          "aov": 265.93,
+          "units": 31,
+          "promo": false
+        },
+        {
+          "date": "2026-10-19",
+          "gmv": 1739.6,
+          "orders": 13,
+          "aov": 133.82,
+          "units": 14,
+          "promo": false
+        },
+        {
+          "date": "2026-10-20",
+          "gmv": 3265.27,
+          "orders": 14,
+          "aov": 233.23,
+          "units": 20,
+          "promo": false
+        },
+        {
+          "date": "2026-10-21",
+          "gmv": 2986.29,
+          "orders": 15,
+          "aov": 199.09,
+          "units": 19,
+          "promo": false
+        },
+        {
+          "date": "2026-10-22",
+          "gmv": 5616.81,
+          "orders": 24,
+          "aov": 234.03,
+          "units": 34,
+          "promo": false
+        },
+        {
+          "date": "2026-10-23",
+          "gmv": 3573.25,
+          "orders": 19,
+          "aov": 188.07,
+          "units": 20,
+          "promo": false
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "gmv": 6033.82,
+          "orders": 26
+        },
+        {
+          "hour": 1,
+          "gmv": 6612.08,
+          "orders": 27
+        },
+        {
+          "hour": 2,
+          "gmv": 3101.7,
+          "orders": 15
+        },
+        {
+          "hour": 3,
+          "gmv": 2575.3,
+          "orders": 10
+        },
+        {
+          "hour": 4,
+          "gmv": 1663.55,
+          "orders": 8
+        },
+        {
+          "hour": 5,
+          "gmv": 1384.1,
+          "orders": 8
+        },
+        {
+          "hour": 6,
+          "gmv": 1897.17,
+          "orders": 8
+        },
+        {
+          "hour": 7,
+          "gmv": 3026.11,
+          "orders": 15
+        },
+        {
+          "hour": 8,
+          "gmv": 4454.74,
+          "orders": 22
+        },
+        {
+          "hour": 9,
+          "gmv": 9831.12,
+          "orders": 43
+        },
+        {
+          "hour": 10,
+          "gmv": 7095.81,
+          "orders": 31
+        },
+        {
+          "hour": 11,
+          "gmv": 7229.86,
+          "orders": 39
+        },
+        {
+          "hour": 12,
+          "gmv": 3847.13,
+          "orders": 22
+        },
+        {
+          "hour": 13,
+          "gmv": 4578.39,
+          "orders": 25
+        },
+        {
+          "hour": 14,
+          "gmv": 5875.59,
+          "orders": 26
+        },
+        {
+          "hour": 15,
+          "gmv": 2869.7,
+          "orders": 17
+        },
+        {
+          "hour": 16,
+          "gmv": 4744.2,
+          "orders": 19
+        },
+        {
+          "hour": 17,
+          "gmv": 2403.06,
+          "orders": 12
+        },
+        {
+          "hour": 18,
+          "gmv": 6414.35,
+          "orders": 31
+        },
+        {
+          "hour": 19,
+          "gmv": 5767.1,
+          "orders": 25
+        },
+        {
+          "hour": 20,
+          "gmv": 9100.77,
+          "orders": 40
+        },
+        {
+          "hour": 21,
+          "gmv": 10224.61,
+          "orders": 52
+        },
+        {
+          "hour": 22,
+          "gmv": 8669.37,
+          "orders": 36
+        },
+        {
+          "hour": 23,
+          "gmv": 7187.97,
+          "orders": 26
+        }
+      ],
+      "weekday": [
+        {
+          "weekday": 0,
+          "label": "周一",
+          "gmv": 13669.48,
+          "orders": 57,
+          "days": 4
+        },
+        {
+          "weekday": 1,
+          "label": "周二",
+          "gmv": 17468.23,
+          "orders": 82,
+          "days": 4
+        },
+        {
+          "weekday": 2,
+          "label": "周三",
+          "gmv": 16075.06,
+          "orders": 66,
+          "days": 4
+        },
+        {
+          "weekday": 3,
+          "label": "周四",
+          "gmv": 21150.59,
+          "orders": 92,
+          "days": 5
+        },
+        {
+          "weekday": 4,
+          "label": "周五",
+          "gmv": 17980.21,
+          "orders": 93,
+          "days": 5
+        },
+        {
+          "weekday": 5,
+          "label": "周六",
+          "gmv": 22156.2,
+          "orders": 112,
+          "days": 4
+        },
+        {
+          "weekday": 6,
+          "label": "周日",
+          "gmv": 18087.83,
+          "orders": 81,
+          "days": 4
+        }
+      ],
+      "order_value_hist": [
+        {
+          "label": "<50",
+          "low": null,
+          "high": 50.0,
+          "orders": 0,
+          "gmv": 0.0,
+          "share": 0.0,
+          "gmv_share": 0.0
+        },
+        {
+          "label": "50-100",
+          "low": 50.0,
+          "high": 100.0,
+          "orders": 144,
+          "gmv": 12545.24,
+          "share": 0.246998,
+          "gmv_share": 0.099103
+        },
+        {
+          "label": "100-150",
+          "low": 100.0,
+          "high": 150.0,
+          "orders": 89,
+          "gmv": 11603.1,
+          "share": 0.152659,
+          "gmv_share": 0.091661
+        },
+        {
+          "label": "150-200",
+          "low": 150.0,
+          "high": 200.0,
+          "orders": 89,
+          "gmv": 15349.84,
+          "share": 0.152659,
+          "gmv_share": 0.121259
+        },
+        {
+          "label": "200-250",
+          "low": 200.0,
+          "high": 250.0,
+          "orders": 83,
+          "gmv": 18686.54,
+          "share": 0.142367,
+          "gmv_share": 0.147617
+        },
+        {
+          "label": "250-300",
+          "low": 250.0,
+          "high": 300.0,
+          "orders": 73,
+          "gmv": 20073.18,
+          "share": 0.125214,
+          "gmv_share": 0.158571
+        },
+        {
+          "label": "300-400",
+          "low": 300.0,
+          "high": 400.0,
+          "orders": 45,
+          "gmv": 15185.04,
+          "share": 0.077187,
+          "gmv_share": 0.119957
+        },
+        {
+          "label": "400-600",
+          "low": 400.0,
+          "high": 600.0,
+          "orders": 48,
+          "gmv": 23731.61,
+          "share": 0.082333,
+          "gmv_share": 0.187472
+        },
+        {
+          "label": "600+",
+          "low": 600.0,
+          "high": null,
+          "orders": 12,
+          "gmv": 9413.05,
+          "share": 0.020583,
+          "gmv_share": 0.07436
+        }
+      ],
+      "cv": 0.3372,
+      "peak_day": {
+        "date": "2026-09-26",
+        "gmv": 8088.14,
+        "orders": 36
+      }
+    },
+    "P2": {
+      "daily": [
+        {
+          "date": "2026-10-24",
+          "gmv": 6095.75,
+          "orders": 33,
+          "aov": 184.72,
+          "units": 44,
+          "promo": true
+        },
+        {
+          "date": "2026-10-25",
+          "gmv": 7106.75,
+          "orders": 34,
+          "aov": 209.02,
+          "units": 53,
+          "promo": true
+        },
+        {
+          "date": "2026-10-26",
+          "gmv": 6210.7,
+          "orders": 35,
+          "aov": 177.45,
+          "units": 42,
+          "promo": true
+        },
+        {
+          "date": "2026-10-27",
+          "gmv": 5013.0,
+          "orders": 29,
+          "aov": 172.86,
+          "units": 35,
+          "promo": true
+        },
+        {
+          "date": "2026-10-28",
+          "gmv": 5996.0,
+          "orders": 33,
+          "aov": 181.7,
+          "units": 40,
+          "promo": true
+        },
+        {
+          "date": "2026-10-29",
+          "gmv": 5806.75,
+          "orders": 23,
+          "aov": 252.47,
+          "units": 34,
+          "promo": true
+        },
+        {
+          "date": "2026-10-30",
+          "gmv": 5960.2,
+          "orders": 29,
+          "aov": 205.52,
+          "units": 37,
+          "promo": true
+        },
+        {
+          "date": "2026-10-31",
+          "gmv": 8711.65,
+          "orders": 46,
+          "aov": 189.38,
+          "units": 56,
+          "promo": true
+        },
+        {
+          "date": "2026-11-01",
+          "gmv": 8775.55,
+          "orders": 44,
+          "aov": 199.44,
+          "units": 59,
+          "promo": true
+        },
+        {
+          "date": "2026-11-02",
+          "gmv": 9619.45,
+          "orders": 49,
+          "aov": 196.32,
+          "units": 64,
+          "promo": true
+        },
+        {
+          "date": "2026-11-03",
+          "gmv": 8270.3,
+          "orders": 40,
+          "aov": 206.76,
+          "units": 52,
+          "promo": true
+        },
+        {
+          "date": "2026-11-04",
+          "gmv": 6178.9,
+          "orders": 28,
+          "aov": 220.67,
+          "units": 43,
+          "promo": true
+        },
+        {
+          "date": "2026-11-05",
+          "gmv": 7241.65,
+          "orders": 39,
+          "aov": 185.68,
+          "units": 49,
+          "promo": true
+        },
+        {
+          "date": "2026-11-06",
+          "gmv": 10127.4,
+          "orders": 44,
+          "aov": 230.17,
+          "units": 57,
+          "promo": true
+        },
+        {
+          "date": "2026-11-07",
+          "gmv": 13539.7,
+          "orders": 68,
+          "aov": 199.11,
+          "units": 92,
+          "promo": true
+        },
+        {
+          "date": "2026-11-08",
+          "gmv": 7689.55,
+          "orders": 37,
+          "aov": 207.83,
+          "units": 51,
+          "promo": true
+        },
+        {
+          "date": "2026-11-09",
+          "gmv": 9190.9,
+          "orders": 52,
+          "aov": 176.75,
+          "units": 64,
+          "promo": true
+        },
+        {
+          "date": "2026-11-10",
+          "gmv": 8179.75,
+          "orders": 41,
+          "aov": 199.51,
+          "units": 57,
+          "promo": true
+        },
+        {
+          "date": "2026-11-11",
+          "gmv": 12446.65,
+          "orders": 67,
+          "aov": 185.77,
+          "units": 96,
+          "promo": true
+        },
+        {
+          "date": "2026-11-12",
+          "gmv": 5264.6,
+          "orders": 34,
+          "aov": 154.84,
+          "units": 42,
+          "promo": true
+        },
+        {
+          "date": "2026-11-13",
+          "gmv": 4951.55,
+          "orders": 23,
+          "aov": 215.28,
+          "units": 37,
+          "promo": true
+        },
+        {
+          "date": "2026-11-14",
+          "gmv": 5970.96,
+          "orders": 26,
+          "aov": 229.65,
+          "units": 37,
+          "promo": false
+        },
+        {
+          "date": "2026-11-15",
+          "gmv": 4636.08,
+          "orders": 18,
+          "aov": 257.56,
+          "units": 29,
+          "promo": false
+        },
+        {
+          "date": "2026-11-16",
+          "gmv": 5473.01,
+          "orders": 23,
+          "aov": 237.96,
+          "units": 32,
+          "promo": false
+        },
+        {
+          "date": "2026-11-17",
+          "gmv": 3123.41,
+          "orders": 15,
+          "aov": 208.23,
+          "units": 19,
+          "promo": false
+        },
+        {
+          "date": "2026-11-18",
+          "gmv": 7528.91,
+          "orders": 25,
+          "aov": 301.16,
+          "units": 38,
+          "promo": false
+        },
+        {
+          "date": "2026-11-19",
+          "gmv": 4802.98,
+          "orders": 22,
+          "aov": 218.32,
+          "units": 27,
+          "promo": false
+        },
+        {
+          "date": "2026-11-20",
+          "gmv": 5484.96,
+          "orders": 27,
+          "aov": 203.15,
+          "units": 37,
+          "promo": false
+        },
+        {
+          "date": "2026-11-21",
+          "gmv": 4733.63,
+          "orders": 24,
+          "aov": 197.23,
+          "units": 31,
+          "promo": false
+        },
+        {
+          "date": "2026-11-22",
+          "gmv": 4891.26,
+          "orders": 21,
+          "aov": 232.92,
+          "units": 31,
+          "promo": false
+        },
+        {
+          "date": "2026-11-23",
+          "gmv": 2999.91,
+          "orders": 16,
+          "aov": 187.49,
+          "units": 19,
+          "promo": false
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "gmv": 24122.95,
+          "orders": 116
+        },
+        {
+          "hour": 1,
+          "gmv": 15148.7,
+          "orders": 80
+        },
+        {
+          "hour": 2,
+          "gmv": 3392.95,
+          "orders": 18
+        },
+        {
+          "hour": 3,
+          "gmv": 2392.05,
+          "orders": 12
+        },
+        {
+          "hour": 4,
+          "gmv": 1127.62,
+          "orders": 6
+        },
+        {
+          "hour": 5,
+          "gmv": 2075.05,
+          "orders": 14
+        },
+        {
+          "hour": 6,
+          "gmv": 3150.3,
+          "orders": 14
+        },
+        {
+          "hour": 7,
+          "gmv": 3528.07,
+          "orders": 18
+        },
+        {
+          "hour": 8,
+          "gmv": 2631.3,
+          "orders": 16
+        },
+        {
+          "hour": 9,
+          "gmv": 9343.79,
+          "orders": 38
+        },
+        {
+          "hour": 10,
+          "gmv": 11859.14,
+          "orders": 61
+        },
+        {
+          "hour": 11,
+          "gmv": 8786.69,
+          "orders": 40
+        },
+        {
+          "hour": 12,
+          "gmv": 7343.87,
+          "orders": 37
+        },
+        {
+          "hour": 13,
+          "gmv": 8297.85,
+          "orders": 35
+        },
+        {
+          "hour": 14,
+          "gmv": 8660.05,
+          "orders": 39
+        },
+        {
+          "hour": 15,
+          "gmv": 6560.54,
+          "orders": 28
+        },
+        {
+          "hour": 16,
+          "gmv": 8752.29,
+          "orders": 37
+        },
+        {
+          "hour": 17,
+          "gmv": 5291.01,
+          "orders": 28
+        },
+        {
+          "hour": 18,
+          "gmv": 8304.35,
+          "orders": 38
+        },
+        {
+          "hour": 19,
+          "gmv": 6171.12,
+          "orders": 32
+        },
+        {
+          "hour": 20,
+          "gmv": 14336.5,
+          "orders": 71
+        },
+        {
+          "hour": 21,
+          "gmv": 25048.29,
+          "orders": 130
+        },
+        {
+          "hour": 22,
+          "gmv": 19278.44,
+          "orders": 100
+        },
+        {
+          "hour": 23,
+          "gmv": 6418.94,
+          "orders": 37
+        }
+      ],
+      "weekday": [
+        {
+          "weekday": 0,
+          "label": "周一",
+          "gmv": 33493.97,
+          "orders": 175,
+          "days": 5
+        },
+        {
+          "weekday": 1,
+          "label": "周二",
+          "gmv": 24586.46,
+          "orders": 125,
+          "days": 4
+        },
+        {
+          "weekday": 2,
+          "label": "周三",
+          "gmv": 32150.46,
+          "orders": 153,
+          "days": 4
+        },
+        {
+          "weekday": 3,
+          "label": "周四",
+          "gmv": 23115.98,
+          "orders": 118,
+          "days": 4
+        },
+        {
+          "weekday": 4,
+          "label": "周五",
+          "gmv": 26524.11,
+          "orders": 123,
+          "days": 4
+        },
+        {
+          "weekday": 5,
+          "label": "周六",
+          "gmv": 39051.69,
+          "orders": 197,
+          "days": 5
+        },
+        {
+          "weekday": 6,
+          "label": "周日",
+          "gmv": 33099.19,
+          "orders": 154,
+          "days": 5
+        }
+      ],
+      "order_value_hist": [
+        {
+          "label": "<50",
+          "low": null,
+          "high": 50.0,
+          "orders": 0,
+          "gmv": 0.0,
+          "share": 0.0,
+          "gmv_share": 0.0
+        },
+        {
+          "label": "50-100",
+          "low": 50.0,
+          "high": 100.0,
+          "orders": 203,
+          "gmv": 16732.92,
+          "share": 0.194258,
+          "gmv_share": 0.078921
+        },
+        {
+          "label": "100-150",
+          "low": 100.0,
+          "high": 150.0,
+          "orders": 260,
+          "gmv": 32397.44,
+          "share": 0.248804,
+          "gmv_share": 0.152802
+        },
+        {
+          "label": "150-200",
+          "low": 150.0,
+          "high": 200.0,
+          "orders": 183,
+          "gmv": 31897.99,
+          "share": 0.17512,
+          "gmv_share": 0.150447
+        },
+        {
+          "label": "200-250",
+          "low": 200.0,
+          "high": 250.0,
+          "orders": 134,
+          "gmv": 29953.88,
+          "share": 0.12823,
+          "gmv_share": 0.141277
+        },
+        {
+          "label": "250-300",
+          "low": 250.0,
+          "high": 300.0,
+          "orders": 97,
+          "gmv": 26275.27,
+          "share": 0.092823,
+          "gmv_share": 0.123927
+        },
+        {
+          "label": "300-400",
+          "low": 300.0,
+          "high": 400.0,
+          "orders": 77,
+          "gmv": 26522.31,
+          "share": 0.073684,
+          "gmv_share": 0.125092
+        },
+        {
+          "label": "400-600",
+          "low": 400.0,
+          "high": 600.0,
+          "orders": 77,
+          "gmv": 37695.35,
+          "share": 0.073684,
+          "gmv_share": 0.17779
+        },
+        {
+          "label": "600+",
+          "low": 600.0,
+          "high": null,
+          "orders": 14,
+          "gmv": 10546.7,
+          "share": 0.013397,
+          "gmv_share": 0.049743
+        }
+      ],
+      "cv": 0.3546,
+      "peak_day": {
+        "date": "2026-11-07",
+        "gmv": 13539.7,
+        "orders": 68
+      }
+    }
+  },
+  "segments": {
+    "P1": [
+      {
+        "id": "baseline",
+        "label": "日常",
+        "start": "2026-09-24",
+        "end": "2026-10-23",
+        "days": 30,
+        "gmv": 126587.6,
+        "gmv_daily": 4219.59,
+        "orders": 583,
+        "units": 783,
+        "aov": 217.13
+      }
+    ],
+    "P2": [
+      {
+        "id": "warmup",
+        "label": "预热期",
+        "start": "2026-10-24",
+        "end": "2026-10-31",
+        "days": 8,
+        "gmv": 50900.8,
+        "gmv_daily": 6362.6,
+        "orders": 262,
+        "units": 341,
+        "aov": 194.28
+      },
+      {
+        "id": "peak",
+        "label": "大促期",
+        "start": "2026-11-01",
+        "end": "2026-11-10",
+        "days": 10,
+        "gmv": 88813.15,
+        "gmv_daily": 8881.32,
+        "orders": 442,
+        "units": 588,
+        "aov": 200.93
+      },
+      {
+        "id": "bigday",
+        "label": "峰值日",
+        "start": "2026-11-11",
+        "end": "2026-11-11",
+        "days": 1,
+        "gmv": 12446.65,
+        "gmv_daily": 12446.65,
+        "orders": 67,
+        "units": 96,
+        "aov": 185.77
+      },
+      {
+        "id": "encore",
+        "label": "返场期",
+        "start": "2026-11-12",
+        "end": "2026-11-13",
+        "days": 2,
+        "gmv": 10216.15,
+        "gmv_daily": 5108.07,
+        "orders": 57,
+        "units": 79,
+        "aov": 179.23
+      },
+      {
+        "id": "baseline",
+        "label": "日常",
+        "start": "2026-11-14",
+        "end": "2026-11-23",
+        "days": 10,
+        "gmv": 49645.11,
+        "gmv_daily": 4964.51,
+        "orders": 217,
+        "units": 300,
+        "aov": 228.78
+      }
+    ]
+  },
+  "retention": {
+    "cross_period_return_rate": 0.512195,
+    "cross_period_return_rate_denominator": "buyers in the previous period",
+    "previous_buyers": 492,
+    "current_buyers": 722,
+    "returning_buyers": 252,
+    "new_buyers": 470,
+    "new_buyer_share": 0.65097,
+    "new_buyer_share_denominator": "buyers in this period",
+    "old_buyer_gmv": 67779.11,
+    "new_buyer_gmv": 144242.75,
+    "old_buyer_gmv_share": 0.31968,
+    "old_buyer_gmv_share_denominator": "GMV in this period",
+    "old_aov": 268.96,
+    "new_aov": 306.9,
+    "aov_gap": -37.93
+  },
+  "aftersales": {
+    "P1": {
+      "estimated": true,
+      "estimated_reason": "after-sales export stops before the sales window ends",
+      "as_orders": 67,
+      "as_services": 67,
+      "as_rate": 0.114923,
+      "as_rate_denominator": "orders in the period",
+      "physical_return_units": 43,
+      "physical_return_rate": 0.054917,
+      "physical_return_rate_denominator": "units sold in the period",
+      "refund_amt": 4674.52,
+      "refund_rate": 0.039077,
+      "refund_rate_denominator": "merchant receivables in the period",
+      "refund_per_order": 69.77,
+      "refund_per_order_denominator": "orders with at least one after-sales service",
+      "as_cancel_rate": 0.134328,
+      "as_cancel_rate_denominator": "after-sales services linked to the period",
+      "auto_audit_rate": 0.208955,
+      "auto_audit_rate_denominator": "after-sales services linked to the period",
+      "flash_refund_share": 0.253731,
+      "flash_refund_share_denominator": "after-sales services linked to the period",
+      "lag_days": [
+        {
+          "bin": "<1",
+          "low_days": 0.0,
+          "high_days": 1.0,
+          "services": 16,
+          "share": 0.238806
+        },
+        {
+          "bin": "1-2",
+          "low_days": 1.0,
+          "high_days": 2.0,
+          "services": 14,
+          "share": 0.208955
+        },
+        {
+          "bin": "2-3",
+          "low_days": 2.0,
+          "high_days": 3.0,
+          "services": 9,
+          "share": 0.134328
+        },
+        {
+          "bin": "3-5",
+          "low_days": 3.0,
+          "high_days": 5.0,
+          "services": 12,
+          "share": 0.179104
+        },
+        {
+          "bin": "5-7",
+          "low_days": 5.0,
+          "high_days": 7.0,
+          "services": 8,
+          "share": 0.119403
+        },
+        {
+          "bin": "7-15",
+          "low_days": 7.0,
+          "high_days": 15.0,
+          "services": 6,
+          "share": 0.089552
+        },
+        {
+          "bin": "15-30",
+          "low_days": 15.0,
+          "high_days": 30.0,
+          "services": 2,
+          "share": 0.029851
+        },
+        {
+          "bin": ">30",
+          "low_days": 30.0,
+          "high_days": null,
+          "services": 0,
+          "share": 0.0
+        }
+      ],
+      "lag_median_days": 2.26,
+      "lag_3d_share": 0.58209,
+      "lag_3d_share_denominator": "services with a measurable lag, under 3 days",
+      "lag_3d_threshold_days": 3.0,
+      "reason_share": [
+        {
+          "reason": "商品质量问题",
+          "services": 18,
+          "share": 0.268657
+        },
+        {
+          "reason": "7天无理由退货",
+          "services": 14,
+          "share": 0.208955
+        },
+        {
+          "reason": "尺寸/型号不匹配",
+          "services": 10,
+          "share": 0.149254
+        },
+        {
+          "reason": "包装破损",
+          "services": 8,
+          "share": 0.119403
+        },
+        {
+          "reason": "价格问题",
+          "services": 5,
+          "share": 0.074627
+        },
+        {
+          "reason": "少件/漏发",
+          "services": 5,
+          "share": 0.074627
+        },
+        {
+          "reason": "发错货",
+          "services": 4,
+          "share": 0.059701
+        },
+        {
+          "reason": "其他",
+          "services": 3,
+          "share": 0.044776
+        }
+      ],
+      "variant_aft_rate": [
+        {
+          "variant": "A2 Pro",
+          "orders": 222,
+          "as_orders": 33,
+          "as_rate": 0.148649
+        },
+        {
+          "variant": "X9",
+          "orders": 164,
+          "as_orders": 20,
+          "as_rate": 0.121951
+        },
+        {
+          "variant": "A1",
+          "orders": 203,
+          "as_orders": 14,
+          "as_rate": 0.068966
+        }
+      ]
+    },
+    "P2": {
+      "estimated": true,
+      "estimated_reason": "after-sales export stops before the sales window ends",
+      "as_orders": 81,
+      "as_services": 81,
+      "as_rate": 0.077512,
+      "as_rate_denominator": "orders in the period",
+      "physical_return_units": 61,
+      "physical_return_rate": 0.043447,
+      "physical_return_rate_denominator": "units sold in the period",
+      "refund_amt": 5832.14,
+      "refund_rate": 0.029108,
+      "refund_rate_denominator": "merchant receivables in the period",
+      "refund_per_order": 72.0,
+      "refund_per_order_denominator": "orders with at least one after-sales service",
+      "as_cancel_rate": 0.061728,
+      "as_cancel_rate_denominator": "after-sales services linked to the period",
+      "auto_audit_rate": 0.283951,
+      "auto_audit_rate_denominator": "after-sales services linked to the period",
+      "flash_refund_share": 0.209877,
+      "flash_refund_share_denominator": "after-sales services linked to the period",
+      "lag_days": [
+        {
+          "bin": "<1",
+          "low_days": 0.0,
+          "high_days": 1.0,
+          "services": 24,
+          "share": 0.296296
+        },
+        {
+          "bin": "1-2",
+          "low_days": 1.0,
+          "high_days": 2.0,
+          "services": 29,
+          "share": 0.358025
+        },
+        {
+          "bin": "2-3",
+          "low_days": 2.0,
+          "high_days": 3.0,
+          "services": 11,
+          "share": 0.135802
+        },
+        {
+          "bin": "3-5",
+          "low_days": 3.0,
+          "high_days": 5.0,
+          "services": 10,
+          "share": 0.123457
+        },
+        {
+          "bin": "5-7",
+          "low_days": 5.0,
+          "high_days": 7.0,
+          "services": 3,
+          "share": 0.037037
+        },
+        {
+          "bin": "7-15",
+          "low_days": 7.0,
+          "high_days": 15.0,
+          "services": 3,
+          "share": 0.037037
+        },
+        {
+          "bin": "15-30",
+          "low_days": 15.0,
+          "high_days": 30.0,
+          "services": 1,
+          "share": 0.012346
+        },
+        {
+          "bin": ">30",
+          "low_days": 30.0,
+          "high_days": null,
+          "services": 0,
+          "share": 0.0
+        }
+      ],
+      "lag_median_days": 1.45,
+      "lag_3d_share": 0.790123,
+      "lag_3d_share_denominator": "services with a measurable lag, under 3 days",
+      "lag_3d_threshold_days": 3.0,
+      "reason_share": [
+        {
+          "reason": "商品质量问题",
+          "services": 28,
+          "share": 0.345679
+        },
+        {
+          "reason": "尺寸/型号不匹配",
+          "services": 20,
+          "share": 0.246914
+        },
+        {
+          "reason": "7天无理由退货",
+          "services": 15,
+          "share": 0.185185
+        },
+        {
+          "reason": "其他",
+          "services": 4,
+          "share": 0.049383
+        },
+        {
+          "reason": "价格问题",
+          "services": 4,
+          "share": 0.049383
+        },
+        {
+          "reason": "包装破损",
+          "services": 4,
+          "share": 0.049383
+        },
+        {
+          "reason": "少件/漏发",
+          "services": 4,
+          "share": 0.049383
+        },
+        {
+          "reason": "发错货",
+          "services": 2,
+          "share": 0.024691
+        }
+      ],
+      "variant_aft_rate": [
+        {
+          "variant": "X9",
+          "orders": 214,
+          "as_orders": 19,
+          "as_rate": 0.088785
+        },
+        {
+          "variant": "A2 Pro",
+          "orders": 577,
+          "as_orders": 46,
+          "as_rate": 0.079723
+        },
+        {
+          "variant": "A1",
+          "orders": 266,
+          "as_orders": 16,
+          "as_rate": 0.06015
+        }
+      ]
+    }
+  },
+  "nulls": [
+    {
+      "path": "metrics.P1.structure.new_sku_gmv_share",
+      "reason": "no earlier period to compare with"
+    },
+    {
+      "path": "metrics.P1.structure.churned_sku_share",
+      "reason": "no earlier period to compare with"
+    }
+  ],
+  "checks": [
+    {
+      "id": "trap.encrypted_file",
+      "level": "warn",
+      "action": "note",
+      "message": "1 file(s) are password-protected; the password was supplied at run time and is not stored",
+      "impact": {
+        "files": [
+          {
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "slot": "sales",
+            "bytes": 98304
+          }
+        ],
+        "password_persisted": false
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.header_offset",
+      "level": "warn",
+      "action": "note",
+      "message": "2 file(s) do not start with the column names; the header was located by matching known column names in the first rows",
+      "impact": {
+        "files": 2,
+        "files_detail": [
+          {
+            "file": "aftersales_2026-09-24_2026-10-24.xlsx",
+            "slot": "aftersales",
+            "header_row": 2,
+            "columns": 23,
+            "unnamed": [],
+            "scores": [
+              {
+                "row": 1,
+                "matches": 0
+              },
+              {
+                "row": 2,
+                "matches": 23
+              },
+              {
+                "row": 3,
+                "matches": 0
+              },
+              {
+                "row": 4,
+                "matches": 0
+              },
+              {
+                "row": 5,
+                "matches": 0
+              }
+            ]
+          },
+          {
+            "file": "aftersales_2026-10-24_2026-11-13.xlsx",
+            "slot": "aftersales",
+            "header_row": 2,
+            "columns": 23,
+            "unnamed": [],
+            "scores": [
+              {
+                "row": 1,
+                "matches": 0
+              },
+              {
+                "row": 2,
+                "matches": 23
+              },
+              {
+                "row": 3,
+                "matches": 0
+              },
+              {
+                "row": 4,
+                "matches": 0
+              },
+              {
+                "row": 5,
+                "matches": 0
+              }
+            ]
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.dup_day_across_files",
+      "level": "warn",
+      "action": "drop",
+      "message": "1 calendar day(s) appear in more than one file; 35 identical row(s) were dropped from the earlier export",
+      "impact": {
+        "overlap_days": 1,
+        "rows_dropped": 35,
+        "rows_remaining": 1856,
+        "row_share": 0.0185,
+        "orders_after": 1832,
+        "units_if_untreated": 46,
+        "gmv_if_untreated": 0.0,
+        "rows": 35,
+        "orders": 35
+      },
+      "details": {
+        "overlaps": [
+          {
+            "day": "2026-10-24",
+            "kept_file": "sales_2026-10-24_2026-11-23.xlsx",
+            "dropped": {
+              "sales_2026-09-24_2026-10-24.xlsx": 35
+            },
+            "rows": 35,
+            "ratio": 1.0,
+            "identical": true,
+            "action": "drop"
+          }
+        ],
+        "review_only": 0
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.numeric_with_text",
+      "level": "warn",
+      "action": "note",
+      "message": "19 cell(s) contain a number followed by a parenthetical note; the note was stripped and the number kept",
+      "impact": {
+        "cells": 19,
+        "cells_repaired": 19,
+        "files": [
+          {
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "cells": 7
+          },
+          {
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "cells": 19
+          }
+        ]
+      },
+      "details": {
+        "pattern": "[\\d.]+\\s*[（(].*?[）)]"
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.deleted_status_prefix",
+      "level": "info",
+      "action": "drop",
+      "message": "206 row(s) carry a deletion marker in the status column; they are excluded from GMV (105 of them also have a zero amount)",
+      "impact": {
+        "rows": 206,
+        "row_share": 0.111,
+        "zero_amount_rows": 105,
+        "zero_amount_share": 0.5097,
+        "orders_remaining": 1628,
+        "gmv_if_untreated": 21034.51,
+        "orders": 204
+      },
+      "details": {
+        "sample_statuses": [
+          "(删除)完成",
+          "(删除)已取消",
+          "(删除)待收货",
+          "(删除)等待出库"
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.multi_sku_amount_dup",
+      "level": "info",
+      "action": "note",
+      "message": "22 order(s) span several rows and repeat the order amount on each row; summing rows instead of orders would overstate GMV by 11226.44",
+      "impact": {
+        "orders": 22,
+        "rows": 46,
+        "gmv_if_summed_by_row": 21384.28,
+        "gmv_by_order": 10157.84,
+        "overstatement": 11226.44
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "privacy.pii_column",
+      "level": "block",
+      "action": "drop",
+      "message": "8 column(s) hold personal data and were dropped before parsing; none of their values appear in any output",
+      "impact": {
+        "columns": 8,
+        "by_reason": {
+          "declared drop_columns": 8
+        },
+        "names": [
+          "客户地址",
+          "客户姓名",
+          "联系电话",
+          "虚拟号过期时间"
+        ]
+      },
+      "details": {
+        "hits": [
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "客户姓名",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "客户地址",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "联系电话",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-09-24_2026-10-24.xlsx",
+            "column": "虚拟号过期时间",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "客户姓名",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "客户地址",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "联系电话",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          },
+          {
+            "slot": "sales",
+            "file": "sales_2026-10-24_2026-11-23.xlsx",
+            "column": "虚拟号过期时间",
+            "reason": "declared drop_columns",
+            "pattern": null,
+            "samples": 0
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.aftersales_right_censor",
+      "level": "warn",
+      "action": "note",
+      "message": "after-sales exports stop before the sales window does; return metrics for late-window orders are right-censored",
+      "impact": {
+        "estimated": true,
+        "horizon_days": 15,
+        "periods": [
+          {
+            "period": "P1",
+            "window_end": "2026-10-23",
+            "aftersales_cutoff": "2026-10-24",
+            "horizon_end": "2026-11-08",
+            "gap_days": -1,
+            "horizon_days": 15,
+            "estimated": true,
+            "orders": 657,
+            "aftersales_linked": 67,
+            "incomplete_orders": 43,
+            "incomplete_share": 0.0654
+          },
+          {
+            "period": "P2",
+            "window_end": "2026-11-23",
+            "aftersales_cutoff": "2026-11-13",
+            "horizon_end": "2026-11-28",
+            "gap_days": 10,
+            "horizon_days": 15,
+            "estimated": true,
+            "orders": 1175,
+            "aftersales_linked": 81,
+            "incomplete_orders": 57,
+            "incomplete_share": 0.0485
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    },
+    {
+      "id": "trap.comparability",
+      "level": "warn",
+      "action": "note",
+      "message": "the two windows differ in ways that move the numbers; see sub-checks",
+      "impact": {
+        "sub_checks": [
+          {
+            "sub_check": "window_days",
+            "comparable": false,
+            "left": 30,
+            "right": 31,
+            "delta_days": 1,
+            "note": "absolute metrics must be shown next to daily averages"
+          },
+          {
+            "sub_check": "promo_days",
+            "comparable": false,
+            "left": 0,
+            "right": 21,
+            "left_share": 0.0,
+            "right_share": 0.6774
+          },
+          {
+            "sub_check": "holiday_days",
+            "comparable": false,
+            "left": 7,
+            "right": 0
+          },
+          {
+            "sub_check": "weekday_mix",
+            "comparable": true,
+            "left": {
+              "0": 4,
+              "1": 4,
+              "2": 4,
+              "3": 5,
+              "4": 5,
+              "5": 4,
+              "6": 4
+            },
+            "right": {
+              "0": 5,
+              "1": 4,
+              "2": 4,
+              "3": 4,
+              "4": 4,
+              "5": 5,
+              "6": 5
+            },
+            "max_share_delta": 0.0376,
+            "worst_weekday": 3,
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "confirmed_by_user": null,
+      "confirmed_at": null
+    }
+  ],
+  "invariants": [
+    {
+      "id": "inv.1.daily_gmv.P1",
+      "ok": true,
+      "detail": "sum(daily.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "daily_sum": 126587.6,
+        "gmv": 126587.6,
+        "days": 30
+      }
+    },
+    {
+      "id": "inv.2.segment_gmv.P1",
+      "ok": true,
+      "detail": "sum(segment.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "segment_sum": 126587.6,
+        "gmv": 126587.6,
+        "segment_days": 30
+      }
+    },
+    {
+      "id": "inv.3.price_band_gmv.P1",
+      "ok": true,
+      "detail": "sum(price_band.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "sum": 126587.6,
+        "gmv": 126587.6,
+        "buckets": 6
+      }
+    },
+    {
+      "id": "inv.4.variant_gmv.P1",
+      "ok": true,
+      "detail": "sum(variant.gmv)=126587.6 vs gmv=126587.6",
+      "impact": {
+        "sum": 126587.6,
+        "gmv": 126587.6,
+        "buckets": 3
+      }
+    },
+    {
+      "id": "inv.6.valid_orders.P1",
+      "ok": true,
+      "detail": "valid_orders=553 <= orders=583"
+    },
+    {
+      "id": "inv.1.daily_gmv.P2",
+      "ok": true,
+      "detail": "sum(daily.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "daily_sum": 212021.86,
+        "gmv": 212021.86,
+        "days": 31
+      }
+    },
+    {
+      "id": "inv.2.segment_gmv.P2",
+      "ok": true,
+      "detail": "sum(segment.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "segment_sum": 212021.86,
+        "gmv": 212021.86,
+        "segment_days": 31
+      }
+    },
+    {
+      "id": "inv.3.price_band_gmv.P2",
+      "ok": true,
+      "detail": "sum(price_band.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "sum": 212021.86,
+        "gmv": 212021.86,
+        "buckets": 6
+      }
+    },
+    {
+      "id": "inv.4.variant_gmv.P2",
+      "ok": true,
+      "detail": "sum(variant.gmv)=212021.86 vs gmv=212021.86",
+      "impact": {
+        "sum": 212021.86,
+        "gmv": 212021.86,
+        "buckets": 3
+      }
+    },
+    {
+      "id": "inv.6.valid_orders.P2",
+      "ok": true,
+      "detail": "valid_orders=998 <= orders=1045"
+    },
+    {
+      "id": "inv.5.line_allocation",
+      "ok": true,
+      "detail": "1628 order(s) reconcile exactly",
+      "impact": {
+        "orders": 1628,
+        "max_abs_diff": 0.0,
+        "examples": []
+      }
+    },
+    {
+      "id": "inv.7.no_nan",
+      "ok": true,
+      "detail": "no NaN or Infinity in facts"
+    }
+  ]
+}

@@ -20,9 +20,10 @@ import platform
 import socket
 import sys
 import tempfile
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any
 
 from . import SCHEMA_VERSION, __version__
 
@@ -91,7 +92,7 @@ class Report:
 def _module_version(name: str) -> str | None:
     try:
         module = __import__(name)
-    except Exception:  # noqa: BLE001 - a broken install is exactly what we report
+    except Exception:
         return None
     return str(getattr(module, "__version__", "") or "?")
 
@@ -156,7 +157,7 @@ def check_profile() -> Check:
 
     try:
         profile = Profile.load()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return Check("profile", FAIL, f"{type(exc).__name__}: {exc}", "平台 profile 缺失或损坏。")
     return Check("profile", OK, f"{profile.profile_id} · {profile.platform}")
 
@@ -240,7 +241,7 @@ def check_timezone() -> Check:
         from zoneinfo import ZoneInfo
 
         ZoneInfo("Asia/Shanghai")
-    except Exception as exc:  # noqa: BLE001 - missing tzdata on some Windows builds
+    except Exception as exc:
         return Check(
             "timezone",
             WARN,

@@ -20,9 +20,10 @@ from __future__ import annotations
 import hashlib
 import json
 import zipfile
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -31,22 +32,19 @@ from ..checks.engine import CheckResult, summarize
 from ..clean.normalize import CleanStats
 from ..ingest.reader import RawTable
 from ..mapping.profile import Profile
+from ..metrics.cohorts import retention_metrics
 from ..metrics.core import (
     PeriodData,
     cv_of,
-    decompose_growth,
-    order_value_hist,
     daily_series,
+    decompose_growth,
     hourly_series,
-    money,
+    order_value_hist,
     peak_day,
-    rate,
-    ratio,
     sales_metrics,
     segment_series,
     weekday_series,
 )
-from ..metrics.cohorts import retention_metrics
 from ..metrics.invariants import Invariant
 from ..metrics.structure import (
     apply_dimensions,
@@ -241,28 +239,28 @@ def _collect_nulls(
 ) -> list[dict[str, Any]]:
     nulls: list[dict[str, Any]] = []
     for slot, stats in payload.stats.items():
-        for field, count in sorted(stats.nulls.items()):
+        for null_field, count in sorted(stats.nulls.items()):
             rows = stats.rows_in or 0
             if count and count >= rows:
                 nulls.append(
                     {
-                        "path": f"clean.{slot}.{field}",
+                        "path": f"clean.{slot}.{null_field}",
                         "reason": f"no value in any of the {rows} rows",
                         "rows": count,
                     }
                 )
     for period_id, bundle in metrics.items():
         for group, values in bundle.items():
-            for field, value in values.items():
+            for metric_name, value in values.items():
                 if value is None:
-                    if field.startswith(("new_sku", "churned_sku")):
+                    if metric_name.startswith(("new_sku", "churned_sku")):
                         reason = "no earlier period to compare with"
-                    elif field.startswith("top") and "pct" in field:
+                    elif metric_name.startswith("top") and "pct" in metric_name:
                         reason = "no SKU has a positive GMV share"
                     else:
                         reason = "denominator is zero or empty"
                     nulls.append(
-                        {"path": f"metrics.{period_id}.{group}.{field}", "reason": reason}
+                        {"path": f"metrics.{period_id}.{group}.{metric_name}", "reason": reason}
                     )
         cv = (series.get(period_id) or {}).get("cv")
         if cv is None:

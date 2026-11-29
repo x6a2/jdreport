@@ -16,8 +16,9 @@ Three rules, all from HANDOFF §7:
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -412,7 +413,7 @@ def _captions(
     zh = locale.lower().startswith("zh")
     by_id = {str(chart["id"]): chart for chart in charts}
     cur = str((facts.get("periods") or [{}])[-1].get("id"))
-    prev = str((facts.get("periods") or [{}])[0].get("id"))
+    _prev = str((facts.get("periods") or [{}])[0].get("id"))
     sales = ((facts.get("metrics") or {}).get(cur) or {}).get("sales") or {}
     series = (facts.get("series") or {}).get(cur) or {}
     peak = series.get("peak_day") or {}
@@ -446,25 +447,25 @@ def _captions(
         "hourly_gmv": (("时段结构", "各小时 GMV 占比。") if zh else ("Hourly structure", "Share of GMV by hour of day.")),
         "weekday_gmv": (("周内结构", "按星期的 GMV。") if zh else ("Weekday structure", "GMV by day of week.")),
         "variant_share": (
-            (f"适配机型占比", f"{top_variant.get('label')} 占 {fmt.pct(top_variant.get('gmv_share'))}。")
+            ("适配机型占比", f"{top_variant.get('label')} 占 {fmt.pct(top_variant.get('gmv_share'))}。")
             if zh
             else ("Share by fitted model", f"{top_variant.get('label')} accounts for {fmt.pct(top_variant.get('gmv_share'))}.")
         ),
         "brand_share": (("品牌占比", "按品牌拆分 GMV。") if zh else ("Share by brand", "GMV by brand.")),
         "sku_pareto": (("SKU 集中度", "按 GMV 排序的累计占比曲线。") if zh else ("SKU concentration", "Cumulative share by GMV rank.")),
         "price_band_share": (
-            (f"价格带占比", f"{top_band.get('label')}占 {fmt.pct(top_band.get('gmv_share'))}。")
+            ("价格带占比", f"{top_band.get('label')}占 {fmt.pct(top_band.get('gmv_share'))}。")
             if zh
             else ("Share by price band", f"{top_band.get('label')} accounts for {fmt.pct(top_band.get('gmv_share'))}.")
         ),
         "order_value_hist": (("订单金额分布", "按订单金额分箱的订单占比。") if zh else ("Order-value distribution", "Share of orders by order value.")),
         "aft_lag": (
-            (f"售后滞后分布", f"最常见区间 {top_lag.get('bin')} 天，占 {fmt.pct(top_lag.get('share'))}。")
+            ("售后滞后分布", f"最常见区间 {top_lag.get('bin')} 天，占 {fmt.pct(top_lag.get('share'))}。")
             if zh
             else ("After-sales lag", f"Most common lag: {top_lag.get('bin')} days ({fmt.pct(top_lag.get('share'))}).")
         ),
         "aft_reason": (
-            (f"售后原因", f"最常见原因占 {fmt.pct(top_reason.get('share'))}。")
+            ("售后原因", f"最常见原因占 {fmt.pct(top_reason.get('share'))}。")
             if zh
             else ("After-sales reasons", f"Top reason accounts for {fmt.pct(top_reason.get('share'))}.")
         ),

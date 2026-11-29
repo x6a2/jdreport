@@ -17,9 +17,10 @@ Two derived facts matter downstream:
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 from .mapping.profile import Profile
 
@@ -203,9 +204,7 @@ class Band:
     def contains(self, value: float) -> bool:
         if self.min is not None and value < self.min:
             return False
-        if self.max is not None and value >= self.max:
-            return False
-        return True
+        return not (self.max is not None and value >= self.max)
 
 
 class PriceBands:
@@ -247,14 +246,14 @@ def weekday_labels(locale: str = "zh-CN") -> list[str]:
 
 
 __all__ = [
+    "WEEKDAY_NAMES_EN",
+    "WEEKDAY_NAMES_ZH",
     "Band",
     "Calendar",
     "Period",
     "Phase",
     "PriceBands",
     "Segment",
-    "WEEKDAY_NAMES_EN",
-    "WEEKDAY_NAMES_ZH",
     "parse_date",
     "parse_period_arg",
     "parse_periods",

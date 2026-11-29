@@ -25,9 +25,10 @@ import logging
 import re
 import threading
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -58,11 +59,11 @@ from .clean.normalize import (
 from .ingest.reader import RawTable, read_table
 from .mapping.extract import coverage_report, extract_slot, stack
 from .mapping.profile import Profile
-from .render.charts import render_charts
-from .render.report import render_report
 from .metrics.core import PeriodData, prepare_period
 from .metrics.invariants import Invariant, failed, verify
-from .periods import Calendar, Period, PriceBands, parse_periods
+from .periods import Calendar, Period, PriceBands
+from .render.charts import render_charts
+from .render.report import render_report
 
 log = logging.getLogger("jdreport.pipeline")
 
@@ -107,7 +108,7 @@ class AnalysisRequest:
     progress: Callable[[str], None] | None = None
     #: Cooperative cancellation for the UI.  Checked between phases, so a run
     #: stops at the next boundary instead of being killed mid-write.
-    cancel: "threading.Event | None" = None
+    cancel: threading.Event | None = None
     #: filename -> {field: column}.  A manual mapping made on screen 2; it beats
     #: the profile's aliases for that one file and is recorded in the manifest.
     column_overrides: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
@@ -236,7 +237,7 @@ def _repair_impact(
 def _annotate_checks(
     checks: list[CheckResult],
     repair_impact: dict[str, dict[str, float]],
-    request: "AnalysisRequest",
+    request: AnalysisRequest,
 ) -> None:
     """Attach the money at stake, the user's choice and their confirmation."""
     for check in checks:
@@ -332,7 +333,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
     after_frame, after_stats = (
         clean_aftersales(raw["aftersales"], profile) if not raw["aftersales"].empty else (pd.DataFrame(), CleanStats())
     )
-    traffic_frame, traffic_stats = (
+    _traffic_frame, traffic_stats = (
         clean_traffic(raw["traffic"], profile) if not raw["traffic"].empty else (pd.DataFrame(), CleanStats())
     )
     stats = {"sales": sales_stats, "aftersales": after_stats, "traffic": traffic_stats}

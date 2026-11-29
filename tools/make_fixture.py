@@ -1292,7 +1292,7 @@ def verify(out_dir: Path, *, verbose: bool = False) -> dict[str, Any]:
     try:
         plain = decrypt_xlsx(raw, PASSWORD)
         checker.ok("trap.encrypted_file/decrypt", f"decrypted {len(plain)} bytes")
-    except Exception as exc:  # noqa: BLE001 - any failure is the finding
+    except Exception as exc:
         checker.fail("trap.encrypted_file/decrypt", f"{type(exc).__name__}: {exc}")
         plain = b""
     if plain:
@@ -1305,7 +1305,7 @@ def verify(out_dir: Path, *, verbose: bool = False) -> dict[str, Any]:
         )
     try:
         decrypt_xlsx(raw, "definitely-not-the-password")
-    except Exception:  # noqa: BLE001
+    except Exception:
         checker.ok("trap.encrypted_file/wrong_password", "wrong password rejected")
     else:
         checker.fail("trap.encrypted_file/wrong_password", "wrong password was accepted")

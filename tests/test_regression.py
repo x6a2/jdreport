@@ -43,7 +43,7 @@ def compare(expected, actual, path: str = "") -> list[str]:
             return [f"{where}: expected list, got {type(actual).__name__}"]
         if len(expected) != len(actual):
             return [f"{where}: length {len(actual)} != expected {len(expected)}"]
-        for index, (left, right) in enumerate(zip(expected, actual)):
+        for index, (left, right) in enumerate(zip(expected, actual, strict=True)):
             problems.extend(compare(left, right, f"{where}[{index}]"))
         return problems
 

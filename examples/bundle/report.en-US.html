@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2 performance review · facts only</title>
+<style>/* Shared by report.zh-CN.html.j2 and report.en-US.html.j2.
+   One stylesheet, two languages: the layout must be identical so a reader can
+   compare the two documents side by side. */
+:root {
+  --ink: #1d2433;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --paper: #ffffff;
+  --bg: #f6f7f9;
+  --p1: #a7b0be;
+  --p2: #3d6bff;
+  --up: #0f7b4f;
+  --down: #b42318;
+  --warn-bg: #fff8e6;
+  --warn-line: #f0c36d;
+  --block-bg: #fef3f2;
+  --block-line: #f3b3ab;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.65 "Noto Sans SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif;
+}
+.page { max-width: 1100px; margin: 0 auto; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin: 0 0 20px;
+}
+h1 { font-size: 28px; line-height: 1.3; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 15px; margin: 24px 0 10px; color: var(--ink); }
+p { margin: 0 0 12px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.lede { font-size: 16px; margin: 0 0 22px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0 0 6px; }
+.kpi { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fcfcfd; }
+.kpi .label { color: var(--muted); font-size: 12px; letter-spacing: 0.02em; }
+.kpi .value { font-size: 20px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi .change { font-size: 12px; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #f1f3f5; font-weight: 600; font-size: 12.5px; color: #374151; }
+td.num, th.num { text-align: right; }
+tr.total td { font-weight: 600; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--muted); }
+.fig { margin: 18px 0 22px; }
+.fig img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.fig figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.banner { border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; font-size: 13.5px; }
+.banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+.banner.block { background: var(--block-bg); border: 1px solid var(--block-line); }
+.banner.info { background: #f2f6ff; border: 1px solid #c9d8ff; }
+.note { color: var(--muted); font-size: 12.5px; margin: -8px 0 16px; }
+.judge { border: 1px dashed var(--line); border-radius: 8px; padding: 16px 18px; background: #fbfbfc; }
+.judge .placeholder { color: var(--muted); font-size: 13.5px; margin: 0; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.warn { background: var(--warn-bg); border-color: var(--warn-line); color: #8a5a00; }
+.pill.block { background: var(--block-bg); border-color: var(--block-line); color: #92251c; }
+.pill.info { background: #f2f6ff; border-color: #c9d8ff; color: #27469b; }
+footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 28px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-col { grid-template-columns: 1fr; }
+  .card { padding: 20px 18px; }
+}
+@media print {
+  body { background: #fff; padding: 0; }
+  .card { border: none; padding: 0 0 18px; margin: 0 0 8px; break-inside: avoid; }
+  .fig { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}</style>
+</head>
+<body>
+<div class="page">
+
+
+<header class="card">
+  <h1>P2 performance review</h1>
+  <p class="sub">P1: Sep 24, 2026 – Oct 23, 2026 (30 days) · P2: Oct 24, 2026 – Nov 23, 2026 (31 days) · facts only</p>
+  <p class="lede">GMV +67.5%: order count accounted for +79.2%, average order value for -6.6%, and the interaction of the two for -5.2%. The three add up; nothing is left over.</p>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">GMV</div>
+      <div class="value">¥212.02K</div>
+      <div class="change up">+67.5% ▲</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Orders</div>
+      <div class="value">1,045</div>
+      <div class="change up">+79.2% ▲</div>
+    </div>
+    <div class="kpi">
+      <div class="label">AOV</div>
+      <div class="value">¥202.89</div>
+      <div class="change down">-6.6% ▼</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Buyers</div>
+      <div class="value">722</div>
+      <div class="change flat">—</div>
+    </div>
+    <div class="kpi">
+      <div class="label">After-sales rate</div>
+      <div class="value">7.8%</div>
+      <div class="change down">-32.6% ▼</div>
+    </div>
+  </div>
+</header>
+
+<section class="card" id="ch01">
+  <h2>01 Data and definitions</h2>
+
+  <table>
+    <thead><tr><th>Period</th><th>Window</th><th class="num">Days</th><th class="num">Promo days</th><th class="num">Holidays</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td>Sep 24, 2026 – Oct 23, 2026</td><td class="num">30</td><td class="num">0</td><td class="num">7</td></tr>
+      <tr><td>P2</td><td>Oct 24, 2026 – Nov 23, 2026</td><td class="num">31</td><td class="num">21</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+
+  <div class="banner info">
+    The two windows differ in length (30 vs 31 days) and P2 contains 21 promotional days, so per-day figures are shown next to totals, with both the absolute change and the percentage.
+  </div>
+
+  <div class="banner warn">
+    The after-sales export stops on Nov 13, 2026, 10 days before the sales window closes on Nov 23, 2026. Even a 15-day observation window reaches only Nov 28, 2026, so orders placed at the end of the window have not had time to generate a service request. After-sales metrics are therefore <strong>estimates</strong> (right-censored) and biased low. 57 orders were still open at the cut-off (4.9%), which is the available proxy for that lag.
+  </div>
+
+  <h3>Inputs</h3>
+  <table>
+    <thead><tr><th>Slot</th><th>File</th><th class="num">Rows</th><th class="num">Header row</th><th>Encrypted</th><th>sha256 (12)</th></tr></thead>
+    <tbody>
+      <tr><td>sales</td><td>sales_2026-09-24_2026-10-24.xlsx</td><td class="num">701</td><td class="num">1</td><td>yes</td><td><code>d259a60c1f33</code></td></tr>
+      <tr><td>sales</td><td>sales_2026-10-24_2026-11-23.xlsx</td><td class="num">1,190</td><td class="num">1</td><td>no</td><td><code>5b9e2d10aa4d</code></td></tr>
+      <tr><td>aftersales</td><td>aftersales_2026-09-24_2026-10-24.xlsx</td><td class="num">67</td><td class="num">2</td><td>no</td><td><code>df9e1e4f39a8</code></td></tr>
+      <tr><td>aftersales</td><td>aftersales_2026-10-24_2026-11-13.xlsx</td><td class="num">81</td><td class="num">2</td><td>no</td><td><code>b8dea0ee0101</code></td></tr>
+      <tr><td>traffic</td><td>traffic_2026-10-24_2026-11-23.csv</td><td class="num">31</td><td class="num">1</td><td>no</td><td><code>f64ab1951486</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Data checks</h3>
+  <p class="note">9 findings; 12 of 12 identities hold. Each finding carries the measured impact; the repair was applied by the pipeline.</p>
+  <table>
+    <thead><tr><th>Check</th><th>Level</th><th>Action</th><th>Impact</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Encrypted file<br><code>trap.encrypted_file</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>password_persisted=false</td>
+      </tr>
+      <tr>
+        <td>Header offset<br><code>trap.header_offset</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>files=2</td>
+      </tr>
+      <tr>
+        <td>Overlapping day across files<br><code>trap.dup_day_across_files</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>drop</td>
+        <td>overlap_days=1, rows_dropped=35, rows_remaining=1856, row_share=0.0185, orders_after=1832</td>
+      </tr>
+      <tr>
+        <td>Numeric cell with text<br><code>trap.numeric_with_text</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>cells=19, cells_repaired=19</td>
+      </tr>
+      <tr>
+        <td>Deleted-status rows<br><code>trap.deleted_status_prefix</code></td>
+        <td><span class="pill info">info</span></td>
+        <td>drop</td>
+        <td>rows=206, row_share=0.111, zero_amount_rows=105, zero_amount_share=0.5097, orders_remaining=1628</td>
+      </tr>
+      <tr>
+        <td>Multi-SKU order amount repeated<br><code>trap.multi_sku_amount_dup</code></td>
+        <td><span class="pill info">info</span></td>
+        <td>note</td>
+        <td>orders=22, rows=46, gmv_if_summed_by_row=21384.3, gmv_by_order=10157.8, overstatement=11226.4</td>
+      </tr>
+      <tr>
+        <td>PII columns<br><code>privacy.pii_column</code></td>
+        <td><span class="pill block">block</span></td>
+        <td>drop</td>
+        <td>columns=8</td>
+      </tr>
+      <tr>
+        <td>After-sales right-censoring<br><code>trap.aftersales_right_censor</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>estimated=true, horizon_days=15</td>
+      </tr>
+      <tr>
+        <td>Comparability<br><code>trap.comparability</code></td>
+        <td><span class="pill warn">warn</span></td>
+        <td>note</td>
+        <td>window_days, promo_days, holiday_days</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch02">
+  <h2>02 Volume and efficiency</h2>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">P1</th><th class="num">P2</th><th class="num">Change</th></tr></thead>
+    <tbody>
+      <tr><td>GMV (order amount)</td><td class="num">¥126,587.60</td><td class="num">¥212,021.86</td><td class="num up">+67.5% ▲</td></tr>
+      <tr><td>GMV per day</td><td class="num">¥4,219.59</td><td class="num">¥6,839.41</td><td class="num up">+62.1% ▲</td></tr>
+      <tr><td>Orders</td><td class="num">583</td><td class="num">1,045</td><td class="num up">+79.2% ▲</td></tr>
+      <tr><td>Orders per day</td><td class="num">19</td><td class="num">34</td><td class="num flat">—</td></tr>
+      <tr><td>Units</td><td class="num">783</td><td class="num">1,404</td><td class="num up">+79.3% ▲</td></tr>
+      <tr><td>AOV</td><td class="num">¥217.13</td><td class="num">¥202.89</td><td class="num down">-6.6% ▼</td></tr>
+      <tr><td>ASP</td><td class="num">¥161.67</td><td class="num">¥151.01</td><td class="num down">-6.6% ▼</td></tr>
+      <tr><td>Merchant receivable</td><td class="num">¥119,624.80</td><td class="num">¥200,359.90</td><td class="num flat">—</td></tr>
+      <tr><td>Valid orders</td><td class="num">553</td><td class="num">998</td><td class="num flat">—</td></tr>
+      <tr><td>Valid GMV</td><td class="num">¥120,585.23</td><td class="num">¥202,664.77</td><td class="num flat">—</td></tr>
+      <tr><td>Cancellation rate</td><td class="num">5.1%</td><td class="num">4.5%</td><td class="num flat">—</td></tr>
+      <tr><td>Discount rate</td><td class="num">7.4%</td><td class="num">14.7%</td><td class="num flat">—</td></tr>
+      <tr><td>Buyers</td><td class="num">492</td><td class="num">722</td><td class="num flat">—</td></tr>
+      <tr><td>Repeat-buyer rate</td><td class="num">15.9%</td><td class="num">31.4%</td><td class="num flat">—</td></tr>
+      <tr><td>ARPO</td><td class="num">¥257.29</td><td class="num">¥293.66</td><td class="num flat">—</td></tr>
+    </tbody>
+  </table>
+  <p class="note">GMV is the order amount, taken once per order after de-duplication, not the paid amount. The cancellation rate is 1 − valid orders / all orders, cancelled ones included.</p>
+</section>
+
+<section class="card" id="ch03">
+  <h2>03 Timing</h2>
+  <figure class="fig"><img src="charts/01_daily_gmv.png" alt="Daily GMV"><figcaption>Fig. 1 Daily GMV — Peak day Nov 7, 2026: ¥13,539.70.</figcaption></figure>
+  <figure class="fig"><img src="charts/02_daily_orders.png" alt="Daily orders"><figcaption>Fig. 2 Daily orders — Orders per day.</figcaption></figure>
+  <figure class="fig"><img src="charts/03_daily_aov.png" alt="Daily AOV"><figcaption>Fig. 3 Daily AOV — Average order value per day.</figcaption></figure>
+  <figure class="fig"><img src="charts/04_cumulative_gmv.png" alt="Cumulative GMV"><figcaption>Fig. 4 Cumulative GMV — Cumulative total: ¥212,021.86.</figcaption></figure>
+  <figure class="fig"><img src="charts/05_segment_gmv.png" alt="GMV per day by segment"><figcaption>Fig. 5 GMV per day by segment — Segments come from P2; P1 has no promo days and therefore no promo bar. Segments differ in length, so compare per-day values.</figcaption></figure>
+  <figure class="fig"><img src="charts/06_hourly_gmv.png" alt="Hourly structure"><figcaption>Fig. 6 Hourly structure — Share of GMV by hour of day.</figcaption></figure>
+  <figure class="fig"><img src="charts/07_weekday_gmv.png" alt="Weekday structure"><figcaption>Fig. 7 Weekday structure — GMV by day of week.</figcaption></figure>
+  <h3>Segments</h3>
+  <table>
+    <thead><tr><th>Segment</th><th>Window</th><th class="num">Days</th><th class="num">GMV</th><th class="num">GMV / day</th><th class="num">Orders</th><th class="num">AOV</th></tr></thead>
+    <tbody>
+      <tr><td>预热期</td><td>Oct 24, 2026 – Oct 31, 2026</td><td class="num">8</td><td class="num">¥50,900.80</td><td class="num">¥6,362.60</td><td class="num">262</td><td class="num">¥194.28</td></tr>
+      <tr><td>大促期</td><td>Nov 1, 2026 – Nov 10, 2026</td><td class="num">10</td><td class="num">¥88,813.15</td><td class="num">¥8,881.32</td><td class="num">442</td><td class="num">¥200.93</td></tr>
+      <tr><td>峰值日</td><td>Nov 11, 2026 – Nov 11, 2026</td><td class="num">1</td><td class="num">¥12,446.65</td><td class="num">¥12,446.65</td><td class="num">67</td><td class="num">¥185.77</td></tr>
+      <tr><td>返场期</td><td>Nov 12, 2026 – Nov 13, 2026</td><td class="num">2</td><td class="num">¥10,216.15</td><td class="num">¥5,108.07</td><td class="num">57</td><td class="num">¥179.23</td></tr>
+      <tr><td>日常</td><td>Nov 14, 2026 – Nov 23, 2026</td><td class="num">10</td><td class="num">¥49,645.11</td><td class="num">¥4,964.51</td><td class="num">217</td><td class="num">¥228.78</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Daily GMV in P2 has a coefficient of variation of 0.355; the peak day is Nov 7, 2026 at ¥13,539.70.</p>
+</section>
+
+<section class="card" id="ch04">
+  <h2>04 Assortment</h2>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+    <tbody>
+      <tr><td>SKUs</td><td class="num">9</td><td class="num">9</td></tr>
+      <tr><td>Fitted models</td><td class="num">3</td><td class="num">3</td></tr>
+      <tr><td>Top 1% SKU share of GMV</td><td class="num">18.9%</td><td class="num">22.8%</td></tr>
+      <tr><td>Top 10% SKU share of GMV</td><td class="num">18.9%</td><td class="num">22.8%</td></tr>
+      <tr><td>Top 10 SKU GMV (total)</td><td class="num">¥126,587.60</td><td class="num">¥212,021.86</td></tr>
+      <tr><td>New SKU share of GMV</td><td class="num">—</td><td class="num">6.8%</td></tr>
+      <tr><td>Churned SKU share of GMV</td><td class="num">—</td><td class="num">8.8%</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig"><img src="charts/08_variant_share.png" alt="Share by fitted model"><figcaption>Fig. 8 Share by fitted model — A2 Pro accounts for 53.1%.</figcaption></figure>
+  <figure class="fig"><img src="charts/09_brand_share.png" alt="Share by brand"><figcaption>Fig. 9 Share by brand — GMV by brand.</figcaption></figure>
+  <figure class="fig"><img src="charts/10_sku_pareto.png" alt="SKU concentration"><figcaption>Fig. 10 SKU concentration — Cumulative share by GMV rank.</figcaption></figure>
+
+  <div class="two-col">
+    <div>
+      <h3>Fitted model</h3>
+      <table>
+        <thead><tr><th>Model</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Prev. share</th></tr></thead>
+        <tbody>
+          <tr><td>A2 Pro</td><td class="num">¥112,637.67</td><td class="num">53.1%</td><td class="num">36.2%</td></tr>
+          <tr><td>X9</td><td class="num">¥71,098.05</td><td class="num">33.5%</td><td class="num">45.5%</td></tr>
+          <tr><td>A1</td><td class="num">¥28,286.14</td><td class="num">13.3%</td><td class="num">18.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Brand</h3>
+      <table>
+        <thead><tr><th>Brand</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Prev. share</th></tr></thead>
+        <tbody>
+          <tr><td>Lumen</td><td class="num">¥187,613.62</td><td class="num">88.5%</td><td class="num">81.7%</td></tr>
+          <tr><td>Halcyon</td><td class="num">¥24,408.24</td><td class="num">11.5%</td><td class="num">18.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>SKUs</h3>
+  <table>
+    <thead><tr><th>SKU</th><th>Name</th><th>Model</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Units</th><th class="num">Orders</th></tr></thead>
+    <tbody>
+      <tr><td><code>SKU-LM-A2P-PRO</code></td><td>Lumen 净水器滤芯 适配 A2 Pro 型 增强版</td><td>A2 Pro</td><td class="num">¥48,293.88</td><td class="num">22.8%</td><td class="num">260</td><td class="num">192</td></tr>
+      <tr><td><code>SKU-LM-A2P-STD</code></td><td>Lumen 净水器滤芯 适配 A2 Pro 型 标准版</td><td>A2 Pro</td><td class="num">¥41,691.39</td><td class="num">19.7%</td><td class="num">309</td><td class="num">227</td></tr>
+      <tr><td><code>SKU-LM-X9-STD</code></td><td>Lumen 净水器滤芯 适配 X9 型 标准版</td><td>X9</td><td class="num">¥34,706.01</td><td class="num">16.4%</td><td class="num">141</td><td class="num">109</td></tr>
+      <tr><td><code>SKU-LM-X9-PRO</code></td><td>Lumen 净水器滤芯 适配 X9 型 增强版</td><td>X9</td><td class="num">¥26,007.49</td><td class="num">12.3%</td><td class="num">87</td><td class="num">67</td></tr>
+      <tr><td><code>SKU-LM-A1-STD</code></td><td>Lumen 净水器滤芯 适配 A1 型 标准版</td><td>A1</td><td class="num">¥22,599.72</td><td class="num">10.7%</td><td class="num">268</td><td class="num">206</td></tr>
+      <tr><td><code>SKU-LM-A2P-MINI</code></td><td>Lumen 净水器滤芯 适配 A2 Pro 型 迷你版</td><td>A2 Pro</td><td class="num">¥14,315.13</td><td class="num">6.8%</td><td class="num">128</td><td class="num">99</td></tr>
+      <tr><td><code>SKU-HL-X9-GEN</code></td><td>Halcyon 净水器滤芯 适配 X9 型 通用版</td><td>X9</td><td class="num">¥10,384.55</td><td class="num">4.9%</td><td class="num">50</td><td class="num">38</td></tr>
+      <tr><td><code>SKU-HL-A2P-GEN</code></td><td>Halcyon 净水器滤芯 适配 A2 Pro 型 通用版</td><td>A2 Pro</td><td class="num">¥8,337.27</td><td class="num">3.9%</td><td class="num">75</td><td class="num">60</td></tr>
+      <tr><td><code>SKU-HL-A1-GEN</code></td><td>Halcyon 净水器滤芯 适配 A1 型 通用版</td><td>A1</td><td class="num">¥5,686.42</td><td class="num">2.7%</td><td class="num">86</td><td class="num">60</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="ch05">
+  <h2>05 Price structure</h2>
+  <figure class="fig"><img src="charts/11_price_band_share.png" alt="Share by price band"><figcaption>Fig. 11 Share by price band — 200–250 元 accounts for 27.5%.</figcaption></figure>
+  <figure class="fig"><img src="charts/12_order_value_hist.png" alt="Order-value distribution"><figcaption>Fig. 12 Order-value distribution — Share of orders by order value.</figcaption></figure>
+  <table>
+    <thead><tr><th>Band</th><th class="num">P1 share</th><th class="num">P2 share</th><th class="num">P2 GMV</th><th class="num">P2 AOV</th></tr></thead>
+    <tbody>
+      <tr><td>200–250 元</td><td class="num">19.3%</td><td class="num">27.5%</td><td class="num">¥58,306.13</td><td class="num">¥256.86</td></tr>
+      <tr><td>150–200 元</td><td class="num">17.2%</td><td class="num">19.8%</td><td class="num">¥41,910.41</td><td class="num">¥183.82</td></tr>
+      <tr><td>250–300 元</td><td class="num">27.6%</td><td class="num">16.5%</td><td class="num">¥34,967.76</td><td class="num">¥317.89</td></tr>
+      <tr><td>100 元以下</td><td class="num">18.3%</td><td class="num">13.3%</td><td class="num">¥28,185.02</td><td class="num">¥106.36</td></tr>
+      <tr><td>300 元以上</td><td class="num">10.5%</td><td class="num">12.1%</td><td class="num">¥25,745.74</td><td class="num">¥390.09</td></tr>
+      <tr><td>100–150 元</td><td class="num">7.0%</td><td class="num">10.8%</td><td class="num">¥22,906.80</td><td class="num">¥143.17</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Bands are cut on the list price (lower bound inclusive, upper exclusive). The discount rate is 1 − Σ line GMV / Σ (list price × units); in P2 it is 14.7%.</p>
+</section>
+
+<section class="card" id="ch06">
+  <h2>06 Customers</h2>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">P2</th></tr></thead>
+    <tbody>
+      <tr><td>Return rate across periods</td><td class="num">51.2%</td></tr>
+      <tr><td>Previous-period buyers</td><td class="num">492</td></tr>
+      <tr><td>Current-period buyers</td><td class="num">722</td></tr>
+      <tr><td>Returning buyers</td><td class="num">252</td></tr>
+      <tr><td>New buyers</td><td class="num">470</td></tr>
+      <tr><td>New-buyer share</td><td class="num">65.1%</td></tr>
+      <tr><td>Returning-buyer GMV</td><td class="num">¥67,779.11</td></tr>
+      <tr><td>Returning-buyer share of GMV</td><td class="num">32.0%</td></tr>
+      <tr><td>Returning-buyer AOV</td><td class="num">¥268.96</td></tr>
+      <tr><td>New-buyer AOV</td><td class="num">¥306.90</td></tr>
+      <tr><td>AOV gap</td><td class="num">¥-37.93</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The return rate is divided by the number of buyers in the previous period. Buyers are de-duplicated on a salted hash of the account, so no account text reaches the report.</p>
+</section>
+
+<section class="card" id="ch07">
+  <h2>07 After-sales</h2>
+  <div class="banner warn">The after-sales window closes before the sales window ends, so every rate below is an <strong>estimate</strong> and biased downward.</div>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+    <tbody>
+      <tr><td>Orders with after-sales</td><td class="num">67</td><td class="num">81</td></tr>
+      <tr><td>After-sales rate</td><td class="num">11.5%</td><td class="num">7.8%</td></tr>
+      <tr><td>Physically returned units</td><td class="num">43</td><td class="num">61</td></tr>
+      <tr><td>Physical return rate</td><td class="num">5.5%</td><td class="num">4.3%</td></tr>
+      <tr><td>Refund amount</td><td class="num">¥4,674.52</td><td class="num">¥5,832.14</td></tr>
+      <tr><td>Refund rate</td><td class="num">3.9%</td><td class="num">2.9%</td></tr>
+      <tr><td>Refund per order</td><td class="num">¥69.77</td><td class="num">¥72.00</td></tr>
+      <tr><td>After-sales cancellation rate</td><td class="num">13.4%</td><td class="num">6.2%</td></tr>
+      <tr><td>Auto-audit rate</td><td class="num">20.9%</td><td class="num">28.4%</td></tr>
+      <tr><td>Median lag</td><td class="num">2.3 days</td><td class="num">1.4 days</td></tr>
+      <tr><td>Share within 3 days</td><td class="num">58.2%</td><td class="num">79.0%</td></tr>
+      <tr><td>Flash-refund share</td><td class="num">25.4%</td><td class="num">21.0%</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig"><img src="charts/13_aft_lag.png" alt="After-sales lag"><figcaption>Fig. 13 After-sales lag — Most common lag: 1-2 days (35.8%).</figcaption></figure>
+  <figure class="fig"><img src="charts/14_aft_reason.png" alt="After-sales reasons"><figcaption>Fig. 14 After-sales reasons — Top reason accounts for 34.6%.</figcaption></figure>
+  <figure class="fig"><img src="charts/15_aft_variant_rate.png" alt="After-sales rate by model"><figcaption>Fig. 15 After-sales rate by model — Services divided by orders of that model.</figcaption></figure>
+
+  <div class="two-col">
+    <div>
+      <h3>Lag before request</h3>
+      <table>
+        <thead><tr><th>Days</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+        <tbody>
+          <tr><td>&lt;1</td><td class="num">23.9%</td><td class="num">29.6%</td></tr>
+          <tr><td>1-2</td><td class="num">20.9%</td><td class="num">35.8%</td></tr>
+          <tr><td>2-3</td><td class="num">13.4%</td><td class="num">13.6%</td></tr>
+          <tr><td>3-5</td><td class="num">17.9%</td><td class="num">12.3%</td></tr>
+          <tr><td>5-7</td><td class="num">11.9%</td><td class="num">3.7%</td></tr>
+          <tr><td>7-15</td><td class="num">9.0%</td><td class="num">3.7%</td></tr>
+          <tr><td>15-30</td><td class="num">3.0%</td><td class="num">1.2%</td></tr>
+          <tr><td>&gt;30</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Reasons</h3>
+      <table>
+        <thead><tr><th>Reason</th><th class="num">P1</th><th class="num">P2</th></tr></thead>
+        <tbody>
+          <tr><td>商品质量问题</td><td class="num">26.9%</td><td class="num">34.6%</td></tr>
+          <tr><td>尺寸/型号不匹配</td><td class="num">14.9%</td><td class="num">24.7%</td></tr>
+          <tr><td>7天无理由退货</td><td class="num">20.9%</td><td class="num">18.5%</td></tr>
+          <tr><td>其他</td><td class="num">4.5%</td><td class="num">4.9%</td></tr>
+          <tr><td>价格问题</td><td class="num">7.5%</td><td class="num">4.9%</td></tr>
+          <tr><td>包装破损</td><td class="num">11.9%</td><td class="num">4.9%</td></tr>
+          <tr><td>少件/漏发</td><td class="num">7.5%</td><td class="num">4.9%</td></tr>
+          <tr><td>发错货</td><td class="num">6.0%</td><td class="num">2.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>After-sales rate by model</h3>
+  <table>
+    <thead><tr><th>Model</th><th class="num">P1</th><th class="num">P2</th><th class="num">P2 orders</th><th class="num">P2 services</th></tr></thead>
+    <tbody>
+      <tr><td>X9</td><td class="num">12.2%</td><td class="num">8.9%</td><td class="num">214</td><td class="num">19</td></tr>
+      <tr><td>A2 Pro</td><td class="num">14.9%</td><td class="num">8.0%</td><td class="num">577</td><td class="num">46</td></tr>
+      <tr><td>A1</td><td class="num">6.9%</td><td class="num">6.0%</td><td class="num">266</td><td class="num">16</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Denominators: after-sales rate = orders with a service / orders; physical return rate = returned units / units; refund rate = refund amount / merchant receivable.</p>
+</section>
+
+<section class="card judge" data-judge="ch08" id="ch08">
+  <h2>08 Cross-insights</h2>
+  <div class="slot" data-slot="ch08.why_growth"></div>
+  <p class="placeholder">This section needs the enhancement pass (“Generate the full report”).</p>
+</section>
+
+<section class="card" id="ch09">
+  <h2>09 Risk register</h2>
+  <p class="note">Levels and impact come from the data checks; only the quantitative part of any consequence is stated.</p>
+  <table>
+    <thead><tr><th>Level</th><th>Risk</th><th>Action</th><th>Basis / impact</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>Encrypted file</td>
+        <td>note</td>
+        <td>password_persisted=false</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>Header offset</td>
+        <td>note</td>
+        <td>files=2</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>Overlapping day across files</td>
+        <td>drop</td>
+        <td>overlap_days=1, rows_dropped=35, rows_remaining=1856, row_share=0.0185, orders_after=1832</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>Numeric cell with text</td>
+        <td>note</td>
+        <td>cells=19, cells_repaired=19</td>
+      </tr>
+      <tr>
+        <td><span class="pill info">info</span></td>
+        <td>Deleted-status rows</td>
+        <td>drop</td>
+        <td>rows=206, row_share=0.111, zero_amount_rows=105, zero_amount_share=0.5097, orders_remaining=1628</td>
+      </tr>
+      <tr>
+        <td><span class="pill info">info</span></td>
+        <td>Multi-SKU order amount repeated</td>
+        <td>note</td>
+        <td>orders=22, rows=46, gmv_if_summed_by_row=21384.3, gmv_by_order=10157.8, overstatement=11226.4</td>
+      </tr>
+      <tr>
+        <td><span class="pill block">block</span></td>
+        <td>PII columns</td>
+        <td>drop</td>
+        <td>columns=8</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>After-sales right-censoring</td>
+        <td>note</td>
+        <td>estimated=true, horizon_days=15</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">warn</span></td>
+        <td>Comparability</td>
+        <td>note</td>
+        <td>window_days, promo_days, holiday_days</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card judge" data-judge="ch10" id="ch10">
+  <h2>10 Recommendations</h2>
+  <div class="slot" data-slot="ch10.actions"></div>
+  <p class="placeholder">This section needs the enhancement pass (“Generate the full report”).</p>
+</section>
+
+<section class="card" id="appendix">
+  <h2>Appendix</h2>
+
+  <h3>Identities</h3>
+  <table>
+    <thead><tr><th>Invariant</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td><code>inv.1.daily_gmv.P1</code></td><td>holds</td><td>sum(daily.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.2.segment_gmv.P1</code></td><td>holds</td><td>sum(segment.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.3.price_band_gmv.P1</code></td><td>holds</td><td>sum(price_band.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.4.variant_gmv.P1</code></td><td>holds</td><td>sum(variant.gmv)=126587.6 vs gmv=126587.6</td></tr>
+      <tr><td><code>inv.6.valid_orders.P1</code></td><td>holds</td><td>valid_orders=553 &lt;= orders=583</td></tr>
+      <tr><td><code>inv.1.daily_gmv.P2</code></td><td>holds</td><td>sum(daily.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.2.segment_gmv.P2</code></td><td>holds</td><td>sum(segment.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.3.price_band_gmv.P2</code></td><td>holds</td><td>sum(price_band.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.4.variant_gmv.P2</code></td><td>holds</td><td>sum(variant.gmv)=212021.86 vs gmv=212021.86</td></tr>
+      <tr><td><code>inv.6.valid_orders.P2</code></td><td>holds</td><td>valid_orders=998 &lt;= orders=1045</td></tr>
+      <tr><td><code>inv.5.line_allocation</code></td><td>holds</td><td>1628 order(s) reconcile exactly</td></tr>
+      <tr><td><code>inv.7.no_nan</code></td><td>holds</td><td>no NaN or Infinity in facts</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Missing values and why</h3>
+  <table>
+    <thead><tr><th>Field</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>metrics.P1.structure.new_sku_gmv_share</code></td><td>no earlier period to compare with</td></tr>
+      <tr><td><code>metrics.P1.structure.churned_sku_share</code></td><td>no earlier period to compare with</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What the pipeline did</h3>
+  <ul>
+    <li>Read 5 files by slot, located each header automatically, and decrypted the encrypted one in memory (the password is never written to disk).</li>
+    <li>Dropped PII columns: none.</li>
+    <li>For a day exported by two files, kept the file whose window starts later and dropped the duplicate rows; excluded deleted rows from GMV; allocated every order amount across its lines to the cent.</li>
+    <li>Scanned the finished bundle once more for personal data; the result is in <code>qa_flags.md</code>.</li>
+  </ul>
+  <p class="note">facts_hash <code>0f693db7b17165516b81f5ccd28a87cfdf4c52c7b99c5b04bfad6e577ee36be6</code> · bundle_hash <code>ecc2f5c958b3efe917351b297bed163d9d59de9cf8552a9f8f11f59c43a7adb5</code></p>
+</section>
+
+<footer>
+  P1 = Sep 24, 2026 – Oct 23, 2026 · P2 = Oct 24, 2026 – Nov 23, 2026 · generated — · data checks not yet confirmed by the user
+</footer>
+</div>
+</body>
+</html>

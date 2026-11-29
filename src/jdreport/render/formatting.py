@@ -35,9 +35,7 @@ MONTHS_EN = (
 def _is_missing(value: Any) -> bool:
     if value is None:
         return True
-    if isinstance(value, float) and value != value:
-        return True
-    return False
+    return isinstance(value, float) and value != value
 
 
 def _group(value: float, digits: int) -> str:
