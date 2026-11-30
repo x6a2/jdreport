@@ -139,7 +139,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   </div>
 
   <div class="banner warn">
-    售后导出止于 2026-11-13，比销售窗口结束 2026-11-23 早了 10 天；按 15 天观察期推算到 2026-11-28，仍没有覆盖到窗口末尾下的单。所以售后指标是<strong>估算值</strong>（右截断），会偏低。截止时仍有 57 单未完成（占 4.9%），可作为观察期的代理指标。
+    售后导出覆盖到 2026-11-13，销售窗口在 2026-11-23 结束，只多覆盖了 -10 天；按 15 天观察期还缺 25 天，窗口末尾下的售后单还没发生完。所以售后指标是<strong>估算值</strong>（右截断），会偏低。截止时仍有 47 单未完成（占 4.5%），可作为观察期的代理指标。
   </div>
 
   <h3>数据来源</h3>
@@ -181,7 +181,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
         <td>数字带文字<br><code>trap.numeric_with_text</code></td>
         <td><span class="pill warn">warn</span></td>
         <td>note</td>
-        <td>cells=19, cells_repaired=19</td>
+        <td>cells=19, cells_repaired=19, cells_ignored=0</td>
       </tr>
       <tr>
         <td>删除前缀行<br><code>trap.deleted_status_prefix</code></td>
@@ -258,7 +258,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
       <tr><td>预热期</td><td>2026-10-24 至 2026-10-31</td><td class="num">8</td><td class="num">50,900.80 元</td><td class="num">6,362.60 元</td><td class="num">262</td><td class="num">194.28 元</td></tr>
       <tr><td>大促期</td><td>2026-11-01 至 2026-11-10</td><td class="num">10</td><td class="num">88,813.15 元</td><td class="num">8,881.32 元</td><td class="num">442</td><td class="num">200.93 元</td></tr>
       <tr><td>峰值日</td><td>2026-11-11 至 2026-11-11</td><td class="num">1</td><td class="num">12,446.65 元</td><td class="num">12,446.65 元</td><td class="num">67</td><td class="num">185.77 元</td></tr>
-      <tr><td>返场期</td><td>2026-11-12 至 2026-11-13</td><td class="num">2</td><td class="num">10,216.15 元</td><td class="num">5,108.07 元</td><td class="num">57</td><td class="num">179.23 元</td></tr>
+      <tr><td>返场期</td><td>2026-11-12 至 2026-11-13</td><td class="num">2</td><td class="num">10,216.15 元</td><td class="num">5,108.08 元</td><td class="num">57</td><td class="num">179.23 元</td></tr>
       <tr><td>日常</td><td>2026-11-14 至 2026-11-23</td><td class="num">10</td><td class="num">49,645.11 元</td><td class="num">4,964.51 元</td><td class="num">217</td><td class="num">228.78 元</td></tr>
     </tbody>
   </table>
@@ -468,7 +468,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
         <td><span class="pill warn">warn</span></td>
         <td>数字带文字</td>
         <td>note</td>
-        <td>cells=19, cells_repaired=19</td>
+        <td>cells=19, cells_repaired=19, cells_ignored=0</td>
       </tr>
       <tr>
         <td><span class="pill info">info</span></td>
@@ -548,7 +548,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
     <li>跨文件重叠日按“保留日期靠后文件”处理，其余行剔除；删除前缀行不计 GMV；行金额按京东价权重分摊到分。</li>
     <li>产出后对 bundle 做过一次隐私扫描：结果见 <code>qa_flags.md</code>。</li>
   </ul>
-  <p class="note">facts_hash <code>0f693db7b17165516b81f5ccd28a87cfdf4c52c7b99c5b04bfad6e577ee36be6</code> · bundle_hash <code>ecc2f5c958b3efe917351b297bed163d9d59de9cf8552a9f8f11f59c43a7adb5</code></p>
+  <p class="note">facts_hash <code>f212a3a3b11593ba2fafcbcbbf343a66350197f2fe65b2b99504aec1da565883</code> · bundle_hash <code>d0c70b1441eaa5f379e267f0ed7fff5c00b73c6d1c13b8d1bba248db415cd852</code></p>
 </section>
 
 <footer>

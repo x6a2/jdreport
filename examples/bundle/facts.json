@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "meta": {
     "tool": "jdreport",
-    "tool_version": "0.1.0",
+    "tool_version": "0.1.1",
     "profile_id": "jd_default@1",
     "locale": "zh-CN",
     "dimension_order": [
@@ -1224,7 +1224,7 @@
           "date": "2026-11-04",
           "gmv": 6178.9,
           "orders": 28,
-          "aov": 220.67,
+          "aov": 220.68,
           "units": 43,
           "promo": true
         },
@@ -1704,7 +1704,7 @@
         "end": "2026-11-13",
         "days": 2,
         "gmv": 10216.15,
-        "gmv_daily": 5108.07,
+        "gmv_daily": 5108.08,
         "orders": 57,
         "units": 79,
         "aov": 179.23
@@ -1746,6 +1746,9 @@
       "estimated_reason": "after-sales export stops before the sales window ends",
       "as_orders": 67,
       "as_services": 67,
+      "as_services_exported": 148,
+      "as_services_unlinked": 81,
+      "as_services_unlinked_note": "orders deleted from the export, or outside the window",
       "as_rate": 0.114923,
       "as_rate_denominator": "orders in the period",
       "physical_return_units": 43,
@@ -1892,6 +1895,9 @@
       "estimated_reason": "after-sales export stops before the sales window ends",
       "as_orders": 81,
       "as_services": 81,
+      "as_services_exported": 148,
+      "as_services_unlinked": 67,
+      "as_services_unlinked_note": "orders deleted from the export, or outside the window",
       "as_rate": 0.077512,
       "as_rate_denominator": "orders in the period",
       "physical_return_units": 61,
@@ -2097,6 +2103,34 @@
               {
                 "row": 5,
                 "matches": 0
+              },
+              {
+                "row": 6,
+                "matches": 0
+              },
+              {
+                "row": 7,
+                "matches": 0
+              },
+              {
+                "row": 8,
+                "matches": 0
+              },
+              {
+                "row": 9,
+                "matches": 0
+              },
+              {
+                "row": 10,
+                "matches": 0
+              },
+              {
+                "row": 11,
+                "matches": 0
+              },
+              {
+                "row": 12,
+                "matches": 0
               }
             ]
           },
@@ -2125,6 +2159,34 @@
               },
               {
                 "row": 5,
+                "matches": 0
+              },
+              {
+                "row": 6,
+                "matches": 0
+              },
+              {
+                "row": 7,
+                "matches": 0
+              },
+              {
+                "row": 8,
+                "matches": 0
+              },
+              {
+                "row": 9,
+                "matches": 0
+              },
+              {
+                "row": 10,
+                "matches": 0
+              },
+              {
+                "row": 11,
+                "matches": 0
+              },
+              {
+                "row": 12,
                 "matches": 0
               }
             ]
@@ -2173,10 +2235,11 @@
       "id": "trap.numeric_with_text",
       "level": "warn",
       "action": "note",
-      "message": "19 cell(s) contain a number followed by a parenthetical note; the note was stripped and the number kept",
+      "message": "19 amount cell(s) carried a parenthetical note; the note was stripped and the number kept",
       "impact": {
         "cells": 19,
         "cells_repaired": 19,
+        "cells_ignored": 0,
         "files": [
           {
             "file": "sales_2026-09-24_2026-10-24.xlsx",
@@ -2334,28 +2397,30 @@
           {
             "period": "P1",
             "window_end": "2026-10-23",
-            "aftersales_cutoff": "2026-10-24",
-            "horizon_end": "2026-11-08",
-            "gap_days": -1,
+            "aftersales_cutoff": "2026-11-13",
+            "horizon_end": "2026-11-07",
+            "gap_days": -21,
+            "coverage_days": 21,
             "horizon_days": 15,
-            "estimated": true,
-            "orders": 657,
+            "estimated": false,
+            "orders": 583,
             "aftersales_linked": 67,
-            "incomplete_orders": 43,
-            "incomplete_share": 0.0654
+            "incomplete_orders": 36,
+            "incomplete_share": 0.0617
           },
           {
             "period": "P2",
             "window_end": "2026-11-23",
             "aftersales_cutoff": "2026-11-13",
-            "horizon_end": "2026-11-28",
+            "horizon_end": "2026-12-08",
             "gap_days": 10,
+            "coverage_days": -10,
             "horizon_days": 15,
             "estimated": true,
-            "orders": 1175,
+            "orders": 1045,
             "aftersales_linked": 81,
-            "incomplete_orders": 57,
-            "incomplete_share": 0.0485
+            "incomplete_orders": 47,
+            "incomplete_share": 0.045
           }
         ]
       },

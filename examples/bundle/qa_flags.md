@@ -7,7 +7,7 @@
 | WARN | `trap.encrypted_file` | note | files=1, password_persisted=false | 1 file(s) are password-protected; the password was supplied at run time and is not stored |
 | WARN | `trap.header_offset` | note | files=2 | 2 file(s) do not start with the column names; the header was located by matching known column names in the first rows |
 | WARN | `trap.dup_day_across_files` | drop | rows=35, rows_dropped=35, row_share=0.0185, orders=35 | 1 calendar day(s) appear in more than one file; 35 identical row(s) were dropped from the earlier export |
-| WARN | `trap.numeric_with_text` | note | cells=19, files=2, cells_repaired=19 | 19 cell(s) contain a number followed by a parenthetical note; the note was stripped and the number kept |
+| WARN | `trap.numeric_with_text` | note | cells=19, files=2, cells_repaired=19, cells_ignored=0 | 19 amount cell(s) carried a parenthetical note; the note was stripped and the number kept |
 | INFO | `trap.deleted_status_prefix` | drop | rows=206, row_share=0.111, orders=204, zero_amount_rows=105 | 206 row(s) carry a deletion marker in the status column; they are excluded from GMV (105 of them also have a zero amount) |
 | INFO | `trap.multi_sku_amount_dup` | note | rows=46, orders=22, overstatement=11,226.44, gmv_if_summed_by_row=21,384.28 | 22 order(s) span several rows and repeat the order amount on each row; summing rows instead of orders would overstate GMV by 11226.44 |
 | BLOCK | `privacy.pii_column` | drop | columns=8, by_reason=1, names=4 | 8 column(s) hold personal data and were dropped before parsing; none of their values appear in any output |

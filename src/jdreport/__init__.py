@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # Bumped only when facts.json / manifest.json change shape (docs/SCHEMA.md, D-05).
 SCHEMA_VERSION = "1.0"

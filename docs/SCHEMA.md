@@ -24,6 +24,27 @@ A rate is always accompanied by `"<rate>_denominator"`: a human-readable descrip
 the base, not a number. Example: `"cancel_rate_denominator": "orders (including
 cancelled)"`. A reader must never infer the denominator from the metric name.
 
+## When this version changes
+
+`schema_version` tracks the **shape** of `facts.json` / `manifest.json`, not the tool
+(D-40). Three rules, in order of who breaks:
+
+| Change | `schema_version` | What a reader must do |
+| --- | --- | --- |
+| A key is added | unchanged (additive) | ignore what it does not know |
+| A key is renamed or removed, or its type changes | **bumped** | refuse the bundle, do not guess |
+| Only numbers/definitions change (same keys) | unchanged | re-read the same keys; the meaning may have moved, so compare `tool_version` |
+
+Consequences for this repository:
+
+- every `facts.json` and `manifest.json` carries both `tool_version` and
+  `schema_version`; a bundle is only reproducible against the pair that wrote it;
+- because `tool_version` sits inside `facts.meta`, a version bump requires
+  regenerating `tests/fixtures/expected_facts.json` and `examples/bundle/` — the golden
+  pins the bytes, the version string is one of them;
+- `platforms/jd.yaml` has its own `schema_version` for the *profile file*; the two move
+  independently (a profile may be extended without touching the facts contract).
+
 ---
 
 ## facts.json

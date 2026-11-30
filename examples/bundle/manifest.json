@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "tool_version": "0.1.0",
+  "tool_version": "0.1.1",
   "locale": "zh-CN",
   "periods": [
     {
@@ -147,6 +147,34 @@
               {
                 "row": 5,
                 "matches": 0
+              },
+              {
+                "row": 6,
+                "matches": 0
+              },
+              {
+                "row": 7,
+                "matches": 0
+              },
+              {
+                "row": 8,
+                "matches": 0
+              },
+              {
+                "row": 9,
+                "matches": 0
+              },
+              {
+                "row": 10,
+                "matches": 0
+              },
+              {
+                "row": 11,
+                "matches": 0
+              },
+              {
+                "row": 12,
+                "matches": 0
               }
             ]
           },
@@ -175,6 +203,34 @@
               },
               {
                 "row": 5,
+                "matches": 0
+              },
+              {
+                "row": 6,
+                "matches": 0
+              },
+              {
+                "row": 7,
+                "matches": 0
+              },
+              {
+                "row": 8,
+                "matches": 0
+              },
+              {
+                "row": 9,
+                "matches": 0
+              },
+              {
+                "row": 10,
+                "matches": 0
+              },
+              {
+                "row": 11,
+                "matches": 0
+              },
+              {
+                "row": 12,
                 "matches": 0
               }
             ]
@@ -223,10 +279,11 @@
       "id": "trap.numeric_with_text",
       "level": "warn",
       "action": "note",
-      "message": "19 cell(s) contain a number followed by a parenthetical note; the note was stripped and the number kept",
+      "message": "19 amount cell(s) carried a parenthetical note; the note was stripped and the number kept",
       "impact": {
         "cells": 19,
         "cells_repaired": 19,
+        "cells_ignored": 0,
         "files": [
           {
             "file": "sales_2026-09-24_2026-10-24.xlsx",
@@ -384,28 +441,30 @@
           {
             "period": "P1",
             "window_end": "2026-10-23",
-            "aftersales_cutoff": "2026-10-24",
-            "horizon_end": "2026-11-08",
-            "gap_days": -1,
+            "aftersales_cutoff": "2026-11-13",
+            "horizon_end": "2026-11-07",
+            "gap_days": -21,
+            "coverage_days": 21,
             "horizon_days": 15,
-            "estimated": true,
-            "orders": 657,
+            "estimated": false,
+            "orders": 583,
             "aftersales_linked": 67,
-            "incomplete_orders": 43,
-            "incomplete_share": 0.0654
+            "incomplete_orders": 36,
+            "incomplete_share": 0.0617
           },
           {
             "period": "P2",
             "window_end": "2026-11-23",
             "aftersales_cutoff": "2026-11-13",
-            "horizon_end": "2026-11-28",
+            "horizon_end": "2026-12-08",
             "gap_days": 10,
+            "coverage_days": -10,
             "horizon_days": 15,
             "estimated": true,
-            "orders": 1175,
+            "orders": 1045,
             "aftersales_linked": 81,
-            "incomplete_orders": 57,
-            "incomplete_share": 0.0485
+            "incomplete_orders": 47,
+            "incomplete_share": 0.045
           }
         ]
       },
@@ -589,6 +648,6 @@
     "brand",
     "price_band"
   ],
-  "facts_hash": "0f693db7b17165516b81f5ccd28a87cfdf4c52c7b99c5b04bfad6e577ee36be6",
-  "bundle_hash": "ecc2f5c958b3efe917351b297bed163d9d59de9cf8552a9f8f11f59c43a7adb5"
+  "facts_hash": "f212a3a3b11593ba2fafcbcbbf343a66350197f2fe65b2b99504aec1da565883",
+  "bundle_hash": "d0c70b1441eaa5f379e267f0ed7fff5c00b73c6d1c13b8d1bba248db415cd852"
 }

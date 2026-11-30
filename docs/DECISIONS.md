@@ -267,3 +267,31 @@ as current as the machine that built it. What it buys: no compiler, no signing,
 no antivirus drama, and a `doctor` that runs from the same bytes the user will
 run. If a frozen build is ever needed, the same launcher contract
 (`PYTHONHOME`/`PYTHONPATH` → `python.exe -m jdreport`) keeps the tests honest.
+
+## D-40 — Versioning: three numbers, three jobs
+
+**Decision.** The repository carries three independent versions, and each moves for one
+reason only:
+
+| Number | Where | Moves when | Bumped this time |
+| --- | --- | --- | --- |
+| `__version__` (tool) | `src/jdreport/__init__.py`, `pyproject.toml` | a build is handed to someone: patch for fixes, minor for features | `0.1.0 → 0.1.1` |
+| `SCHEMA_VERSION` (contract) | `src/jdreport/__init__.py`, `platforms/jd.yaml` | `facts.json` keys are renamed, removed or retyped — additive keys do not count | stays `1.0` |
+| profile `schema_version` | `platforms/jd.yaml` | the mapping/rule vocabulary changes shape | stays `1.0` |
+
+**Why three and not one.** A bundle is read months later by a script that only knows the
+contract. "Which tool wrote this" and "may I read it at all" are different questions, and
+answering them with one number forces a reader either to revalidate everything on every
+patch release or to accept a silently renamed key. `manifest.json` and `facts.meta` carry
+both, plus `facts_hash`, so an audit can pin all three.
+
+**What a bump costs.** `tool_version` lives inside `facts.meta`, so bumping it changes the
+bytes of `expected_facts.json` and `examples/bundle/`. That is deliberate: the golden file
+is a real artifact, not a normalised snapshot, and regenerating it is one command
+(`tools/make_golden.py`). If the version were excluded from facts, a report could not say
+which build produced it — the trade was made for traceability.
+
+**Release mechanics.** `git tag vX.Y.Z` + a GitHub Release carrying
+`dist/jdreport-portable-win64.zip`; the repository itself never stores the archive
+(70 MB, and GitHub refuses files over 100 MB). The README points at Releases, not at a
+path in the tree.

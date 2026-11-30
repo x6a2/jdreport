@@ -139,7 +139,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   </div>
 
   <div class="banner warn">
-    The after-sales export stops on Nov 13, 2026, 10 days before the sales window closes on Nov 23, 2026. Even a 15-day observation window reaches only Nov 28, 2026, so orders placed at the end of the window have not had time to generate a service request. After-sales metrics are therefore <strong>estimates</strong> (right-censored) and biased low. 57 orders were still open at the cut-off (4.9%), which is the available proxy for that lag.
+    The after-sales export covers up to Nov 13, 2026 while the sales window ends on Nov 23, 2026: only -10 more day(s) of services, 25 short of the 15-day observation window, so services for orders placed near the end have not happened yet. After-sales metrics are therefore <strong>estimates</strong> (right-censored) and lean low. At the cut-off 47 order(s) were still open (4.5%), which is the available proxy for that window.
   </div>
 
   <h3>Inputs</h3>
@@ -181,7 +181,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
         <td>Numeric cell with text<br><code>trap.numeric_with_text</code></td>
         <td><span class="pill warn">warn</span></td>
         <td>note</td>
-        <td>cells=19, cells_repaired=19</td>
+        <td>cells=19, cells_repaired=19, cells_ignored=0</td>
       </tr>
       <tr>
         <td>Deleted-status rows<br><code>trap.deleted_status_prefix</code></td>
@@ -258,7 +258,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
       <tr><td>预热期</td><td>Oct 24, 2026 – Oct 31, 2026</td><td class="num">8</td><td class="num">¥50,900.80</td><td class="num">¥6,362.60</td><td class="num">262</td><td class="num">¥194.28</td></tr>
       <tr><td>大促期</td><td>Nov 1, 2026 – Nov 10, 2026</td><td class="num">10</td><td class="num">¥88,813.15</td><td class="num">¥8,881.32</td><td class="num">442</td><td class="num">¥200.93</td></tr>
       <tr><td>峰值日</td><td>Nov 11, 2026 – Nov 11, 2026</td><td class="num">1</td><td class="num">¥12,446.65</td><td class="num">¥12,446.65</td><td class="num">67</td><td class="num">¥185.77</td></tr>
-      <tr><td>返场期</td><td>Nov 12, 2026 – Nov 13, 2026</td><td class="num">2</td><td class="num">¥10,216.15</td><td class="num">¥5,108.07</td><td class="num">57</td><td class="num">¥179.23</td></tr>
+      <tr><td>返场期</td><td>Nov 12, 2026 – Nov 13, 2026</td><td class="num">2</td><td class="num">¥10,216.15</td><td class="num">¥5,108.08</td><td class="num">57</td><td class="num">¥179.23</td></tr>
       <tr><td>日常</td><td>Nov 14, 2026 – Nov 23, 2026</td><td class="num">10</td><td class="num">¥49,645.11</td><td class="num">¥4,964.51</td><td class="num">217</td><td class="num">¥228.78</td></tr>
     </tbody>
   </table>
@@ -468,7 +468,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
         <td><span class="pill warn">warn</span></td>
         <td>Numeric cell with text</td>
         <td>note</td>
-        <td>cells=19, cells_repaired=19</td>
+        <td>cells=19, cells_repaired=19, cells_ignored=0</td>
       </tr>
       <tr>
         <td><span class="pill info">info</span></td>
@@ -548,7 +548,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
     <li>For a day exported by two files, kept the file whose window starts later and dropped the duplicate rows; excluded deleted rows from GMV; allocated every order amount across its lines to the cent.</li>
     <li>Scanned the finished bundle once more for personal data; the result is in <code>qa_flags.md</code>.</li>
   </ul>
-  <p class="note">facts_hash <code>0f693db7b17165516b81f5ccd28a87cfdf4c52c7b99c5b04bfad6e577ee36be6</code> · bundle_hash <code>ecc2f5c958b3efe917351b297bed163d9d59de9cf8552a9f8f11f59c43a7adb5</code></p>
+  <p class="note">facts_hash <code>f212a3a3b11593ba2fafcbcbbf343a66350197f2fe65b2b99504aec1da565883</code> · bundle_hash <code>d0c70b1441eaa5f379e267f0ed7fff5c00b73c6d1c13b8d1bba248db415cd852</code></p>
 </section>
 
 <footer>
