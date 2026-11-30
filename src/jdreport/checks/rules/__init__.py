@@ -11,13 +11,14 @@ from collections.abc import Callable
 
 from ..engine import CheckContext, CheckResult, FunctionRule
 from . import aftersales, comparability, privacy, sales, security
+from .assertions import ProfileAssertions
 
 
 def _wrap(func: Callable[[CheckContext], CheckResult | None], ident: str, level: str, action: str) -> FunctionRule:
     return FunctionRule(id=ident, level=level, action=action, func=func)  # type: ignore[arg-type]
 
 
-RULES: list[FunctionRule] = [
+RULES: list = [
     _wrap(security.encrypted_file, "trap.encrypted_file", "warn", "note"),
     _wrap(sales.header_offset, "trap.header_offset", "warn", "note"),
     _wrap(sales.dup_day_across_files, "trap.dup_day_across_files", "warn", "drop"),
@@ -29,6 +30,9 @@ RULES: list[FunctionRule] = [
     _wrap(aftersales.orphan_services, "aftersales.orphan_services", "warn", "review"),
     _wrap(aftersales.duplicate_services, "aftersales.duplicate_services", "warn", "drop"),
     _wrap(comparability.comparability, "trap.comparability", "warn", "note"),
+    # Last, so the eight known traps are reported first; the profile's own
+    # assertions follow them.
+    ProfileAssertions(),
 ]
 
 RULE_IDS: list[str] = [rule.id for rule in RULES]

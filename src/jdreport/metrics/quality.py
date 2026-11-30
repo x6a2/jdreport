@@ -42,11 +42,17 @@ TOP_LIMIT = 5
 
 
 def _filled(series: Any) -> int:
-    """Count values a reader would call present: not null, not blank text."""
-    if series.dtype == object:
+    """Count values a reader would call present: not null, not blank text.
+
+    Text is tested by trying the string view, not by checking `dtype == object`:
+    pandas 3 gives text columns the `str` dtype, and a dtype check would count
+    every blank string as a value.
+    """
+    try:
         text = series.astype("string")
-        return int((text.notna() & (text.str.strip() != "")).sum())
-    return int(series.notna().sum())
+    except (TypeError, ValueError):  # pragma: no cover - exotic dtypes
+        return int(series.notna().sum())
+    return int((text.notna() & (text.str.strip() != "")).sum())
 
 
 def _top_values(series: Any, limit: int) -> list[dict[str, Any]]:

@@ -115,6 +115,15 @@ def run_checks(
         result = rule.run(ctx)
         if result is None:
             continue
+        if isinstance(result, (list, tuple)):
+            # A rule may own several findings of its own (the profile's
+            # assertions): each carries its own id, and disabling one must not
+            # disable the others.
+            for item in result:
+                if item.id in disabled:
+                    continue
+                results.append(item)
+            continue
         if result.id != rule.id:
             raise ValueError(f"rule {rule.id} returned a result with id {result.id}")
         results.append(result)

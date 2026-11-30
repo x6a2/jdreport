@@ -73,6 +73,10 @@ read, which row it took as the header (with the per-row match scores), which col
 mapped to which fields, how full each column is, and the first rows as the pipeline sees
 them. It is read-only and never writes anything; encrypted files take `--password-env`.
 
+`jdreport analyze` also runs the assertions declared in `platforms/jd.yaml` (negative
+amounts, quantities outside 1–999, `京东价` more than 5 % empty, status words nobody has
+seen, duplicate service ids). A failure names the offending rows, not just a count.
+
 The same numbers appear in every run, whether you look or not: the report appendix prints
 the eight worst fields per slot (`columns.<period>` in `facts.json`), `qa_flags.md` lists
 them, `appendix.xlsx` has the full table on the `Columns` sheet, and `deltas.mix` says

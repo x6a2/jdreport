@@ -126,6 +126,20 @@ one value, without opening the export. The report's appendix prints the eight wo
 per slot (empty first, single-valued next) and `qa_flags.md` lists the same set; the
 complete table is the `Columns` sheet of `appendix.xlsx`.
 
+### `checks[]` — traps and assertions
+
+Each finding is `{id, level, action, message, impact, details, confirmed_by_user, confirmed_at}`.
+Two families share the list, distinguished by id:
+
+* `trap.*` / `privacy.*` / `aftersales.*` — the built-in rules, which know how to repair
+  what they find. `impact` carries the numbers the repair moved (`rows_dropped`,
+  `gmv_if_untreated`, …).
+* `assert.*` — rules declared in `platforms/jd.yaml` under `assertions:`, one finding per
+  failing assertion, carrying `details.samples[]` (up to five `{order_id, value}` rows).
+  The pipeline cannot repair these; it reports them so a reader sees the rows, not just a
+  count. Buyer columns are never sampled, and `--disable assert.<id>` turns off exactly
+  one assertion.
+
 ### `deltas.mix[]`
 
 `{field, value, previous_share, current_share, delta_pp}` — the composition of `status`,

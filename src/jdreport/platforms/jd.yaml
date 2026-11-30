@@ -258,3 +258,41 @@ facts:
   schema_version: "1.0"
   dimension_order: [variant, brand, price_band]
   null_reason_required: true
+
+# 断言：管线不会替你修的东西，但也不该悄悄放过。
+# 每条失败只带几条样例（订单号 + 出问题的值），不带买家信息。
+assertions:
+  - id: assert.order_amount_non_negative
+    rule: min
+    field: order_amount
+    value: 0
+    level: warn
+    action: note
+    message: 订单金额不应为负
+  - id: assert.qty_between
+    rule: between
+    field: qty
+    value: [1, 999]
+    level: warn
+    action: note
+  - id: assert.list_price_mostly_present
+    rule: max_null_share
+    field: list_price
+    value: 0.05
+    level: warn
+    action: note
+    message: 京东价缺失应低于 5%
+  - id: assert.status_is_known
+    rule: allowed
+    field: status
+    value: [completed, cancelled, in_flight, 未知]
+    level: info
+    action: note
+    message: 订单状态没有出现新的取值
+  - id: assert.service_id_unique
+    rule: unique
+    field: service_id
+    slot: aftersales
+    level: warn
+    action: note
+    message: 服务单号不应重复
