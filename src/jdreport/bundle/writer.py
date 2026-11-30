@@ -32,6 +32,7 @@ from ..checks.engine import CheckResult, summarize
 from ..clean.normalize import CleanStats
 from ..ingest.reader import RawTable
 from ..mapping.profile import Profile
+from ..metrics.aftersales import link_services
 from ..metrics.cohorts import retention_metrics
 from ..metrics.core import (
     PeriodData,
@@ -46,6 +47,7 @@ from ..metrics.core import (
     weekday_series,
 )
 from ..metrics.invariants import Invariant
+from ..metrics.quality import column_profile, drift, worst_columns
 from ..metrics.structure import (
     apply_dimensions,
     cross_period_sku,
@@ -102,6 +104,7 @@ def build_facts(payload: BundleInput) -> dict[str, Any]:
     segments: dict[str, Any] = {}
     dimensions: dict[str, Any] = {}
     aftersales: dict[str, Any] = {}
+    columns: dict[str, Any] = {}
 
     structure_by_period: dict[str, dict[str, Any]] = {}
     # Dimensions must be attached before anything reads them: structure_metrics
@@ -149,6 +152,13 @@ def build_facts(payload: BundleInput) -> dict[str, Any]:
         series[period.id]["cv"] = cv_of(series[period.id]["daily"])
         series[period.id]["peak_day"] = peak_day(series[period.id]["daily"])
         segments[period.id] = segment_series(data, payload.calendar)
+        columns[period.id] = {
+            "sales": column_profile(lines, list(payload.profile.fields("sales"))),
+            "aftersales": column_profile(
+                link_services(data, payload.aftersales),
+                list(payload.profile.fields("aftersales")),
+            ),
+        }
         dimensions[period.id] = {
             "variant": dimension_table(lines, "variant"),
             "brand": dimension_table(lines, "brand"),
@@ -181,8 +191,12 @@ def build_facts(payload: BundleInput) -> dict[str, Any]:
         deltas["as_rate"] = _delta(
             aftersales[right].get("as_rate"), aftersales[left].get("as_rate")
         )
-        deltas["decomposition"] = decompose_growth(
-            metrics[left]["sales"], metrics[right]["sales"]
+        deltas["decomposition"] = decompose_growth(metrics[left]["sales"], metrics[right]["sales"])
+        # Composition drift answers "what changed in the mix", which a total
+        # cannot: the same GMV can hide a different portfolio of statuses.
+        deltas["mix"] = drift(
+            (columns.get(left) or {}).get("sales") or [],
+            (columns.get(right) or {}).get("sales") or [],
         )
 
     facts: dict[str, Any] = {
@@ -210,6 +224,7 @@ def build_facts(payload: BundleInput) -> dict[str, Any]:
         "dimensions": dimensions,
         "series": series,
         "segments": segments,
+        "columns": columns,
         "retention": retention,
         "aftersales": aftersales,
         "nulls": _collect_nulls(payload, metrics, series),
@@ -226,7 +241,9 @@ def _aftersales_for(payload: BundleInput, data: PeriodData, *, estimated: bool) 
     if after is None or getattr(after, "empty", True) or len(after) == 0:
         # No after-sales export in this run is not the same as "no after-sales":
         # every rate here would be 0/0.  Null with a reason beats a fake zero.
-        return {"_reason": "no after-sales export in this run; after-sales metrics were not computed"}
+        return {
+            "_reason": "no after-sales export in this run; after-sales metrics were not computed"
+        }
     return aftersales_metrics(data, after, payload.profile, estimated=estimated)
 
 
@@ -328,7 +345,9 @@ def build_manifest(
             "overrides": {
                 str(filename): {str(field): str(column) for field, column in fields.items()}
                 for filename, fields in (payload.column_overrides or {}).items()
-            } if payload.column_overrides else {},
+            }
+            if payload.column_overrides
+            else {},
         },
         "checks": [check.as_dict() for check in payload.checks],
         "check_summary": summarize(payload.checks),
@@ -392,7 +411,9 @@ def _impact_cell(impact: dict[str, object]) -> str:
             return f"{key}={value:,.2f}"
         if key == "sub_checks" and isinstance(value, list):
             broken = [str(sub.get("sub_check")) for sub in value if not sub.get("comparable", True)]
-            return f"sub_checks={len(value)}" + (f" (differ: {', '.join(broken)})" if broken else "")
+            return f"sub_checks={len(value)}" + (
+                f" (differ: {', '.join(broken)})" if broken else ""
+            )
         if isinstance(value, (list, tuple)):
             return f"{key}={len(value)}"
         if isinstance(value, dict):
@@ -412,7 +433,7 @@ def _impact_cell(impact: dict[str, object]) -> str:
     return ", ".join(parts)
 
 
-def render_qa(payload: BundleInput) -> str:
+def render_qa(payload: BundleInput, facts: Mapping[str, Any] | None = None) -> str:
     lines: list[str] = ["# QA flags", ""]
     counts = summarize(payload.checks)
     lines.append(
@@ -428,6 +449,8 @@ def render_qa(payload: BundleInput) -> str:
         impact = _impact_cell(check.impact).replace("|", "\\|")
         lines.append(f"| {mark} | `{check.id}` | {check.action} | {impact} | {message} |")
     lines.append("")
+    if facts:
+        lines.extend(_column_quality_lines(facts))
     lines.append("## Invariants")
     lines.append("")
     for item in payload.invariants:
@@ -435,6 +458,35 @@ def render_qa(payload: BundleInput) -> str:
         lines.append(f"- `{item.id}` — {state} — {item.detail}")
     lines.append("")
     return "\n".join(lines)
+
+
+def _column_quality_lines(facts: Mapping[str, Any]) -> list[str]:
+    """The fields a reader should distrust first: emptiest, then most repeated."""
+    periods = list(facts.get("periods") or [])
+    if not periods:
+        return []
+    ident = str(periods[-1].get("id"))
+    block = (facts.get("columns") or {}).get(ident) or {}
+    out: list[str] = ["## Column quality (worst first)", ""]
+    shown = 0
+    for slot in ("sales", "aftersales"):
+        ranked = worst_columns(list(block.get(slot) or []), limit=8)
+        for row in ranked:
+            share = row.get("share")
+            share_text = f"{share:.1%}" if isinstance(share, (int, float)) else "n/a"
+            notes = ", ".join(row.get("notes") or [])
+            out.append(
+                f"- `{slot}.{row.get('field')}` — filled {share_text} "
+                f"({row.get('filled')}/{row.get('total')}), {row.get('distinct')} distinct"
+                + (f" — {notes}" if notes else "")
+            )
+            shown += 1
+    if not shown:
+        return [*out[:2], "- no mapped field is empty or single-valued", ""]
+    out.append("")
+    out.append("Full table in appendix.xlsx (sheet `Columns`).")
+    out.append("")
+    return out
 
 
 def zip_bundle(bundle_dir: Path, zip_path: Path) -> Path:

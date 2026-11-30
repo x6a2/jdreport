@@ -60,6 +60,24 @@ five screens walk the same pipeline the CLI runs:
 The UI is `http.server` + Jinja2, not NiceGUI (D-34): four fewer libraries to freeze for
 the portable build, and a server small enough to read before running it.
 
+## Look before you run
+
+```bash
+jdreport peek export.xlsx                 # sheet, header row, columns, fill rates
+jdreport peek export.xlsx --slot aftersales --header-row 2
+jdreport peek some-folder --json          # every file in it, machine-readable
+```
+
+`peek` is the answer to "why did it say there is no header": it prints which sheet was
+read, which row it took as the header (with the per-row match scores), which columns were
+mapped to which fields, how full each column is, and the first rows as the pipeline sees
+them. It is read-only and never writes anything; encrypted files take `--password-env`.
+
+The same numbers appear in every run, whether you look or not: the report appendix prints
+the eight worst fields per slot (`columns.<period>` in `facts.json`), `qa_flags.md` lists
+them, `appendix.xlsx` has the full table on the `Columns` sheet, and `deltas.mix` says
+which status/source/price-band shares moved by more than two points.
+
 ## Check the machine
 
 ```bash

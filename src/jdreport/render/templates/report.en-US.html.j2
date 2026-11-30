@@ -371,6 +371,51 @@
   <p class="note">Every metric in this run could be computed.</p>
   {% endif %}
 
+  <h3>Mix shift between the periods</h3>
+  {% if mix_rows %}
+  <table>
+    <thead><tr><th>Field</th><th>Value</th><th>Previous</th><th>Current</th><th>Change</th></tr></thead>
+    <tbody>
+      {% for row in mix_rows %}
+      <tr>
+        <td>{{ row.field }}</td>
+        <td>{{ row.value }}</td>
+        <td class="num">{{ row.previous }}</td>
+        <td class="num">{{ row.current }}</td>
+        <td class="num {{ row.cls }}">{{ row.delta }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Only values that moved by more than two points; it says the mix moved, not why.</p>
+  {% else %}
+  <p class="note">No status, source or price-band value moved by more than two points.</p>
+  {% endif %}
+
+  <h3>Column quality</h3>
+  {% if column_rows.sales or column_rows.aftersales %}
+  <p class="note">The eight emptiest fields per slot; the full table is the <code>Columns</code> sheet of <code>appendix.xlsx</code>.</p>
+  <table>
+    <thead><tr><th>Slot</th><th>Field</th><th>Filled</th><th>Distinct</th><th>Most common</th><th>Notes</th></tr></thead>
+    <tbody>
+      {% for slot, rows in [("sales", column_rows.sales), ("aftersales", column_rows.aftersales)] %}
+      {% for row in rows %}
+      <tr>
+        <td>{{ slot }}</td>
+        <td><code>{{ row.field }}</code></td>
+        <td class="num">{{ row.share }}</td>
+        <td class="num">{{ row.distinct }}</td>
+        <td>{{ row.top or "—" }}</td>
+        <td>{{ row.notes or "—" }}</td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">No column statistics in this run.</p>
+  {% endif %}
+
   <h3>What the pipeline did</h3>
   <ul>
     <li>Read {{ source_rows | length }} files by slot, located each header automatically, and decrypted the encrypted one in memory (the password is never written to disk).</li>

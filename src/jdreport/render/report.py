@@ -23,6 +23,7 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .. import TEMPLATES_DIR
+from ..metrics.quality import worst_columns
 from .formatting import DASH, Fmt
 
 LOCALES = ("zh-CN", "en-US")
@@ -526,6 +527,80 @@ def _captions(
     return out
 
 
+def _note_text(notes: list[str], zh: bool) -> str:
+    """Render quality notes as a sentence, not as the internal keys."""
+    out = []
+    for note in notes:
+        if note.startswith("blank_rows:"):
+            count = note.split(":", 1)[1]
+            out.append(f"{count} 行为空" if zh else f"{count} blank")
+        elif note == "single_value":
+            out.append("只有一个取值" if zh else "single value")
+        elif note == "high_cardinality":
+            out.append("取值很分散" if zh else "high cardinality")
+        else:
+            out.append(note)
+    return "、".join(out) if zh else ", ".join(out)
+
+
+def _column_rows(facts: Mapping[str, Any], ident: str, fmt: Fmt, *, limit: int = 8) -> dict[str, list[dict[str, Any]]]:
+    """The fields worth doubting first, per slot, with their frequency table."""
+    block = ((facts.get("columns") or {}).get(ident) or {})
+    out: dict[str, list[dict[str, Any]]] = {}
+    for slot in ("sales", "aftersales"):
+        rows = []
+        for row in worst_columns(list(block.get(slot) or []), limit=limit):
+            share = row.get("share")
+            top = row.get("top") or []
+            rows.append(
+                {
+                    "field": row.get("field"),
+                    "share": fmt.pct(share) if isinstance(share, (int, float)) else fmt.text(None),
+                    "distinct": row.get("distinct"),
+                    "top": "、".join(f"{item['value']}×{item['count']}" for item in top[:3]),
+                    "notes": _note_text(list(row.get("notes") or []), fmt.zh),
+                }
+            )
+        out[slot] = rows
+    return out
+
+
+STATUS_LABEL = {"completed": ("已完成", "completed"), "cancelled": ("已取消", "cancelled"), "in_flight": ("在途", "in flight")}
+MIX_LABEL = {
+    "status": ("状态", "status"),
+    "source": ("来源", "source"),
+    "invoice_type": ("发票", "invoice"),
+    "price_band": ("价格带", "price band"),
+    "brand": ("品牌", "brand"),
+    "expectation": ("售后诉求", "after-sales ask"),
+}
+
+
+def _mix_rows(facts: Mapping[str, Any], fmt: Fmt, locale: str) -> list[dict[str, Any]]:
+    """Where the mix moved between the two periods, biggest move first."""
+    zh = locale.startswith("zh")
+    rows = []
+    for item in ((facts.get("deltas") or {}).get("mix") or []):
+        field = str(item.get("field"))
+        label = MIX_LABEL.get(field)
+        value = str(item.get("value"))
+        if field == "status":
+            pair = STATUS_LABEL.get(value)
+            value = pair[0 if zh else 1] if pair else value
+        delta = item.get("delta_pp")
+        rows.append(
+            {
+                "field": (label[0 if zh else 1] if label else field),
+                "value": value,
+                "previous": fmt.pct(item.get("previous_share")),
+                "current": fmt.pct(item.get("current_share")),
+                "delta": f"{delta:+.1f} pp" if isinstance(delta, (int, float)) else fmt.text(None),
+                "cls": "up" if isinstance(delta, (int, float)) and delta > 0 else "down" if isinstance(delta, (int, float)) and delta < 0 else "flat",
+            }
+        )
+    return rows
+
+
 def build_context(
     facts: dict[str, Any],
     manifest: Mapping[str, Any],
@@ -592,6 +667,8 @@ def build_context(
         "nulls": facts.get("nulls") or [],
         "invariants": facts.get("invariants") or [],
         "charts": by_section,
+        "mix_rows": _mix_rows(facts, fmt, locale),
+        "column_rows": _column_rows(facts, cur, fmt) if facts.get("columns") else {"sales": [], "aftersales": []},
         "chart_total": len(charts),
         "estimated": estimated,
         "censor": _censor_context(censor, cur),

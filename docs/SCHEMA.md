@@ -56,11 +56,12 @@ Top level, in emission order:
 | `schema_version` | str | `"1.0"` |
 | `meta` | obj | `tool`, `tool_version`, `profile_id`, `locale`, `dimension_order[]`, `row_counts{sales, orders, aftersales}` |
 | `periods` | list | `{id, label, start, end, days, promo_days, holiday_days}` per period |
-| `deltas` | obj | `{gmv, gmv_daily, orders, aov, units, asp, as_rate}` → `{value, pct}`, plus `decomposition` |
+| `deltas` | obj | `{gmv, gmv_daily, orders, aov, units, asp, as_rate}` → `{value, pct}`, plus `decomposition` and `mix` |
 | `metrics` | obj | keyed by period id → `{sales, structure}` |
 | `dimensions` | obj | keyed by period id → `{variant, brand, price_band, sku}` |
 | `series` | obj | keyed by period id → `{daily, hourly, weekday, order_value_hist, cv, peak_day}` |
 | `segments` | obj | keyed by period id → promo-phase rows (plus `baseline`) |
+| `columns` | obj | keyed by period id → `{sales[], aftersales[]}` column quality (see below) |
 | `retention` | obj | one object for the whole run (needs two periods) |
 | `aftersales` | obj | keyed by period id |
 | `nulls` | list | `{path, reason}` for every `null` above |
@@ -104,6 +105,34 @@ locale-dependent (`price_band` uses `"250–300 元"`); `key` never is.
 order-count and AOV effects with the interaction term kept separate, so the three parts
 add up to `gmv_pct` exactly (`gmv = orders × aov`, `method` names that identity). Rendered
 in the report's cover sentence; the numbers are identical in both languages.
+
+
+### `columns.<period>.{sales,aftersales}[]`
+
+One row per **mapped** field, in the profile's field order, describing what the metrics
+actually saw after cleaning (not what the file claimed):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `field` | str | canonical field name, e.g. `list_price` |
+| `filled` / `total` | int | rows with a usable value / rows in the frame |
+| `share` | float\|null | `filled / total`, or `null` when the frame is empty |
+| `distinct` | int | distinct non-null values |
+| `top` | list | `{value, count}`, up to 5, **only** for low-cardinality fields; always `[]` for identifiers (`order_id`, `sku_id`, `buyer_hash`, …) |
+| `notes` | list | `blank_rows:N`, `single_value`, `high_cardinality` |
+
+It exists so a reader can see that `list_price` is 0.4 % blank or that a status column has
+one value, without opening the export. The report's appendix prints the eight worst fields
+per slot (empty first, single-valued next) and `qa_flags.md` lists the same set; the
+complete table is the `Columns` sheet of `appendix.xlsx`.
+
+### `deltas.mix[]`
+
+`{field, value, previous_share, current_share, delta_pp}` — the composition of `status`,
+`source`, `invoice_type`, `price_band`, `brand` and `expectation`, where it moved by at
+least 2 percentage points between the last two periods, biggest move first. A mirrored
+pair (`completed +2.3pp` and `cancelled −2.3pp`) is reported once, as the gain. It says the
+mix moved; it never claims why.
 
 ### `dimensions.<period>.sku[]`
 

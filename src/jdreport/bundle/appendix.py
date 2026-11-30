@@ -194,6 +194,30 @@ def build_workbook(facts: Mapping[str, Any], manifest: Mapping[str, Any]) -> byt
             reason_rows.append([ident, row.get("reason"), row.get("services"), row.get("share")])
     _sheet_rows(sheet_factory(workbook, "Reasons"), ["period", "reason", "services", "share"], reason_rows)
 
+    column_rows = []
+    for ident in ids:
+        for slot in ("sales", "aftersales"):
+            for row in ((facts.get("columns") or {}).get(ident) or {}).get(slot) or []:
+                top = "; ".join(f"{item.get('value')}x{item.get('count')}" for item in row.get("top") or [])
+                column_rows.append(
+                    [
+                        ident,
+                        slot,
+                        row.get("field"),
+                        row.get("filled"),
+                        row.get("total"),
+                        row.get("share"),
+                        row.get("distinct"),
+                        top,
+                        ", ".join(row.get("notes") or []),
+                    ]
+                )
+    _sheet_rows(
+        sheet_factory(workbook, "Columns"),
+        ["period", "slot", "field", "filled", "total", "share", "distinct", "top_values", "notes"],
+        column_rows,
+    )
+
     check_rows = [
         [
             check.get("id"),

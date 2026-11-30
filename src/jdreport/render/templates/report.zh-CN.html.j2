@@ -370,6 +370,51 @@
   <p class="note">本次没有无法计算的指标。</p>
   {% endif %}
 
+  <h3>两期结构变化</h3>
+  {% if mix_rows %}
+  <table>
+    <thead><tr><th>字段</th><th>取值</th><th>上期</th><th>本期</th><th>变化</th></tr></thead>
+    <tbody>
+      {% for row in mix_rows %}
+      <tr>
+        <td>{{ row.field }}</td>
+        <td>{{ row.value }}</td>
+        <td class="num">{{ row.previous }}</td>
+        <td class="num">{{ row.current }}</td>
+        <td class="num {{ row.cls }}">{{ row.delta }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">只列出变化超过 2 个百分点的取值；它说明结构动了，不说明为什么动。</p>
+  {% else %}
+  <p class="note">两期的状态、来源、价格带构成没有超过 2 个百分点的变化。</p>
+  {% endif %}
+
+  <h3>字段质量</h3>
+  {% if column_rows.sales or column_rows.aftersales %}
+  <p class="note">按“填充率最低优先”取每类前 8 个字段；完整清单在 <code>appendix.xlsx</code> 的 <code>Columns</code> 页。</p>
+  <table>
+    <thead><tr><th>槽位</th><th>字段</th><th>填充率</th><th>去重值</th><th>最常见</th><th>备注</th></tr></thead>
+    <tbody>
+      {% for slot, rows in [("sales", column_rows.sales), ("aftersales", column_rows.aftersales)] %}
+      {% for row in rows %}
+      <tr>
+        <td>{{ slot }}</td>
+        <td><code>{{ row.field }}</code></td>
+        <td class="num">{{ row.share }}</td>
+        <td class="num">{{ row.distinct }}</td>
+        <td>{{ row.top or "—" }}</td>
+        <td>{{ row.notes or "—" }}</td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="note">本次没有字段级统计。</p>
+  {% endif %}
+
   <h3>系统做了什么</h3>
   <ul>
     <li>按槽位读取 {{ source_rows | length }} 个文件，表头自动定位，加密文件在内存中解密（密码不落盘）。</li>

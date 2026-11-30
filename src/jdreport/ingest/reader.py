@@ -152,9 +152,17 @@ _CACHE: dict[tuple, RawTable] = {}
 _CACHE_LIMIT = 12
 
 
-def _cache_key(path: Path, slot: str | None, header_row: int | None) -> tuple:
+def _cache_key(path: Path, slot: str | None, header_row: int | None, password: str | None) -> tuple:
+    """Identity of one parsed table.
+
+    The password is part of the identity, hashed: read the same file locked and
+    then unlocked and the second call must not be served the failed attempt
+    (nor the decrypted rows to a call that has no password).  The digest lives
+    in memory only, next to the rows it opens.
+    """
     stat = path.stat()
-    return (str(path.resolve()), stat.st_mtime_ns, stat.st_size, slot, header_row)
+    secret = hashlib.sha256(password.encode("utf-8")).hexdigest() if password else ""
+    return (str(path.resolve()), stat.st_mtime_ns, stat.st_size, slot, header_row, secret)
 
 
 def read_table(
@@ -169,7 +177,7 @@ def read_table(
     header_row: int | None = None,
 ) -> RawTable:
     path = Path(path)
-    key = _cache_key(path, slot, header_row)
+    key = _cache_key(path, slot, header_row, password)
     cached = _CACHE.get(key)
     if cached is not None:
         return cached

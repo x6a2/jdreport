@@ -14,6 +14,15 @@
 | WARN | `trap.aftersales_right_censor` | note | estimated=true, horizon_days=15, periods=2 | after-sales exports stop before the sales window does; return metrics for late-window orders are right-censored |
 | WARN | `trap.comparability` | note | sub_checks=4 (differ: window_days, promo_days, holiday_days) | the two windows differ in ways that move the numbers; see sub-checks |
 
+## Column quality (worst first)
+
+- `sales.finished_at` — filled 91.0% (963/1058), 951 distinct — blank_rows:95
+- `sales.list_price` — filled 99.6% (1054/1058), 8 distinct — blank_rows:4
+- `aftersales.picked_at` — filled 58.0% (47/81), 47 distinct — blank_rows:34
+- `aftersales.merchant_received_at` — filled 66.7% (54/81), 54 distinct — blank_rows:27
+
+Full table in appendix.xlsx (sheet `Columns`).
+
 ## Invariants
 
 - `inv.1.daily_gmv.P1` — ok — sum(daily.gmv)=126587.6 vs gmv=126587.6

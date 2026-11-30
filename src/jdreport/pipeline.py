@@ -418,7 +418,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
     manifest["bundle_hash"] = bundle_hash
     write_json(out / "manifest.json", manifest)
 
-    (out / "qa_flags.md").write_text(render_qa(payload), encoding="utf-8")
+    (out / "qa_flags.md").write_text(render_qa(payload, facts), encoding="utf-8")
     written = [out / "facts.json", out / "manifest.json", out / "qa_flags.md"]
 
     if request.report:

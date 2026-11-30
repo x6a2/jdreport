@@ -71,7 +71,23 @@
       "price_pct": -0.065583,
       "interaction_pct": -0.051971,
       "method": "gmv = orders x aov"
-    }
+    },
+    "mix": [
+      {
+        "field": "source",
+        "value": "移动端订单",
+        "previous_share": 0.704392,
+        "current_share": 0.678639,
+        "delta_pp": -2.58
+      },
+      {
+        "field": "status",
+        "value": "completed",
+        "previous_share": 0.886824,
+        "current_share": 0.910208,
+        "delta_pp": 2.34
+      }
+    ]
   },
   "metrics": {
     "P1": {
@@ -1722,6 +1738,1374 @@
         "aov": 228.78
       }
     ]
+  },
+  "columns": {
+    "P1": {
+      "sales": [
+        {
+          "field": "order_id",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 583,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "placed_at",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 583,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "paid_at",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 583,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "finished_at",
+          "filled": 525,
+          "total": 592,
+          "share": 0.886824,
+          "distinct": 517,
+          "top": [],
+          "notes": [
+            "blank_rows:67"
+          ]
+        },
+        {
+          "field": "status",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "completed",
+              "count": 525
+            },
+            {
+              "value": "in_flight",
+              "count": 37
+            },
+            {
+              "value": "cancelled",
+              "count": 30
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "source",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "移动端订单",
+              "count": 417
+            },
+            {
+              "value": "PC端订单",
+              "count": 137
+            },
+            {
+              "value": "暂无来源",
+              "count": 38
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "invoice_type",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "电子发票",
+              "count": 507
+            },
+            {
+              "value": "不需发票",
+              "count": 73
+            },
+            {
+              "value": "纸质发票",
+              "count": 12
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "sku_id",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "sku_name",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [
+            {
+              "value": "Lumen 净水器滤芯 适配 A1 型 标准版",
+              "count": 151
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+              "count": 112
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 X9 型 标准版",
+              "count": 68
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+              "count": 57
+            },
+            {
+              "value": "Halcyon 净水器滤芯 适配 A2 Pro 型 通用版",
+              "count": 53
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "list_price",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [
+            {
+              "value": "99.0",
+              "count": 151
+            },
+            {
+              "value": "159.0",
+              "count": 112
+            },
+            {
+              "value": "289.0",
+              "count": 68
+            },
+            {
+              "value": "219.0",
+              "count": 57
+            },
+            {
+              "value": "129.0",
+              "count": 53
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "qty",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "1",
+              "count": 426
+            },
+            {
+              "value": "2",
+              "count": 141
+            },
+            {
+              "value": "3",
+              "count": 25
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "order_amount",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 121,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "freight",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "0.0",
+              "count": 523
+            },
+            {
+              "value": "6.0",
+              "count": 69
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "merchant_recv",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 121,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "payable",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 131,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "buyer_account",
+          "filled": 592,
+          "total": 592,
+          "share": 1.0,
+          "distinct": 492,
+          "top": [],
+          "notes": []
+        }
+      ],
+      "aftersales": [
+        {
+          "field": "service_id",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 67,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "order_id",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 67,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "applied_at",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 67,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "audited_at",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 67,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "merchant_received_at",
+          "filled": 39,
+          "total": 67,
+          "share": 0.58209,
+          "distinct": 39,
+          "top": [],
+          "notes": [
+            "blank_rows:28"
+          ]
+        },
+        {
+          "field": "picked_at",
+          "filled": 38,
+          "total": 67,
+          "share": 0.567164,
+          "distinct": 38,
+          "top": [],
+          "notes": [
+            "blank_rows:29"
+          ]
+        },
+        {
+          "field": "as_status",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 5,
+          "top": [
+            {
+              "value": "完成",
+              "count": 36
+            },
+            {
+              "value": "已关闭",
+              "count": 10
+            },
+            {
+              "value": "取消",
+              "count": 9
+            },
+            {
+              "value": "处理中",
+              "count": 7
+            },
+            {
+              "value": "待审核",
+              "count": 5
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "expectation",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 5,
+          "top": [
+            {
+              "value": "仅退款",
+              "count": 27
+            },
+            {
+              "value": "退货",
+              "count": 25
+            },
+            {
+              "value": "换货",
+              "count": 11
+            },
+            {
+              "value": "维修",
+              "count": 3
+            },
+            {
+              "value": "补发",
+              "count": 1
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "reason_l1",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 8,
+          "top": [
+            {
+              "value": "商品质量问题",
+              "count": 18
+            },
+            {
+              "value": "7天无理由退货",
+              "count": 14
+            },
+            {
+              "value": "尺寸/型号不匹配",
+              "count": 10
+            },
+            {
+              "value": "包装破损",
+              "count": 8
+            },
+            {
+              "value": "价格问题",
+              "count": 5
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "reason_l2",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 18,
+          "top": [
+            {
+              "value": "不想要了",
+              "count": 9
+            },
+            {
+              "value": "装不上",
+              "count": 7
+            },
+            {
+              "value": "过滤效果差",
+              "count": 7
+            },
+            {
+              "value": "外箱破损",
+              "count": 6
+            },
+            {
+              "value": "买错型号",
+              "count": 5
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "return_method",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "上门取件",
+              "count": 38
+            },
+            {
+              "value": "客户寄回",
+              "count": 18
+            },
+            {
+              "value": "无需返回",
+              "count": 11
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "audit_result",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "通过",
+              "count": 46
+            },
+            {
+              "value": "驳回",
+              "count": 15
+            },
+            {
+              "value": "待审核",
+              "count": 6
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "process_result",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 5,
+          "top": [
+            {
+              "value": "退款成功",
+              "count": 35
+            },
+            {
+              "value": "已关闭",
+              "count": 21
+            },
+            {
+              "value": "换货发出",
+              "count": 5
+            },
+            {
+              "value": "等待收货",
+              "count": 5
+            },
+            {
+              "value": "维修完成",
+              "count": 1
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "auto_audit_type",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "nan",
+              "count": 53
+            },
+            {
+              "value": "自动审核",
+              "count": 14
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "flash_refund",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "否",
+              "count": 50
+            },
+            {
+              "value": "是",
+              "count": 17
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "outbound_status",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "已签收",
+              "count": 41
+            },
+            {
+              "value": "未出库",
+              "count": 15
+            },
+            {
+              "value": "已出库",
+              "count": 11
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "sku_id",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "sku_name",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+              "count": 19
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A1 型 标准版",
+              "count": 11
+            },
+            {
+              "value": "Halcyon 净水器滤芯 适配 A2 Pro 型 通用版",
+              "count": 10
+            },
+            {
+              "value": "Halcyon 净水器滤芯 适配 X9 型 通用版",
+              "count": 6
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 X9 型 标准版",
+              "count": 6
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "qty",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "1",
+              "count": 64
+            },
+            {
+              "value": "2",
+              "count": 3
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "goods_amount",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 52,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "refund_amount",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 29,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "province",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "示例省",
+              "count": 45
+            },
+            {
+              "value": "测试省",
+              "count": 22
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "city",
+          "filled": 67,
+          "total": 67,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "演示市",
+              "count": 23
+            },
+            {
+              "value": "样例市",
+              "count": 22
+            },
+            {
+              "value": "示例市",
+              "count": 22
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "P2": {
+      "sales": [
+        {
+          "field": "order_id",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 1045,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "placed_at",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 1045,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "paid_at",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 1045,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "finished_at",
+          "filled": 963,
+          "total": 1058,
+          "share": 0.910208,
+          "distinct": 951,
+          "top": [],
+          "notes": [
+            "blank_rows:95"
+          ]
+        },
+        {
+          "field": "status",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "completed",
+              "count": 963
+            },
+            {
+              "value": "in_flight",
+              "count": 48
+            },
+            {
+              "value": "cancelled",
+              "count": 47
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "source",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "移动端订单",
+              "count": 718
+            },
+            {
+              "value": "PC端订单",
+              "count": 259
+            },
+            {
+              "value": "暂无来源",
+              "count": 81
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "invoice_type",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "电子发票",
+              "count": 902
+            },
+            {
+              "value": "不需发票",
+              "count": 128
+            },
+            {
+              "value": "纸质发票",
+              "count": 28
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "sku_id",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "sku_name",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+              "count": 227
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A1 型 标准版",
+              "count": 206
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+              "count": 192
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 X9 型 标准版",
+              "count": 109
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 迷你版",
+              "count": 99
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "list_price",
+          "filled": 1054,
+          "total": 1058,
+          "share": 0.996219,
+          "distinct": 8,
+          "top": [
+            {
+              "value": "159.0",
+              "count": 226
+            },
+            {
+              "value": "99.0",
+              "count": 206
+            },
+            {
+              "value": "219.0",
+              "count": 191
+            },
+            {
+              "value": "129.0",
+              "count": 159
+            },
+            {
+              "value": "289.0",
+              "count": 109
+            }
+          ],
+          "notes": [
+            "blank_rows:4"
+          ]
+        },
+        {
+          "field": "qty",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "1",
+              "count": 769
+            },
+            {
+              "value": "2",
+              "count": 232
+            },
+            {
+              "value": "3",
+              "count": 57
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "order_amount",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 154,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "freight",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "0.0",
+              "count": 967
+            },
+            {
+              "value": "6.0",
+              "count": 91
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "merchant_recv",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 154,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "payable",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 167,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "buyer_account",
+          "filled": 1058,
+          "total": 1058,
+          "share": 1.0,
+          "distinct": 722,
+          "top": [],
+          "notes": []
+        }
+      ],
+      "aftersales": [
+        {
+          "field": "service_id",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 81,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "order_id",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 81,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "applied_at",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 81,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "audited_at",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 81,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "merchant_received_at",
+          "filled": 54,
+          "total": 81,
+          "share": 0.666667,
+          "distinct": 54,
+          "top": [],
+          "notes": [
+            "blank_rows:27"
+          ]
+        },
+        {
+          "field": "picked_at",
+          "filled": 47,
+          "total": 81,
+          "share": 0.580247,
+          "distinct": 47,
+          "top": [],
+          "notes": [
+            "blank_rows:34"
+          ]
+        },
+        {
+          "field": "as_status",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 5,
+          "top": [
+            {
+              "value": "完成",
+              "count": 49
+            },
+            {
+              "value": "处理中",
+              "count": 17
+            },
+            {
+              "value": "取消",
+              "count": 5
+            },
+            {
+              "value": "待审核",
+              "count": 5
+            },
+            {
+              "value": "已关闭",
+              "count": 5
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "expectation",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 5,
+          "top": [
+            {
+              "value": "退货",
+              "count": 34
+            },
+            {
+              "value": "仅退款",
+              "count": 23
+            },
+            {
+              "value": "换货",
+              "count": 18
+            },
+            {
+              "value": "补发",
+              "count": 4
+            },
+            {
+              "value": "维修",
+              "count": 2
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "reason_l1",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 8,
+          "top": [
+            {
+              "value": "商品质量问题",
+              "count": 28
+            },
+            {
+              "value": "尺寸/型号不匹配",
+              "count": 20
+            },
+            {
+              "value": "7天无理由退货",
+              "count": 15
+            },
+            {
+              "value": "其他",
+              "count": 4
+            },
+            {
+              "value": "价格问题",
+              "count": 4
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "reason_l2",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 17,
+          "top": [
+            {
+              "value": "装不上",
+              "count": 16
+            },
+            {
+              "value": "买错型号",
+              "count": 10
+            },
+            {
+              "value": "异味",
+              "count": 9
+            },
+            {
+              "value": "过滤效果差",
+              "count": 9
+            },
+            {
+              "value": "不想要了",
+              "count": 5
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "return_method",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "上门取件",
+              "count": 47
+            },
+            {
+              "value": "客户寄回",
+              "count": 22
+            },
+            {
+              "value": "无需返回",
+              "count": 12
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "audit_result",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "通过",
+              "count": 65
+            },
+            {
+              "value": "驳回",
+              "count": 12
+            },
+            {
+              "value": "待审核",
+              "count": 4
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "process_result",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 6,
+          "top": [
+            {
+              "value": "退款成功",
+              "count": 39
+            },
+            {
+              "value": "已关闭",
+              "count": 17
+            },
+            {
+              "value": "换货发出",
+              "count": 13
+            },
+            {
+              "value": "等待收货",
+              "count": 7
+            },
+            {
+              "value": "补发完成",
+              "count": 4
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "auto_audit_type",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "nan",
+              "count": 58
+            },
+            {
+              "value": "自动审核",
+              "count": 23
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "flash_refund",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "否",
+              "count": 64
+            },
+            {
+              "value": "是",
+              "count": 17
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "outbound_status",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "已签收",
+              "count": 49
+            },
+            {
+              "value": "未出库",
+              "count": 18
+            },
+            {
+              "value": "已出库",
+              "count": 14
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "sku_id",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "sku_name",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 9,
+          "top": [
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 标准版",
+              "count": 21
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A2 Pro 型 增强版",
+              "count": 16
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 A1 型 标准版",
+              "count": 15
+            },
+            {
+              "value": "Lumen 净水器滤芯 适配 X9 型 标准版",
+              "count": 9
+            },
+            {
+              "value": "Halcyon 净水器滤芯 适配 X9 型 通用版",
+              "count": 8
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "qty",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "1",
+              "count": 79
+            },
+            {
+              "value": "3",
+              "count": 1
+            },
+            {
+              "value": "2",
+              "count": 1
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "goods_amount",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 44,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "refund_amount",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 37,
+          "top": [],
+          "notes": []
+        },
+        {
+          "field": "province",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 2,
+          "top": [
+            {
+              "value": "示例省",
+              "count": 54
+            },
+            {
+              "value": "测试省",
+              "count": 27
+            }
+          ],
+          "notes": []
+        },
+        {
+          "field": "city",
+          "filled": 81,
+          "total": 81,
+          "share": 1.0,
+          "distinct": 3,
+          "top": [
+            {
+              "value": "演示市",
+              "count": 27
+            },
+            {
+              "value": "样例市",
+              "count": 27
+            },
+            {
+              "value": "示例市",
+              "count": 27
+            }
+          ],
+          "notes": []
+        }
+      ]
+    }
   },
   "retention": {
     "cross_period_return_rate": 0.512195,
