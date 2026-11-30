@@ -73,16 +73,23 @@ current path is short enough for Windows, console encoding, and the timezone dat
 promo calendar needs. Exit code 1 only when something **fails**; a missing Chinese
 font is a warning that says the charts will show boxes.
 
-## Portable build
+## Download (no Python needed)
+
+Get the zip from the [latest release](https://github.com/x6a2/jdreport/releases/latest),
+unpack it anywhere **except** `C:\Program Files`, and double-click `启动.bat`. It carries
+its own CPython 3.12, opens the UI on `127.0.0.1`, and never talks to the network.
+
+Builds from source:
 
 ```bash
 python tools/build_portable.py          # dist/jdreport-portable-win64/ + .zip
 ```
 
 The zip unpacks to a folder with `启动.bat` (opens the UI), `命令行.bat` (CLI) and a
-real CPython 3.12 inside it. Nothing to install, no network, ~70 MB compressed. The
-script *runs* the result — `version`, `doctor --json`, and an analyze against the
-fixture — before it writes the archive (D-39).
+real CPython 3.12 inside it. Nothing to install, ~70 MB compressed. The script *runs*
+the result — `version`, `doctor --json`, and an analyze against the fixture — before it
+writes the archive (D-39). The archive is attached to a release, never committed: it is
+70 MB, and GitHub refuses files over 100 MB anyway.
 
 ## Quickstart on the fixture
 

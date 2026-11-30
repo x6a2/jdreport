@@ -60,15 +60,22 @@ jdreport doctor --json   # 同样的事实，给便携包和 CI 用
 临时目录是否可写、当前路径对 Windows 是否过长、控制台编码、促销日历需要的时区数据。
 只有**失败**才会返回 1；缺中文字体只是警告，并会直说图表里的中文会变成方框。
 
-## 便携包
+## 下载（不用装 Python）
+
+到 [最新 Release](https://github.com/x6a2/jdreport/releases/latest) 下载 zip，解压到**除
+`C:\Program Files` 之外的任意目录**，双击 `启动.bat`。包里自带 CPython 3.12，打开本机
+界面（127.0.0.1），全程不联网。
+
+从源码构建：
 
 ```bash
-python tools/build_portable.py          # dist/jdreport-portable-win64/ 和 .zip
+python tools/build_portable.py          # dist/jdreport-portable-win64/ + .zip
 ```
 
-解压后是一个文件夹：`启动.bat` 打开界面，`命令行.bat` 用命令行，里面自带一份真正的
-CPython 3.12。不用安装、不联网，压缩后约 70 MB。脚本会先**运行**它自己刚构建出来的东西——
-`version`、`doctor --json`，以及拿测试数据完整跑一次 analyze——然后才写 zip（D-39）。
+产物是一个文件夹：`启动.bat` 打开界面、`命令行.bat` 走命令行，里面是一份真的 CPython 3.12。
+不用安装，压缩后约 70 MB。脚本会先**运行**一遍构建结果（`version`、`doctor --json`、用夹具
+跑一次 analyze）再写 zip（D-39）。这个 zip 只挂在 Release 上，不入库——它有 70 MB，而 GitHub
+单文件超过 100 MB 会被拒。
 
 ## 拿测试数据跑一遍
 
