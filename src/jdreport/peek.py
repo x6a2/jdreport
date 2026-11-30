@@ -102,12 +102,22 @@ def _clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-def _describe_columns(table: RawTable, field_of: dict[str, str]) -> tuple[ColumnInfo, ...]:
+def _describe_columns(
+    table: RawTable,
+    field_of: dict[str, str],
+    private: frozenset[str] = frozenset(),
+) -> tuple[ColumnInfo, ...]:
     total = table.n_rows
     out: list[ColumnInfo] = []
     for index, name in enumerate(table.columns):
         values = [row[index] for row in table.rows]
         present = [v for v in values if v not in (None, "")]
+        sample = "" if not present else _cell(present[0])
+        if name in private:
+            # peek is read-only, but its output ends up in terminals, tickets and
+            # screenshots.  Showing a customer's phone number to prove a column
+            # is full is not worth it (D-04).
+            sample = "（隐私列，已隐去）"
         out.append(
             ColumnInfo(
                 name=name,
@@ -115,7 +125,7 @@ def _describe_columns(table: RawTable, field_of: dict[str, str]) -> tuple[Column
                 filled=len(present),
                 total=total,
                 distinct=len({str(v) for v in present}),
-                sample=_cell(present[0]) if present else "",
+                sample=sample,
             )
         )
     return tuple(out)
@@ -158,7 +168,8 @@ def describe(
         for name, index in resolution.mapping.items()
         if index is not None and index < len(table.columns)
     }
-    columns = _describe_columns(table, field_of)
+    declared = set((profile.section("privacy", "drop_columns", default={}) or {}).get(slot) or [])
+    columns = _describe_columns(table, field_of, frozenset(declared))
     rows = max(0, min(int(preview_rows), len(table.rows)))
     width = min(len(table.columns), MAX_PREVIEW_COLUMNS)
     preview = tuple(tuple(_cell(v) for v in row[:width]) for row in table.rows[:rows])

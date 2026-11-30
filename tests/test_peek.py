@@ -121,3 +121,16 @@ def test_peek_writes_nothing(name: str, tmp_path: Path) -> None:
     before = {p.name for p in FIXTURES.iterdir()}
     peek_mod.describe(FIXTURES / name)
     assert {p.name for p in FIXTURES.iterdir()} == before
+
+
+def test_a_declared_private_column_is_masked_even_in_the_sample() -> None:
+    from jdreport.peek import describe
+
+    result = describe(FIXTURES / "sales_2026-10-24_2026-11-23.xlsx", slot="sales")
+    by_name = {column.name: column for column in result.columns}
+    masked = [name for name in ("客户姓名", "客户地址", "联系电话") if name in by_name]
+    assert masked, "the fixture should carry the declared PII columns"
+    for name in masked:
+        assert by_name[name].sample == "（隐私列，已隐去）"
+        # The count is still reported: it is the value that stays hidden.
+        assert by_name[name].filled > 0
