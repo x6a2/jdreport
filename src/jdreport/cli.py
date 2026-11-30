@@ -192,6 +192,58 @@ def _num(value: object) -> str:
 
 
 @app.command()
+def peek(
+    paths: list[Path] = typer.Argument(..., help="一个或多个导出文件（目录也可以，会展开一层）"),
+    slot: str = typer.Option("sales", "--slot", help="按哪个槽位读：sales | aftersales | traffic"),
+    header_row: int | None = typer.Option(None, "--header-row", help="手动指定表头行号（1 起）"),
+    profile: Path | None = typer.Option(None, "--profile", help="平台格式 profile（缺省用内置 jd.yaml）"),
+    password_env: str = typer.Option(
+        "JDREPORT_PASSWORD", "--password-env", help="从这个环境变量读加密文件的密码（不落盘、不进日志）"
+    ),
+    preview_rows: int = typer.Option(3, "--rows", help="预览前几行"),
+    json_out: bool = typer.Option(False, "--json", help="输出机器可读的 JSON"),
+) -> None:
+    """Say what one export actually contains: sheet, header row, columns, fill rates.
+
+    Read-only. Nothing is written and the password stays in this process.
+    """
+    from . import peek as peek_mod
+    from .mapping.profile import Profile
+
+    password = os.environ.get(password_env) or None
+    try:
+        prof = Profile.load(profile)
+    except Exception as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if slot not in ("sales", "aftersales", "traffic"):
+        typer.echo(f"error: unknown slot {slot!r}; use sales, aftersales or traffic", err=True)
+        raise typer.Exit(code=2)
+
+    files = peek_mod.iter_paths(paths)
+    if not files:
+        typer.echo("error: nothing to read", err=True)
+        raise typer.Exit(code=2)
+    results = [
+        peek_mod.describe(
+            path,
+            slot=slot,
+            profile=prof,
+            header_row=header_row,
+            password=password,
+            preview_rows=preview_rows,
+        )
+        for path in files
+    ]
+    if json_out:
+        typer.echo(peek_mod.format_json(results))
+    else:
+        typer.echo(peek_mod.format_text(results))
+    if any(not r.ok for r in results):
+        raise typer.Exit(code=2)
+
+
+@app.command()
 def serve(
     port: int = typer.Option(8765, "--port", help="监听端口（只绑 127.0.0.1）"),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="启动后打开浏览器"),

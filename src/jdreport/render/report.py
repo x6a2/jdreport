@@ -371,14 +371,29 @@ def _period_rows(facts: Mapping[str, Any], fmt: Fmt) -> list[dict[str, Any]]:
     return rows
 
 
-def _sku_rows(facts: Mapping[str, Any], cur: str, fmt: Fmt, limit: int = 20) -> list[dict[str, Any]]:
+SKU_NAME_CHARS = 34
+
+
+def _clip(text: Any, limit: int = SKU_NAME_CHARS) -> str:
+    """Keep a SKU title readable in a table cell; the full title stays in `title`."""
+    value = "" if text is None else str(text)
+    return value if len(value) <= limit else value[: limit - 1] + "…"
+
+
+def _sku_rows(facts: Mapping[str, Any], cur: str, fmt: Fmt, limit: int = 10) -> list[dict[str, Any]]:
+    """The ten SKUs that matter; the full list lives in appendix.xlsx.
+
+    A shop with 2,150 SKUs cannot read a longer table, and a table nobody reads
+    is worse than a shorter one plus a pointer to the whole list.
+    """
     rows = ((facts.get("dimensions") or {}).get(cur) or {}).get("sku") or []
     out = []
     for row in rows[:limit]:
         out.append(
             {
                 "sku": row.get("key"),
-                "name": row.get("label"),
+                "name": _clip(row.get("label")),
+                "name_full": row.get("label"),
                 "variant": row.get("variant") or DASH,
                 "gmv": fmt.money(row.get("gmv")),
                 "share": fmt.pct(row.get("gmv_share")),

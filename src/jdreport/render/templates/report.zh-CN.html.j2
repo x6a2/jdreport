@@ -213,15 +213,16 @@
     </div>
   </div>
 
-  <h3>SKU 明细</h3>
+  <h3>SKU 明细（GMV 前 {{ sku_rows|length }}）</h3>
   <table>
     <thead><tr><th>SKU</th><th>名称</th><th>机型</th><th class="num">GMV</th><th class="num">占比</th><th class="num">件数</th><th class="num">订单</th></tr></thead>
     <tbody>
       {% for row in sku_rows %}
-      <tr><td><code>{{ row.sku }}</code></td><td>{{ row.name }}</td><td>{{ row.variant }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.orders }}</td></tr>
+      <tr><td><code>{{ row.sku }}</code></td><td title="{{ row.name_full }}">{{ row.name }}</td><td>{{ row.variant }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.orders }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  <p class="note">全店共 {{ facts.dimensions[cur].sku|length }} 个 SKU；这里只列 GMV 前 {{ sku_rows|length }}，完整清单在附录 xlsx 的 SKU 表里（含每个 SKU 的机型、品牌、件数、订单数）。</p>
 </section>
 
 <section class="card" id="ch05">

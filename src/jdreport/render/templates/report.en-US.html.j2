@@ -213,15 +213,16 @@
     </div>
   </div>
 
-  <h3>SKUs</h3>
+  <h3>SKUs (top {{ sku_rows|length }} by GMV)</h3>
   <table>
     <thead><tr><th>SKU</th><th>Name</th><th>Model</th><th class="num">GMV</th><th class="num">Share</th><th class="num">Units</th><th class="num">Orders</th></tr></thead>
     <tbody>
       {% for row in sku_rows %}
-      <tr><td><code>{{ row.sku }}</code></td><td>{{ row.name }}</td><td>{{ row.variant }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.orders }}</td></tr>
+      <tr><td><code>{{ row.sku }}</code></td><td title="{{ row.name_full }}">{{ row.name }}</td><td>{{ row.variant }}</td><td class="num">{{ row.gmv }}</td><td class="num">{{ row.share }}</td><td class="num">{{ row.units }}</td><td class="num">{{ row.orders }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  <p class="note">The shop has {{ facts.dimensions[cur].sku|length }} SKUs; this table shows the top {{ sku_rows|length }} by GMV. The full list, with model, brand, units and orders for every SKU, is in the SKU sheet of the appendix workbook.</p>
 </section>
 
 <section class="card" id="ch05">
