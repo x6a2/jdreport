@@ -7,6 +7,7 @@ reproducible byte for byte.  Anything deeper belongs to the metrics tests.
 
 from __future__ import annotations
 
+import json
 import re
 import zipfile
 from pathlib import Path
@@ -170,3 +171,25 @@ def test_report_can_be_switched_off(inputs, tmp_path: Path) -> None:
     assert (result.out / "facts.json").exists()
     assert not (result.out / "charts").exists()
     assert not (result.out / "report.zh-CN.html").exists()
+
+
+def test_nothing_in_the_bundle_records_when_it_was_built(inputs, tmp_path: Path) -> None:
+    """No clock in the output: two runs over the same data diff to nothing."""
+    from conftest import run_pipeline
+
+    result = run_pipeline(tmp_path / "a", report=False)
+    bundle = result.out
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    assert "generated_at" not in manifest
+    assert "generated" not in (bundle / "qa_flags.md").read_text(encoding="utf-8").lower()
+
+
+def test_a_stamp_is_opt_in(inputs, tmp_path: Path) -> None:
+    from conftest import run_pipeline
+
+    result = run_pipeline(tmp_path / "b", report=True, locales=("zh-CN",), stamp=True)
+    bundle = result.out
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["generated_at"][:2] == "20"
+    page = (bundle / "report.zh-CN.html").read_text(encoding="utf-8")
+    assert manifest["generated_at"] in page

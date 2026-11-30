@@ -94,6 +94,11 @@ def analyze(
         "--password-env",
         help="加密文件密码所在的环境变量名（密码本身从不落盘）",
     ),
+    stamp: bool = typer.Option(
+        False,
+        "--stamp",
+        help="在 bundle 与报告页脚写入生成时间（默认不写，两次同数据运行逐字节相同，便于 diff）",
+    ),
     dry_run: bool = typer.Option(False, "--dry-run", help="只跑到 metrics + invariants，不写 bundle"),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="只打印摘要与错误"),
 ) -> None:
@@ -128,6 +133,7 @@ def analyze(
         locales=locales,
         disable=tuple(disable),
         password=os.environ.get(password_env) or None,
+        stamp=stamp,
         dry_run=dry_run,
         report=report,
     )

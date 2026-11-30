@@ -313,6 +313,7 @@ def build_manifest(
     *,
     facts_hash: str,
     bundle_hash: str | None = None,
+    generated_at: str | None = None,
 ) -> dict[str, Any]:
     sources: list[dict[str, Any]] = []
     for slot, tables in payload.tables.items():
@@ -356,6 +357,10 @@ def build_manifest(
             "facts", "dimension_order", default=["variant", "brand", "price_band"]
         ),
         "facts_hash": facts_hash,
+        # Only when the caller asked for it: a timestamp in the bundle makes
+        # two runs differ, and a report you cannot diff is a report you cannot
+        # review.  `--stamp` writes it; the default is byte-stable.
+        **({"generated_at": generated_at} if generated_at else {}),
         "bundle_hash": bundle_hash,
     }
 
@@ -371,13 +376,14 @@ def write_bundle(
     payload: BundleInput,
     *,
     log_lines: Sequence[str] = (),
+    generated_at: str | None = None,
 ) -> dict[str, Any]:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     facts = build_facts(payload)
     write_json(out / "facts.json", facts)
     facts_hash = sha256_of(facts)
-    manifest = build_manifest(payload, facts, facts_hash=facts_hash)
+    manifest = build_manifest(payload, facts, facts_hash=facts_hash, generated_at=generated_at)
     write_json(out / "manifest.json", manifest)
     if log_lines:
         (out / "run.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")

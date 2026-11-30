@@ -205,6 +205,14 @@ share}`), `lag_median_days`, `lag_3d_share(+_denominator)`, `lag_3d_threshold_da
 
 ---
 
+## Reproducibility
+
+Nothing in `facts.json`, `manifest.json` or the HTML report records the wall clock, so two
+runs over the same files are **byte-identical** (the zip differs only in `run.log`, which
+carries the elapsed seconds). A diff between two bundles therefore shows only what actually
+changed. When you do need to record when a bundle was built, pass `--stamp`: it adds
+`manifest.generated_at` and the report footer reads it; everything else stays the same.
+
 ## manifest.json
 
 | Key | Type | Meaning |

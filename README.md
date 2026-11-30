@@ -77,6 +77,10 @@ them. It is read-only and never writes anything; encrypted files take `--passwor
 amounts, quantities outside 1–999, `京东价` more than 5 % empty, status words nobody has
 seen, duplicate service ids). A failure names the offending rows, not just a count.
 
+Two runs over the same files produce identical bytes (the zip differs only in `run.log`),
+so `diff` between two bundles shows only what changed. Add `--stamp` when you need the
+build time written down.
+
 The same numbers appear in every run, whether you look or not: the report appendix prints
 the eight worst fields per slot (`columns.<period>` in `facts.json`), `qa_flags.md` lists
 them, `appendix.xlsx` has the full table on the `Columns` sheet, and `deltas.mix` says

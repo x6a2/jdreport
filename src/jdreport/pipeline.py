@@ -26,6 +26,7 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -95,6 +96,10 @@ class AnalysisRequest:
     dry_run: bool = False
     report: bool = True
     locales: tuple[str, ...] = ("zh-CN",)
+    #: Write a timestamp into the bundle.  Off by default: with no clock in the
+    #: output, two runs over the same data are byte-identical, so a diff shows
+    #: only what actually changed.
+    stamp: bool = False
     #: Finding id -> ``"keep"`` when the user chose *not* to apply the repair.
     #: Only the three repairs that touch rows honour it (duplicate day, deleted
     #: status, PII columns); the rest are notes and changing them changes nothing.
@@ -412,7 +417,10 @@ def analyze(request: AnalysisRequest) -> AnalysisResult:
     facts_bytes = write_json(out / "facts.json", facts)
     facts_hash = sha256_of(facts)
 
-    manifest = build_manifest(payload, facts, facts_hash=facts_hash)
+    generated_at = None
+    if request.stamp:
+        generated_at = datetime.now(UTC).astimezone().isoformat(timespec="seconds")
+    manifest = build_manifest(payload, facts, facts_hash=facts_hash, generated_at=generated_at)
     unsigned = {key: value for key, value in manifest.items() if key != "bundle_hash"}
     bundle_hash = sha256_of(facts_bytes + canonical_json(unsigned).encode("utf-8"))
     manifest["bundle_hash"] = bundle_hash

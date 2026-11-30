@@ -59,6 +59,7 @@ def run_pipeline(
     dry_run: bool = False,
     report: bool = True,
     locales: tuple[str, ...] = ("zh-CN", "en-US"),
+    stamp: bool = False,
 ):
     from jdreport.periods import parse_periods
     from jdreport.pipeline import AnalysisRequest, analyze
@@ -76,6 +77,7 @@ def run_pipeline(
             dry_run=dry_run,
             report=report,
             locales=locales,
+        stamp=stamp,
         )
     )
 
