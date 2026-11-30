@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "meta": {
     "tool": "jdreport",
-    "tool_version": "0.1.1",
+    "tool_version": "0.2.0",
     "profile_id": "jd_default@1",
     "locale": "zh-CN",
     "dimension_order": [
