@@ -62,7 +62,7 @@ jdreport doctor --json   # 同样的事实，给便携包和 CI 用
 
 ## 下载（不用装 Python）
 
-到 [最新 Release](https://github.com/x6a2/jdreport/releases/latest) 下载 zip，解压到**除
+到 [最新 Release](https://github.com/x6a2/jdreport/releases) 下载 zip，解压到**除
 `C:\Program Files` 之外的任意目录**，双击 `启动.bat`。包里自带 CPython 3.12，打开本机
 界面（127.0.0.1），全程不联网。
 
