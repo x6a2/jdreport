@@ -75,7 +75,7 @@ font is a warning that says the charts will show boxes.
 
 ## Download (no Python needed)
 
-Get the zip from the [latest release](https://github.com/x6a2/jdreport/releases),
+Get the zip from the [latest release](https://github.com/x6a2/jdreport/releases/latest),
 unpack it anywhere **except** `C:\Program Files`, and double-click `启动.bat`. It carries
 its own CPython 3.12, opens the UI on `127.0.0.1`, and never talks to the network.
 
