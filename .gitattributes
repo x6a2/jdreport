@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# Windows launchers the portable build writes are not tracked; if one ever is,
+# it must keep CRLF or cmd.exe misreads it.
+*.bat text eol=crlf
+*.cmd text eol=crlf
