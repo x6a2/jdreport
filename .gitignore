@@ -43,3 +43,4 @@ Thumbs.db
 # The package directory is called bundle/ too; the rules above are root-anchored
 # so this explicit negation is only a safety net.
 !/src/jdreport/bundle/
+pip-uninstall-*/

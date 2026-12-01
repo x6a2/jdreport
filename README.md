@@ -57,6 +57,11 @@ five screens walk the same pipeline the CLI runs:
 5. **结果** — the report in a same-origin frame with a table of contents, the download
    bar, and a privacy note that says what was dropped.
 
+The whole interface is bilingual: the header carries **语言 / Language:**, and switching
+it re-renders the page (and writes the report) in that language — the dictionary covers
+every label, hint, impact line and error the page can show. "Also write the Chinese
+report" keeps a second report file when you want both (D-41).
+
 The UI is `http.server` + Jinja2, not NiceGUI (D-34): four fewer libraries to freeze for
 the portable build, and a server small enough to read before running it.
 

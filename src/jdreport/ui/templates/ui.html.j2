@@ -1,28 +1,31 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jdreport · 京东店铺经营分析</title>
+<title>{{ t('app.title') }}</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <span class="mark">jd</span>
-    <span class="name">经营分析</span>
+    <span class="name">{{ t('app.name') }}</span>
     <span class="ver">v{{ version }}</span>
   </div>
   <div class="head-right">
-    <label class="locale" title="报告用哪种语言写">
-      <span>报告语言</span>
-      <select id="locale">
-        <option value="zh-CN">中文</option>
-        <option value="en-US">English</option>
-        <option value="all">中文 + English</option>
+    <label class="locale" title="{{ t('app.lang') }}">
+      <span>{{ t('app.lang.label') }}</span>
+      <select id="lang">
+        <option value="zh-CN"{% if lang == 'zh-CN' %} selected{% endif %}>中文</option>
+        <option value="en-US"{% if lang == 'en-US' %} selected{% endif %}>English</option>
       </select>
     </label>
-    <div class="banner">{{ banner }}</div>
+    <label class="locale bilingual" title="{{ t('app.report_lang') }}">
+      <input type="checkbox" id="bilingual"{% if bilingual %} checked{% endif %}>
+      <span>{% if lang == 'zh-CN' %}同时生成英文报告{% else %}Also write the Chinese report{% endif %}</span>
+    </label>
+    <div class="banner">{{ t('app.banner') }}</div>
   </div>
 </header>
 
@@ -30,9 +33,7 @@
   {% for step in steps %}
   <button class="step" data-step="{{ step }}" type="button" disabled>
     <span class="num">{{ loop.index }}</span>
-    <span class="label"
-      data-zh="{{ {'files':'选择文件','mapping':'字段映射','checks':'数据体检','run':'运行','result':'结果'}[step] }}"
-      data-en="{{ {'files':'Files','mapping':'Mapping','checks':'Checks','run':'Run','result':'Result'}[step] }}">{{ {'files':'选择文件','mapping':'字段映射','checks':'数据体检','run':'运行','result':'结果'}[step] }}</span>
+    <span class="label">{{ t('step.' ~ step) }}</span>
   </button>
   {% endfor %}
 </nav>
@@ -40,98 +41,97 @@
 <main>
   <div id="busy" class="busy" hidden role="status" aria-live="polite">
     <span class="spinner" aria-hidden="true"></span>
-    <span id="busy-text">处理中…</span>
-    <span id="busy-elapsed" class="busy-elapsed">0.0 秒</span>
+    <span id="busy-text">{{ t('busy.working') }}</span>
+    <span id="busy-elapsed" class="busy-elapsed"></span>
   </div>
   <p class="error" id="error" hidden></p>
 
   <!-- 1 · files -->
   <section class="screen" data-screen="files" hidden>
-    <h2>第一步 · 选择导出的文件</h2>
-    <p class="hint">选文件不上传、不出网：文件只在你机器的这个进程里读。销售至少一个文件；售后与流量可选。<br>
-      第一次读文件要解密并解析整张表，通常要等几秒（几千行、几十列）；读完再切页面就是瞬间的。等待时页面顶部会显示「正在…」和已用时间，请不要关掉窗口。</p>
+    <h2>{{ t('files.title') }}</h2>
+    <p class="hint">{{ t('files.hint') }}<br>{{ t('files.hint2') }}</p>
     <div class="slots">
       <div class="slot" data-slot="sales">
-        <div class="slot-head"><h3>销售明细</h3><span class="badge req">必需</span></div>
-        <p class="hint">京东后台导出的订单明细 .xlsx / .csv；一个月一个文件也会自动识别期间。</p>
-        <div class="drop" tabindex="0">拖进来，或 <label class="pick">选文件<input type="file" multiple accept=".xlsx,.xls,.csv" hidden></label></div>
+        <div class="slot-head"><h3>{{ t('slot.sales') }}</h3><span class="badge req">{{ t('slot.required') }}</span></div>
+        <p class="hint">{{ t('slot.sales.hint') }}</p>
+        <div class="drop" tabindex="0">{{ t('files.drop') }}<label class="pick">{{ t('files.pick') }}<input type="file" multiple accept=".xlsx,.xls,.csv" hidden></label></div>
         <ul class="files"></ul>
       </div>
       <div class="slot" data-slot="aftersales">
-        <div class="slot-head"><h3>售后明细</h3><span class="badge">可选</span></div>
-        <p class="hint">服务单导出；第一行常是合并表头，系统会自己找列名。</p>
-        <div class="drop" tabindex="0">拖进来，或 <label class="pick">选文件<input type="file" multiple accept=".xlsx,.xls,.csv" hidden></label></div>
+        <div class="slot-head"><h3>{{ t('slot.aftersales') }}</h3><span class="badge">{{ t('slot.optional') }}</span></div>
+        <p class="hint">{{ t('slot.aftersales.hint') }}</p>
+        <div class="drop" tabindex="0">{{ t('files.drop') }}<label class="pick">{{ t('files.pick') }}<input type="file" multiple accept=".xlsx,.xls,.csv" hidden></label></div>
         <ul class="files"></ul>
       </div>
       <div class="slot" data-slot="traffic">
-        <div class="slot-head"><h3>流量</h3><span class="badge">可选</span></div>
-        <p class="hint">访客数/浏览量，按天一行；GBK 编码也能读。</p>
-        <div class="drop" tabindex="0">拖进来，或 <label class="pick">选文件<input type="file" multiple accept=".xlsx,.xls,.csv" hidden></label></div>
+        <div class="slot-head"><h3>{{ t('slot.traffic') }}</h3><span class="badge">{{ t('slot.optional') }}</span></div>
+        <p class="hint">{{ t('slot.traffic.hint') }}</p>
+        <div class="drop" tabindex="0">{{ t('files.drop') }}<label class="pick">{{ t('files.pick') }}<input type="file" multiple accept=".xlsx,.xls,.csv" hidden></label></div>
         <ul class="files"></ul>
       </div>
     </div>
     <div class="card" id="files-summary" hidden>
-      <h3>识别结果</h3>
+      <h3>{{ t('files.summary') }}</h3>
       <div id="files-body"></div>
       <div class="periods">
-        <label>统计期间（可改）</label>
+        <label>{{ t('files.periods') }}</label>
         <div id="periods"></div>
       </div>
       <div class="password" id="password-box" hidden>
-        <p>这个文件被加密了。密码只用于这一次读取，不写入磁盘、不进日志。</p>
-        <input type="password" id="password-input" placeholder="文件密码" autocomplete="off">
-        <button type="button" id="password-go" class="primary">解锁</button>
+        <p>{{ t('files.password') }}</p>
+        <input type="password" id="password-input" placeholder="{{ t('files.password.ph') }}" autocomplete="off">
+        <button type="button" id="password-go" class="primary">{{ t('files.unlock') }}</button>
         <span class="hint" id="password-hint"></span>
-        <p class="hint">解锁成功的标志：下面“识别结果”里那一行变成“已解锁”，“下一步”变亮。</p>
+        <p class="hint">{{ t('files.password.ok') }}</p>
       </div>
-      <div class="actions"><button type="button" class="primary" id="to-mapping" disabled>下一步 · 字段映射</button></div>
+      <div class="actions"><button type="button" class="primary" id="to-mapping" disabled>{{ t('files.next') }}</button></div>
     </div>
   </section>
 
   <!-- 2 · mapping -->
   <section class="screen" data-screen="mapping" hidden>
-    <h2>第二步 · 字段映射</h2>
-    <p class="hint">系统按列名猜的对应关系；置信度低的行可以手动改。红色是隐私列，默认丢弃，不进任何产物。</p>
+    <h2>{{ t('mapping.title') }}</h2>
+    <p class="hint">{{ t('mapping.hint') }}</p>
     <div class="two-col">
       <div class="card grow">
         <div id="mapping-body"></div>
       </div>
       <aside class="card side">
-        <h3>维度预览</h3>
-        <p class="hint">从商品名里取机型与品牌，前 20 条。</p>
+        <h3>{{ t('mapping.dimension') }}</h3>
+        <p class="hint">{{ t('mapping.dimension.hint') }}</p>
         <div id="dimension-preview"></div>
-        <h3>隐私</h3>
+        <h3>{{ t('mapping.privacy') }}</h3>
         <div id="pii-box"></div>
-        <button type="button" class="ghost" id="save-profile">另存映射 profile</button>
+        <button type="button" class="ghost" id="save-profile">{{ t('mapping.save') }}</button>
         <span class="hint" id="profile-path"></span>
       </aside>
     </div>
     <div class="actions">
-      <button type="button" class="ghost" id="back-files">上一步</button>
-      <button type="button" class="primary" id="to-checks">下一步 · 数据体检</button>
+      <button type="button" class="ghost" id="back-files">{{ t('mapping.back') }}</button>
+      <button type="button" class="primary" id="to-checks">{{ t('mapping.next') }}</button>
     </div>
   </section>
 
   <!-- 3 · checks -->
   <section class="screen" data-screen="checks" hidden>
-    <h2>第三步 · 数据体检</h2>
-    <p class="hint">每条检查都给出按建议处理与不处理的差别。默认按建议处理；点“按我的选择”会记进 manifest，报告里会写明由使用者确认。</p>
+    <h2>{{ t('checks.title') }}</h2>
+    <p class="hint">{{ t('checks.hint') }}</p>
     <div class="card" id="checks-body"></div>
     <div class="actions">
-      <button type="button" class="ghost" id="back-mapping">上一步</button>
-      <button type="button" class="primary" id="to-run">确认，开始分析</button>
+      <button type="button" class="ghost" id="back-mapping">{{ t('checks.back') }}</button>
+      <button type="button" class="primary" id="to-run">{{ t('checks.next') }}</button>
       <span class="hint" id="checks-note"></span>
     </div>
   </section>
 
   <!-- 4 · run -->
   <section class="screen" data-screen="run" hidden>
-    <h2>第四步 · 运行</h2>
+    <h2>{{ t('run.title') }}</h2>
     <div class="card">
       <div class="progress"><div class="bar" id="bar"></div></div>
-      <p class="status" id="run-status">准备中…</p>
+      <p class="status" id="run-status">{{ t('run.preparing') }}</p>
       <div class="actions">
-        <button id="cancel-run" class="ghost" type="button">取消这次分析</button>
+        <button id="cancel-run" class="ghost" type="button">{{ t('run.cancel') }}</button>
       </div>
       <pre class="log" id="run-log"></pre>
     </div>
@@ -139,29 +139,34 @@
 
   <!-- 5 · result -->
   <section class="screen" data-screen="result" hidden>
-    <h2>第五步 · 结果</h2>
+    <h2>{{ t('result.title') }}</h2>
     <div class="result-head card" id="result-head"></div>
     <div class="result-body">
       <aside class="card toc">
-        <h3>目录</h3>
+        <h3>{{ t('result.toc') }}</h3>
         <ol id="toc"></ol>
-        <h3>产物</h3>
+        <h3>{{ t('result.downloads') }}</h3>
         <ul class="downloads" id="downloads"></ul>
-        <h3>隐私预览</h3>
+        <h3>{{ t('result.privacy') }}</h3>
         <div id="privacy-preview" class="hint"></div>
       </aside>
       <div class="card viewer">
-        <iframe id="preview" title="报告预览"></iframe>
+        <iframe id="preview" title="{{ t('result.preview') }}"></iframe>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <span>本地运行 · 127.0.0.1</span>
+  <span>{{ t('footer.local') }}</span>
   <span id="session-id" class="mono"></span>
 </footer>
 
+<script>
+  window.__LANG__ = {{ lang | tojson }};
+  window.__BILINGUAL__ = {{ bilingual | tojson }};
+  window.__I18N__ = {{ strings | tojson }};
+</script>
 <script src="/static/app.js"></script>
 </body>
 </html>

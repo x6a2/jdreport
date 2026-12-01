@@ -11,6 +11,7 @@ two seconds) but there is no reason to pay for it three times.
 from __future__ import annotations
 
 import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -101,3 +102,30 @@ def golden() -> dict:
     if not GOLDEN.exists():
         pytest.skip("golden facts are missing; run tools/make_golden.py")
     return json.loads(GOLDEN.read_text(encoding="utf-8"))
+
+
+# --- the UI over HTTP -------------------------------------------------------
+# One real server on a free loopback port, shared by the UI tests.
+from ui_client import Client  # noqa: E402  (tests/ is on sys.path under pytest)
+
+
+@pytest.fixture()
+def server(tmp_path: Path):
+    from jdreport.ui.server import make_server
+
+    httpd = make_server(port=0, upload_root=tmp_path / "uploads")
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield httpd, httpd.server_address[1]
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+@pytest.fixture()
+def client(server) -> Client:
+    httpd, port = server
+    httpd.quiet = True
+    return Client(port)

@@ -40,6 +40,7 @@ from ..pipeline import (
     analyze,
     periods_from_filenames,
 )
+from .i18n import LANGS
 
 STEPS = ("files", "mapping", "checks", "run", "result")
 
@@ -84,6 +85,8 @@ class Session:
     profile_patch: dict[str, Any] = field(default_factory=dict)
     periods: list[str] = field(default_factory=list)
     out: Path = Path("out/ui")
+    lang: str = "zh-CN"  # the language of the interface itself
+    bilingual: bool = False  # also write the other language's report
     locale: str = "zh-CN"
     locales: tuple[str, ...] = ("zh-CN",)
     checks: list[dict[str, Any]] = field(default_factory=list)
@@ -195,6 +198,8 @@ class Session:
             "status": self.status,
             "step": step,
             "periods": list(self.periods),
+            "lang": self.lang,
+            "bilingual": self.bilingual,
             "locale": self.locale,
             "locales": list(self.locales),
             "inspect": self.inspect(),
@@ -260,16 +265,36 @@ class Session:
         self._invalidate(from_step="mapping")
         return self.mapping()
 
-    def set_locale(self, value: str) -> dict[str, Any]:
-        """Which language the report is written in ("all" writes both)."""
+    def set_lang(self, value: str) -> dict[str, Any]:
+        """The language of the interface, and of the report it writes.
+
+        One control, because a reader who chose English is stating a preference
+        about the whole session, not only about one artefact.  ``bilingual``
+        keeps the other report as a second file.
+        """
         value = (value or "").strip()
-        if value == "all":
-            self.locale, self.locales = "zh-CN", ("zh-CN", "en-US")
-        elif value in {"zh-CN", "en-US"}:
-            self.locale, self.locales = value, (value,)
-        else:
-            raise UiError(f"不认识的报告语言：{value}")
+        if value not in LANGS:
+            raise UiError(f"不认识的语言 / unknown language: {value}")
+        self.lang = value
+        self.locale = value
+        others = [code for code in LANGS if code != value]
+        self.locales = (value, *others) if self.bilingual else (value,)
         return self.snapshot()
+
+    def set_bilingual(self, on: bool) -> dict[str, Any]:
+        """Write both reports, keeping the chosen language first."""
+        self.bilingual = bool(on)
+        others = [code for code in LANGS if code != self.lang]
+        self.locales = (self.lang, *others) if self.bilingual else (self.lang,)
+        self.locale = self.lang
+        return self.snapshot()
+
+    def set_locale(self, value: str) -> dict[str, Any]:
+        """Kept for callers from older pages: "all" means bilingual."""
+        if value == "all":
+            return self.set_bilingual(True)
+        self.bilingual = False
+        return self.set_lang(value)
 
     # -- mapping ----------------------------------------------------------
     def mapping(self) -> dict[str, Any]:

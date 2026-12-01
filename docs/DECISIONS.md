@@ -295,3 +295,28 @@ which build produced it — the trade was made for traceability.
 `dist/jdreport-portable-win64.zip`; the repository itself never stores the archive
 (70 MB, and GitHub refuses files over 100 MB). The README points at Releases, not at a
 path in the tree.
+
+## D-41 — One language control, and it means the whole session
+
+**Decision.** The header carries `语言 / Language:`; changing it sets the session's
+language, which (a) renders the interface in it, (b) writes the report in it, and (c)
+writes the other language's report too when "同时生成英文报告" is ticked. The page is
+rendered server-side in the chosen language and the script draws the rest from the same
+dictionary (`src/jdreport/ui/i18n.py`), so there is one table, not a template copy per
+language.
+
+**Why not a separate "report language".** The earlier control changed only the report,
+which reads as a bug when the surrounding page stays Chinese: a reader who chose English
+has stated a preference about the session. Two controls also let the page and its report
+disagree, and nothing in the UI would show it.
+
+**Why server-side, not only in the script.** A client-side swap flashes the old language
+on first paint — in an English window that looks like a defect, and the reader cannot
+know it will fix itself. The page is cheap to render; the session already knows the
+language.
+
+**What a new language costs.** One dictionary (`MESSAGES`) plus one `<option>`; the
+`tests/test_ui_i18n.py` gate fails the build if the two dictionaries drift, if a key is
+empty, or if placeholders (`{n}`) differ between languages. Deliberately not translated:
+the generated report's prose lives in its own Jinja templates (`report.<locale>.html.j2`),
+and the CLI's terminal output stays bilingual-minimal (`zh` hints with English terms).

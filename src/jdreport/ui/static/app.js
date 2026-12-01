@@ -15,6 +15,22 @@ const state = {
   timer: null,
 };
 
+/* ------------------------------------------------------------------- words */
+/* The page hands over one table of strings for the chosen language; every
+ * sentence the script writes comes from it, so a new language is one dictionary
+ * plus one <option>, not a hunt through this file. */
+const I18N = window.__I18N__ || {};
+const t = (key, values) => {
+  let text = I18N[key];
+  if (text === undefined) return key; // visible, not silent
+  if (values) {
+    for (const [name, value] of Object.entries(values)) {
+      text = text.split(`{${name}}`).join(String(value));
+    }
+  }
+  return text;
+};
+
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, props = {}, ...children) => {
   const node = document.createElement(tag);
@@ -45,15 +61,15 @@ function busyStart(label) {
   if (busyCount > 1) return;
   const node = $("#busy");
   if (!node) return;
-  $("#busy-text").textContent = label || "处理中…";
-  $("#busy-elapsed").textContent = "0.0 秒";
+  $("#busy-text").textContent = label || t("busy.working");
+  $("#busy-elapsed").textContent = t("busy.seconds", { s: "0.0" });
   busyStarted = performance.now();
   window.clearTimeout(busyTimer);
   busyTimer = window.setTimeout(() => {
     node.hidden = false;
     const tick = () => {
       if (node.hidden) return;
-      $("#busy-elapsed").textContent = `${((performance.now() - busyStarted) / 1000).toFixed(1)} 秒`;
+      $("#busy-elapsed").textContent = t("busy.seconds", { s: ((performance.now() - busyStarted) / 1000).toFixed(1) });
       window.setTimeout(tick, 100);
     };
     tick();
@@ -139,14 +155,14 @@ function renderFiles() {
     for (const file of data[slot] || []) {
       const meta = [
         file.format || "",
-        file.encrypted ? "加密" : "",
+        file.encrypted ? t("col.encrypted") : "",
         bytes(file.bytes),
       ].filter(Boolean).join(" · ");
       list.append(el("li", {},
         el("span", { class: "fname", text: file.filename, title: file.detail || "" }),
         el("span", { class: "meta", text: meta }),
         el("button", {
-          class: "x", type: "button", title: "移除", text: "×",
+          class: "x", type: "button", title: t("remove"), text: "×",
           onclick: async () => {
             try {
               state.inspect = await api("/api/remove", { method: "POST", body: { slot, name: file.filename } });
@@ -178,7 +194,7 @@ function renderSummary() {
         el("td", { text: file.format || "?" }),
         el("td", {
           class: file.encrypted && !file.unlocked ? "unlock-bad" : "",
-          text: !file.encrypted ? "否" : (file.unlocked ? "已解锁" : "待解锁"),
+          text: !file.encrypted ? t("no") : (file.unlocked ? t("unlocked") : t("locked")),
         }),
         el("td", { class: "num", text: bytes(file.bytes) }),
       ));
@@ -186,8 +202,8 @@ function renderSummary() {
   }
   body.append(el("table", {},
     el("thead", {}, el("tr", {},
-      el("th", { text: "槽位" }), el("th", { text: "文件" }),
-      el("th", { text: "格式" }), el("th", { text: "加密" }), el("th", { class: "num", text: "大小" }),
+      el("th", { text: t("col.slot") }), el("th", { text: t("col.file") }),
+      el("th", { text: t("col.format") }), el("th", { text: t("col.encrypted") }), el("th", { class: "num", text: t("col.size") }),
     )),
     el("tbody", {}, ...rows),
   ));
@@ -195,9 +211,12 @@ function renderSummary() {
   const overlap = data.overlap || [];
   if (overlap.length) {
     for (const item of overlap) {
-      const span = item.from === item.to ? `${item.from} 这一天` : `${item.from} 至 ${item.to} 的行`;
+      const span =
+      item.from === item.to
+        ? t("msg.overlap.day", { d: item.from })
+        : t("msg.overlap.range", { a: item.from, b: item.to });
       body.append(el("p", { class: "hint" },
-        `重叠：${item.files[0]} 与 ${item.files[1]} 都包含 ${span}。分析时按“较晚的文件优先”去重，重复的那天只算一次。`));
+        t("msg.overlap", { a: item.files[0], b: item.files[1], span })));
     }
   }
   for (const warning of data.warnings || []) {
@@ -212,12 +231,12 @@ function renderSummary() {
   if (encrypted) {
     const names = locked.map((file) => file.filename);
     $("#password-box").querySelector("p").textContent =
-      `这些文件被加密了：${names.join("、")}。密码只用于这一次读取，不写入磁盘、不进日志。`;
+      t("msg.encrypted", { names: names.join(t("impact.list_sep")) });
   }
   const salesLocked = (data.sales || []).some((file) => file.encrypted && !file.unlocked);
   $("#to-mapping").disabled = !(data.sales || []).length || salesLocked;
   if (salesLocked) {
-    $("#to-mapping").title = "先解锁销售明细，才能读它的列";
+    $("#to-mapping").title = t("msg.unlock_first");
   } else {
     $("#to-mapping").removeAttribute("title");
   }
@@ -229,7 +248,7 @@ function renderPeriods() {
   const periods = state.periods.length ? state.periods : (state.inspect?.inferred_periods || []);
   state.periods = periods.slice();
   if (!periods.length) {
-    box.append(el("p", { class: "hint", text: "没从文件名里认出日期，请手动填写，例如 P1=2026-09-24:2026-10-23" }));
+    box.append(el("p", { class: "hint", text: t("msg.no_window") }));
   }
   periods.forEach((period, index) => {
     const input = el("input", { type: "text", value: period });
@@ -237,7 +256,7 @@ function renderPeriods() {
       state.periods[index] = input.value.trim();
       api("/api/periods", { method: "POST", body: { periods: state.periods } }).catch(fail);
     });
-    box.append(el("div", { class: "period-row" }, el("span", { class: "mono", text: `第 ${index + 1} 期` }), input));
+    box.append(el("div", { class: "period-row" }, el("span", { class: "mono", text: t("msg.period", { n: index + 1 }) }), input));
   });
 }
 
@@ -278,15 +297,15 @@ function wireDropZones() {
     const password = $("#password-input").value;
     try {
       clearError();
-      state.inspect = await slow("正在解锁并读取文件…", () =>
+      state.inspect = await slow(t("busy.unlock"), () =>
         api("/api/password", { method: "POST", body: { password } }),
       );
       const opened = ["sales", "aftersales", "traffic"]
         .flatMap((slot) => (state.inspect[slot] || []).filter((file) => file.unlocked && file.encrypted));
       $("#password-hint").className = "hint unlock-ok";
       $("#password-hint").textContent = opened.length
-        ? `已解锁：${opened.map((file) => file.filename).join("、")}`
-        : "已解锁";
+        ? t("msg.unlocked_files", { names: opened.map((file) => file.filename).join(t("impact.list_sep")) })
+        : t("unlocked");
       $("#password-input").value = "";
       renderFiles();
     } catch (error) {
@@ -301,7 +320,7 @@ function wireDropZones() {
       clearError();
       state.periods = state.periods.length ? state.periods : (state.inspect?.inferred_periods || []);
       await api("/api/periods", { method: "POST", body: { periods: state.periods } });
-      state.mapping = await slow("正在按列名匹配字段…", () => api("/api/mapping"));
+      state.mapping = await slow(t("busy.mapping"), () => api("/api/mapping"));
       renderMapping();
       showStep("mapping");
     } catch (error) { fail(error); }
@@ -317,7 +336,7 @@ function renderMapping() {
   if (!data) return;
 
   if (data.missing_required && data.missing_required.length) {
-    body.append(el("p", { class: "error", text: `缺少必需字段：${data.missing_required.join("、")}` }));
+    body.append(el("p", { class: "error", text: t("msg.missing_required", { fields: data.missing_required.join(t("impact.list_sep")) }) }));
   }
 
   const byFile = new Map();
@@ -327,7 +346,10 @@ function renderMapping() {
     byFile.get(key).push(row);
   }
 
-  const CONF_TEXT = { exact: "精确匹配", loose: "模糊匹配", none: "未匹配", missing: "缺列", manual: "手动指定" };
+  const CONF_TEXT = () => ({
+    exact: t("conf.exact"), loose: t("conf.loose"), none: t("conf.none"),
+    missing: t("conf.missing"), manual: t("conf.manual"),
+  });
 
   async function remap(file, field, column) {
     try {
@@ -342,7 +364,7 @@ function renderMapping() {
 
   function columnSelect(row) {
     const select = el("select", { class: "cols" });
-    select.append(el("option", { value: "", text: "自动（按列名）", selected: row.confidence === "manual" ? null : "selected" }));
+    select.append(el("option", { value: "", text: t("mapping.auto"), selected: row.confidence === "manual" ? null : "selected" }));
     for (const column of row.columns || []) {
       select.append(el("option", {
         value: column,
@@ -357,15 +379,15 @@ function renderMapping() {
   function mappingTable(rows) {
     return el("table", {},
       el("thead", {}, el("tr", {},
-        el("th", { text: "字段" }),
-        el("th", { text: "列名" }),
-        el("th", { text: "置信度" }),
-        el("th", { class: "num", text: "表头行" }),
+        el("th", { text: t("col.field") }),
+        el("th", { text: t("col.column") }),
+        el("th", { text: t("col.confidence") }),
+        el("th", { class: "num", text: t("col.header_row") }),
       )),
       el("tbody", {}, ...rows.map((row) => el("tr", {}, 
-        el("td", {}, row.label, row.required ? el("span", { class: "badge req", text: "必需" }) : null),
+        el("td", {}, row.label, row.required ? el("span", { class: "badge req", text: t("slot.required") }) : null),
         el("td", { class: "mono" }, row.columns ? columnSelect(row) : (row.column || "—")),
-        el("td", {}, el("span", { class: `conf ${row.confidence}`, text: CONF_TEXT[row.confidence] || row.confidence })),
+        el("td", {}, el("span", { class: `conf ${row.confidence}`, text: CONF_TEXT()[row.confidence] || row.confidence })),
         el("td", { class: "num", text: row.header_row }),
       ))),
     );
@@ -377,7 +399,7 @@ function renderMapping() {
     body.append(el("h3", { text: title }));
     // the header row can be wrong on a real export; let the person correct it here
     body.append(el("div", { class: "hint" },
-      "表头行 ",
+      t("msg.header_row"),
       el("input", {
         type: "number", min: "1", value: headerRow ? String(headerRow) : "",
         class: "row-input",
@@ -388,20 +410,20 @@ function renderMapping() {
             .catch(fail);
         },
       }),
-      "（改完自动重新读一遍；空着表示自动找）",
+      t("msg.header_row.note"),
     ));
     if (!needsEyes.length) {
       body.append(el("p", { class: "hint", text:
-        `全部 ${rows.length} 个字段精确匹配（表头第 ${headerRow} 行）。` }));
+        t("msg.all_exact", { n: rows.length, row: headerRow }) }));
     } else {
       body.append(el("p", { class: "hint", text:
-        `${rows.length - needsEyes.length} 个字段精确匹配；下面 ${needsEyes.length} 个需要看一眼。` }));
+        t("msg.some_ok", { ok: rows.length - needsEyes.length, need: needsEyes.length }) }));
       body.append(mappingTable(needsEyes));
     }
     const rest = rows.filter((row) => !needsEyes.includes(row));
     if (rest.length) {
       const details = el("details", { class: "all-fields" },
-        el("summary", { text: `查看全部 ${rows.length} 个字段` }),
+        el("summary", { text: t("msg.show_all", { n: rows.length }) }),
         mappingTable(rows),
       );
       body.append(details);
@@ -411,17 +433,17 @@ function renderMapping() {
   const pii = $("#pii-box");
   pii.replaceChildren();
   if ((data.pii_columns || []).length) {
-    pii.append(el("p", { class: "hint", text: "以下列默认丢弃，不进 facts、不进报告、不进 xlsx：" }));
-    pii.append(el("p", { class: "pii", text: data.pii_columns.join("、") }));
+    pii.append(el("p", { class: "hint", text: t("mapping.privacy.hint") }));
+    pii.append(el("p", { class: "pii", text: data.pii_columns.join(t("impact.list_sep")) }));
   } else {
-    pii.append(el("p", { class: "hint", text: "没有发现隐私列。" }));
+    pii.append(el("p", { class: "hint", text: t("mapping.privacy.none") }));
   }
 
   const preview = $("#dimension-preview");
   preview.replaceChildren();
   if ((data.dimension_preview || []).length) {
     preview.append(el("table", {},
-      el("thead", {}, el("tr", {}, el("th", { text: "商品名" }), el("th", { text: "机型" }), el("th", { text: "品牌" }))),
+      el("thead", {}, el("tr", {}, el("th", { text: t("col.name") }), el("th", { text: t("col.variant") }), el("th", { text: t("col.brand") }))),
       el("tbody", {}, ...data.dimension_preview.map((row) => el("tr", {},
         el("td", { class: "name", title: String(row.name || ""), text: String(row.name || "") }),
         el("td", { text: row.variant || "—" }),
@@ -429,14 +451,14 @@ function renderMapping() {
       ))),
     ));
   } else {
-    preview.append(el("p", { class: "hint", text: "没有可预览的商品名。" }));
+    preview.append(el("p", { class: "hint", text: t("mapping.empty") }));
   }
 
   $("#to-checks").disabled = !data.ready;
 }
 
 /* ------------------------------------------------------------------- checks */
-const LEVEL_TEXT = { info: "提示", warn: "注意", block: "必须确认" };
+const LEVEL_TEXT = () => ({ info: t("level.info"), warn: t("level.warn"), block: t("level.block") });
 
 function money(value) {
   return Number(value).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -445,20 +467,20 @@ function money(value) {
 function impactText(impact) {
   if (!impact) return "";
   const parts = [];
-  if (impact.gmv_if_untreated) parts.push(`不处理会多算 GMV ${money(impact.gmv_if_untreated)} 元`);
-  if (impact.units_if_untreated) parts.push(`件数会多算 ${impact.units_if_untreated} 件`);
-  if (impact.rows_dropped) parts.push(`去重 ${impact.rows_dropped} 行`);
-  if (impact.columns) parts.push(`丢弃 ${impact.columns} 列`);
-  if (impact.overstatement) parts.push(`按行求和会多算 ${money(impact.overstatement)} 元`);
-  if (impact.estimated) parts.push("售后指标为估计值");
-  if (Array.isArray(impact.files)) parts.push(`涉及 ${impact.files.length} 个文件`);
-  else if (impact.files) parts.push(`涉及 ${impact.files} 个文件`);
-  if (impact.cells) parts.push(`修复 ${impact.cells} 个单元格`);
+  if (impact.gmv_if_untreated) parts.push(t("impact.gmv", { money: money(impact.gmv_if_untreated) }));
+  if (impact.units_if_untreated) parts.push(t("impact.units", { n: impact.units_if_untreated }));
+  if (impact.rows_dropped) parts.push(t("impact.rows", { n: impact.rows_dropped }));
+  if (impact.columns) parts.push(t("impact.columns", { n: impact.columns }));
+  if (impact.overstatement) parts.push(t("impact.overstatement", { money: money(impact.overstatement) }));
+  if (impact.estimated) parts.push(t("impact.estimated"));
+  if (Array.isArray(impact.files)) parts.push(t("impact.files", { n: impact.files.length }));
+  else if (impact.files) parts.push(t("impact.files", { n: impact.files }));
+  if (impact.cells) parts.push(t("impact.cells", { n: impact.cells }));
   if (Array.isArray(impact.sub_checks)) {
     const broken = impact.sub_checks.filter((sub) => sub.comparable === false).map((sub) => sub.sub_check);
-    if (broken.length) parts.push(`不可比：${broken.join("、")}`);
+    if (broken.length) parts.push(t("impact.incomparable", { fields: broken.join(t("impact.list_sep")) }));
   }
-  return parts.join("；");
+  return parts.join(t("impact.sep"));
 }
 
 function renderChecks() {
@@ -468,7 +490,7 @@ function renderChecks() {
   if (!data) return;
   const summary = data.summary || {};
   body.append(el("p", { class: "hint", text:
-    `共 ${(data.checks || []).length} 条发现：必须确认 ${summary.block || 0} · 注意 ${summary.warn || 0} · 提示 ${summary.info || 0}` }));
+    t("checks.summary", { total: (data.checks || []).length, block: summary.block || 0, warn: summary.warn || 0, info: summary.info || 0 }) }));
 
   for (const check of data.checks || []) {
     const repairable = check.id in (data.repairable || {});
@@ -477,7 +499,7 @@ function renderChecks() {
 
     if (repairable) {
       const label = data.repairable[check.id];
-      for (const [value, text] of [["repair", `按建议处理（影响${label}）`], ["keep", "保留原样，我自己承担"]]) {
+      for (const [value, text] of [["repair", t("checks.repair", { kind: label })], ["keep", t("checks.keep")]]) {
         const input = el("input", { type: "radio", name: `ch-${check.id}`, value, checked: choice === value ? "checked" : null });
         input.addEventListener("change", () => { state.choices.set(check.id, value); submitChoice(check.id, false); });
         options.append(el("label", { class: "choice" }, input, el("span", { text })));
@@ -491,14 +513,14 @@ function renderChecks() {
         submitChoice(check.id, input.checked);
       });
       options.append(el("label", { class: "choice" },
-        input, el("span", { text: "我已确认（按上面的处理方式执行，并在 manifest 里记下时间）" })));
+        input, el("span", { text: t("checks.confirmed") })));
     } else if (!repairable) {
-      options.append(el("p", { class: "hint", text: "这条只记录，不改变数字。" }));
+      options.append(el("p", { class: "hint", text: t("checks.only_record") }));
     }
 
     body.append(el("div", { class: "check" },
       el("div", {},
-        el("h4", {}, el("span", { class: `pill ${check.level}`, text: LEVEL_TEXT[check.level] || check.level }), check.title || check.id),
+        el("h4", {}, el("span", { class: `pill ${check.level}`, text: LEVEL_TEXT()[check.level] || check.level }), check.title || check.id),
         el("p", { class: "raw", text: check.message }),
         impactText(check.impact) ? el("p", { class: "impact", text: impactText(check.impact) }) : null,
       ),
@@ -507,7 +529,9 @@ function renderChecks() {
   }
 
   const unresolved = (data.checks || []).filter((check) => check.level === "block" && state.choices.get(check.id) !== "confirmed");
-  $("#checks-note").textContent = unresolved.length ? `还有 ${unresolved.length} 条必须确认的问题` : "全部已确认";
+  $("#checks-note").textContent = unresolved.length
+    ? t("checks.unresolved", { n: unresolved.length })
+    : t("checks.all_confirmed");
   $("#to-run").disabled = unresolved.length > 0;
 }
 
@@ -532,9 +556,9 @@ function renderRun(progress) {
   const lines = (progress.log || []).length;
   $("#bar").style.width = `${Math.min(95, lines ? 20 + lines * 6 : 8)}%`;
   $("#run-status").textContent = {
-    running: "正在读文件、清洗、体检、算指标…",
-    done: "完成",
-    error: `失败：${progress.error || ""}`,
+    running: t("run.running"),
+    done: t("run.done"),
+    error: t("run.failed", { message: progress.error || "" }),
   }[progress.status] || progress.status;
 }
 
@@ -542,7 +566,7 @@ async function startRun() {
   try {
     clearError();
     showStep("run");
-    await slow("正在启动分析…", () => api("/api/run", { method: "POST", body: {} }));
+    await slow(t("busy.run"), () => api("/api/run", { method: "POST", body: {} }));
     poll();
   } catch (error) { fail(error); showStep("checks"); }
 }
@@ -580,8 +604,8 @@ async function loadResult() {
     ));
   }
   head.append(el("div", { class: "kpi" },
-    el("div", { class: "k", text: "耗时" }),
-    el("div", { class: "v", text: `${data.seconds ?? "?"} 秒` })));
+    el("div", { class: "k", text: t("result.seconds") }),
+    el("div", { class: "v", text: t("busy.seconds", { s: data.seconds ?? "?" }) })));
 
   const downloads = $("#downloads");
   downloads.replaceChildren();
@@ -590,18 +614,18 @@ async function loadResult() {
     : [{ locale: "zh-CN", url: data.report_url }];
   const links = [
     ...reports.map((report) => [
-      report.locale === "en-US" ? "English report" : "中文报告",
+      report.locale === "en-US" ? t("result.report.en") : t("result.report.zh"),
       report.url,
     ]),
     ["facts.json", data.facts_url],
-    ["打包下载 zip", data.zip_url],
+    [t("result.zip"), data.zip_url],
   ];
   for (const [text, href] of links) downloads.append(el("li", {}, el("a", { href, target: "_blank", text })));
 
   const side = $("#privacy-preview");
   side.replaceChildren();
-  side.append(el("p", { text: "报告与 facts 中不含下单帐号、姓名、地址、电话；账号只以哈希出现。" }));
-  side.append(el("p", { text: `产物 ${(data.files || []).length} 个文件，均在 ${data.session} 目录下。` }));
+  side.append(el("p", { text: t("result.privacy.text") }));
+  side.append(el("p", { text: t("result.artifacts", { n: (data.files || []).length, session: data.session }) }));
 
   const frame = $("#preview");
   frame.src = (data.reports && data.reports[0]) ? data.reports[0].url : data.report_url;
@@ -634,7 +658,7 @@ function buildToc(frame, base) {
       },
     })));
   });
-  if (!headings.length) toc.append(el("li", { class: "hint", text: "报告里没有二级标题" }));
+  if (!headings.length) toc.append(el("li", { class: "hint", text: t("result.no_toc") }));
 }
 
 function applySnapshot(snap) {
@@ -673,7 +697,7 @@ async function boot() {
   $("#to-checks").addEventListener("click", async () => {
     try {
       clearError();
-      state.checks = await slow("正在体检数据（读一遍全部文件）…", () => api("/api/checks"));
+      state.checks = await slow(t("busy.checks"), () => api("/api/checks"));
       renderChecks();
       showStep("checks");
     } catch (error) { fail(error); }
@@ -689,7 +713,7 @@ async function boot() {
   $("#save-profile").addEventListener("click", async () => {
     try {
       const result = await api("/api/save-profile", { method: "POST", body: {} });
-      $("#profile-path").textContent = `已保存：${result.path}`;
+      $("#profile-path").textContent = t("mapping.saved", { path: result.path });
     } catch (error) { fail(error); }
   });
 
@@ -699,18 +723,26 @@ async function boot() {
     try {
       state.session = resume;
       const snap = await api("/api/snapshot");
-      const localeSelect = $("#locale");
-  if (localeSelect) {
-    localeSelect.value = state.locale || "zh-CN";
-    localeSelect.addEventListener("change", async () => {
+      const langSelect = $("#lang");
+  if (langSelect) {
+    langSelect.addEventListener("change", async () => {
       try {
         clearError();
-        const snapshot = await api("/api/locale", { method: "POST", body: { locale: localeSelect.value } });
-        state.locale = snapshot.locale;
-        state.locales = snapshot.locales;
-      } catch (error) {
-        fail(error);
-      }
+        await api("/api/lang", { method: "POST", body: { lang: langSelect.value } });
+        // the page is rendered in the chosen language, so reload in it
+        const url = new URL(location.href);
+        if (state.session) url.searchParams.set("session", state.session);
+        location.replace(url.toString());
+      } catch (error) { fail(error); }
+    });
+  }
+  const bilingual = $("#bilingual");
+  if (bilingual) {
+    bilingual.addEventListener("change", async () => {
+      try {
+        clearError();
+        await api("/api/bilingual", { method: "POST", body: { bilingual: bilingual.checked } });
+      } catch (error) { fail(error); }
     });
   }
   applySnapshot(snap);

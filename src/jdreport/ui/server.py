@@ -36,6 +36,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from .i18n import DEFAULT_LANG, message, table
 from .state import STEPS, Session, UiError
 
 UI_DIR = Path(__file__).resolve().parent
@@ -102,7 +103,7 @@ class UiHandler(BaseHTTPRequestHandler):
             return
         try:
             if method == "GET" and path in ("/", "/index.html"):
-                self._send_html(self._render_index())
+                self._send_html(self._render_index(parsed.query))
                 return
             if method == "GET" and path.startswith("/static/"):
                 self._send_static(path[len("/static/") :])
@@ -243,13 +244,41 @@ class UiHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _render_index(self) -> str:
+    def _render_index(self, query: str = "") -> str:
+        """The page in the session's language.
+
+        Rendered server-side rather than translated by the script, so the first
+        paint is already the right language — a flash of Chinese in an English
+        window looks like a bug, and the reader has no idea it will fix itself.
+        """
+        session = self._session_or_none(query, include_draft=True)
+        lang = session.lang if session else DEFAULT_LANG
+        bilingual = session.bilingual if session else False
         template = self.app.templates().get_template("ui.html.j2")
         return template.render(
             steps=STEPS,
-            banner=BANNER,
             version=_version(),
+            lang=lang,
+            bilingual=bilingual,
+            strings=table(lang),
+            t=lambda key, **values: message(lang, key, **values),
         )
+
+    def _session_or_none(self, query: str = "", *, include_draft: bool = False) -> Session | None:
+        """The session a page belongs to: query string, then cookie, then the draft."""
+        raw = parse_qs(query or "").get("session", [None])[0] or _cookie(
+            self.headers.get("Cookie"), PREVIEW_COOKIE
+        )
+        if not raw and include_draft:
+            draft = self.headers.get("X-Session")
+            if draft:
+                raw = draft
+        if not raw:
+            return None
+        try:
+            return self.app.session(raw)
+        except UiError:
+            return None
 
 
 def _cookie(header: str | None, name: str) -> str | None:
@@ -371,7 +400,16 @@ def header_row(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def lang(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
+    return handler._session().set_lang(str(payload.get("lang") or ""))
+
+
+def bilingual(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
+    return handler._session().set_bilingual(bool(payload.get("bilingual")))
+
+
 def locale(handler: UiHandler, payload: dict[str, Any]) -> dict[str, Any]:
+    """Older pages sent a report language; keep them working."""
     return handler._session().set_locale(str(payload.get("locale") or ""))
 
 
@@ -410,6 +448,8 @@ ROUTES: dict[tuple[str, str], Route] = {
     ("GET", "/api/inspect"): inspect,
     ("POST", "/api/password"): unlock,
     ("POST", "/api/periods"): periods,
+    ("POST", "/api/lang"): lang,
+    ("POST", "/api/bilingual"): bilingual,
     ("POST", "/api/locale"): locale,
     ("POST", "/api/header-row"): header_row,
     ("GET", "/api/mapping"): mapping,
