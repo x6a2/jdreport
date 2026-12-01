@@ -48,4 +48,4 @@ GMV +67.5%，其中订单量贡献 +79.2%、客单价贡献 -6.6%、交互项 -5
 - `metrics.P1.structure.churned_sku_share` — no earlier period to compare with
 
 ---
-事实来源：`facts.json`（0f8edc756ca3）；明细见 HTML 报告与 `appendix.xlsx`。
+事实来源：`facts.json`（1f48290fe3cc）；明细见 HTML 报告与 `appendix.xlsx`。

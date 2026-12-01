@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "tool_version": "0.2.0",
+  "tool_version": "0.3.0",
   "locale": "zh-CN",
   "periods": [
     {
@@ -648,6 +648,6 @@
     "brand",
     "price_band"
   ],
-  "facts_hash": "0f8edc756ca3c9d72f0d3d5d0f120729aa7debe31b11af24d034c201eb66108e",
-  "bundle_hash": "2a9a43ef3a901171ffdec3399105560d8b8cd427fb107bcd1a03ba1203a49281"
+  "facts_hash": "1f48290fe3cca9368a30dd1ba035777b1c60a88fcbd407a5468fb845e9532bd6",
+  "bundle_hash": "d532577b8f6cf0ee43486f8e372266ffa498610c79b7b2da9895066416dbdd3d"
 }
