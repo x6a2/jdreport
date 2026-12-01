@@ -194,7 +194,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "files.password": "This file is encrypted. The password is used for this read only — never written to disk or to the log.",
         "files.password.ph": "File password",
         "files.unlock": "Unlock",
-        "files.password.ok": "You will see it worked when the row below changes to “unlocked” and the next button lights up.",
+        "files.password.ok": "You will know it worked when that row says “unlocked” and the next button lights up.",
         "files.next": "Next · Field mapping",
         "col.slot": "Slot",
         "col.file": "File",
